@@ -31,6 +31,8 @@ export default function AsistentePaciente() {
   const [usuarioIA, setUsuarioIA] = useState<string | null>(null);
   const [aviso, setAviso] = useState<AvisoDenti | null>(null);
   const [pensando, setPensando] = useState(false);
+  const [leyendo, setLeyendo] = useState<number | null>(null);
+  const [vozDisponible, setVozDisponible] = useState(false);
   const [mensajes, setMensajes] = useState<Mensaje[]>([{ id: 0, respuesta: SALUDO }]);
   const [observacion, setObservacion] = useState<ObservacionAsistente | null>(null);
   const [precios, setPrecios] = useState<Precio[]>([]);
@@ -43,6 +45,10 @@ export default function AsistentePaciente() {
   const consultasRutina = useRef(0);
   const identidadMensajes = useRef<string | null>(null);
   useEffect(() => {
+    setVozDisponible("speechSynthesis" in window && "SpeechSynthesisUtterance" in window);
+    return () => { window.speechSynthesis?.cancel(); };
+  }, []);
+  useEffect(() => {
     let activo = true;
     const cliente = getSupabaseBrowserClient();
     async function recuperarConsentimiento() {
@@ -51,8 +57,11 @@ export default function AsistentePaciente() {
         if (!activo) return;
         const id = data.user?.id ?? null;
         if (identidadMensajes.current !== id) {
+          window.speechSynthesis?.cancel();
+          setLeyendo(null);
           identidadMensajes.current = id;
           consultasRutina.current += 1;
+          consultaActual.current += 1;
           setPensando(false);
           setMensajes([{ id: contador.current++, respuesta: SALUDO }]);
           setObservacion(null);
@@ -216,9 +225,10 @@ export default function AsistentePaciente() {
       void consultarPrecios();
     }
     if (!consultarIA) return;
+    const identidadSolicitud = identidadMensajes.current;
     setPensando(true);
     const actualizar = (textoFinal: string, origen: Mensaje["origen"]) =>
-      setMensajes(prev => prev.map(m => m.id === id
+      identidadMensajes.current === identidadSolicitud && setMensajes(prev => prev.map(m => m.id === id
         ? { ...m, respuesta: { ...respuesta, texto: textoFinal }, origen } : m));
     try {
       const { data, error } = await getSupabaseBrowserClient().auth.getSession();
@@ -248,16 +258,43 @@ export default function AsistentePaciente() {
       // educativa local. Nunca presentamos esa respuesta como generada por IA.
       actualizar(respuesta.texto, "guiado");
     } finally {
-      setPensando(false);
+      if (identidadMensajes.current === identidadSolicitud) setPensando(false);
     }
   }
   function submit(evento: FormEvent<HTMLFormElement>) { evento.preventDefault(); void enviar(texto); }
+  function detenerLectura() { window.speechSynthesis?.cancel(); setLeyendo(null); }
+  function escuchar(id: number, contenido: string) {
+    if (leyendo === id) { detenerLectura(); return; }
+    const sintetizador = window.speechSynthesis;
+    sintetizador.cancel();
+    const mensaje = new SpeechSynthesisUtterance(contenido);
+    const voces = sintetizador.getVoices().filter(voz => voz.lang.toLowerCase().startsWith("es"));
+    mensaje.voice = voces.find(voz => /natural|neural|premium|enhanced/i.test(voz.name))
+      ?? voces.find(voz => /^es[-_]pe/i.test(voz.lang)) ?? voces[0] ?? null;
+    mensaje.lang = mensaje.voice?.lang ?? "es-PE";
+    mensaje.rate = 0.96;
+    mensaje.onend = mensaje.onerror = () => setLeyendo(actual => actual === id ? null : actual);
+    setLeyendo(id);
+    sintetizador.speak(mensaje);
+  }
+  function cerrarPanel() { detenerLectura(); setAbierto(false); activador.current?.focus(); }
+  function nuevaConversacion() {
+    detenerLectura();
+    consultaActual.current += 1;
+    consultasRutina.current += 1;
+    setMensajes([{ id: contador.current++, respuesta: SALUDO }]);
+    setObservacion(null);
+    setPrecios([]);
+    setPreciosEstado("inicial");
+    setTexto("");
+    entrada.current?.focus();
+  }
   const ultimo = mensajes.at(-1);
   const recomendados = precios.filter(p => !ultimo?.respuesta.especialidad
     || ultimo.respuesta.especialidad === "general"
     || filtrar(p.especialidad).includes(ultimo.respuesta.especialidad === "ortodoncia" ? "ortodoncia" : "periodoncia")).slice(0, 5);
   return <>
-    <button ref={activador} type="button" className={styles.activador} onClick={() => { setAviso(null); setAbierto(a => !a); }}
+    <button ref={activador} type="button" className={styles.activador} onClick={() => { setAviso(null); if (abierto) cerrarPanel(); else setAbierto(true); }}
       aria-expanded={abierto} aria-controls="asistente-dentaia" aria-label={abierto ? "Cerrar asistente DentaIA" : "Abrir asistente DentaIA"}>
       <MascotaDenti pequeno /><span>Habla con Denti</span>
     </button>
@@ -270,9 +307,9 @@ export default function AsistentePaciente() {
       </div>
       <button type="button" className={styles.cerrarAviso} aria-label="Descartar aviso de Denti" onClick={() => setAviso(null)}>✕</button>
     </aside>}
-    {abierto && <section id="asistente-dentaia" className={styles.panel} role="dialog" aria-label="Asistente de cuidado bucal" aria-modal="false">
-      <header className={styles.encabezado}><MascotaDenti pequeno pensando={pensando} /><div><strong>Denti ✦ Asistente inteligente</strong><small>{pensando ? "Preparando tu respuesta…" : "Tu guía personal dentro de DentaIA"}</small></div>
-        <button type="button" aria-label="Cerrar asistente" onClick={() => setAbierto(false)}>✕</button>
+    {abierto && <section id="asistente-dentaia" className={styles.panel} role="dialog" aria-label="Asistente de cuidado bucal" aria-modal="false" onKeyDown={e => { if (e.key === "Escape") cerrarPanel(); }}>
+      <header className={styles.encabezado}><MascotaDenti pequeno pensando={pensando} /><div><strong>Denti <span aria-hidden="true">✦</span></strong><small>{pensando ? "Preparando tu respuesta…" : "Tu compañero de cuidado bucal"}</small></div>
+        <button type="button" aria-label="Cerrar asistente" onClick={cerrarPanel}>✕</button>
       </header>
       <div className={styles.cuerpo} ref={cuerpo} role="log" aria-live="polite" aria-relevant="additions">
         {mensajes.map(m => <div className={styles.intercambio} key={m.id}>
@@ -280,6 +317,7 @@ export default function AsistentePaciente() {
           <div className={m.respuesta.alerta ? styles.alerta : styles.respuesta}>
             {m.destino && <span className={styles.etiquetaDestino}>{m.destino.tipo === "guia" ? "GUÍA RECOMENDADA" : "ESPACIO RECOMENDADO"}</span>}
             <p>{m.respuesta.texto}</p>
+            {vozDisponible && !(pensando && m.id === ultimo?.id) && <button type="button" className={styles.escuchar} onClick={() => escuchar(m.id, m.respuesta.texto)} aria-label={leyendo === m.id ? "Detener lectura" : "Escuchar respuesta"}>{leyendo === m.id ? "■ Detener" : "▶ Escuchar"}</button>}
             {m.destino && <div className={styles.accionesDestino}>
               <Link href={m.destino.href} onClick={() => setAbierto(false)}>Sí, ir ahora <span aria-hidden="true">↗</span></Link>
               <button type="button" onClick={() => setMensajes(prev => prev.map(item => item.id === m.id ? { ...item, destino: undefined, respuesta: { ...item.respuesta, texto: "Perfecto, seguimos aquí. ¿Qué más deseas consultar?" } } : item))}>Ahora no</button>
@@ -325,11 +363,12 @@ export default function AsistentePaciente() {
                 <p>Los saludos y recordatorios ya funcionan. Para respuestas con OpenAI, autoriza enviar tus preguntas y últimos mensajes. No enviamos fotos.</p></div>
               <button type="button" onClick={() => configurarIA(true)}>✦ Activar</button>
             </div>}
-        <div className={styles.sugerencias}>{EJEMPLOS.map(e => <button key={e} type="button" onClick={() => void enviar(e)}>{e}</button>)}</div>
+        <div className={styles.herramientas}><span>✦ ¿En qué te ayudo?</span><button type="button" disabled={pensando} onClick={nuevaConversacion}>Nueva conversación</button></div>
+        <div className={styles.sugerencias} aria-label="Preguntas sugeridas">{EJEMPLOS.map(e => <button key={e} type="button" disabled={pensando} onClick={() => void enviar(e)}>{e}</button>)}</div>
         <form onSubmit={submit} className={styles.formulario}><label htmlFor="pregunta-asistente" className={styles.sr}>Escribe tu pregunta</label>
           <input ref={entrada} id="pregunta-asistente" value={texto} maxLength={500} onChange={e => setTexto(e.target.value)}
             placeholder="Pregunta o busca una guía…" />
-          <button type="submit" disabled={!texto.trim()} aria-label="Enviar pregunta">➤</button>
+          <button type="submit" disabled={!texto.trim() || pensando} aria-label="Enviar pregunta">➤</button>
         </form>
                 <small>{usarIA ? "IA educativa, no diagnóstico. Si la IA no está disponible, Denti responderá con orientación local." : "Denti te acompaña automáticamente. OpenAI solo recibe preguntas si activas la conversación con IA."}</small>
       </div>

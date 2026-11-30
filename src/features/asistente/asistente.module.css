@@ -139,6 +139,32 @@
 .avisoTexto a{font-size:12px;font-weight:750;color:#087a83;text-decoration:underline;text-underline-offset:3px}
 .cerrarAviso{flex:0 0 25px;border:0;background:transparent;color:#547184;font-size:13px;cursor:pointer;min-height:27px}
 .cerrarAviso:focus-visible{outline:3px solid #eca954;outline-offset:2px}
+.herramientas{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 8px;color:#426675;font-size:11px;font-weight:750}
+.herramientas button{border:0;background:transparent;color:#086b79;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px}
+.herramientas button:disabled,.sugerencias button:disabled{opacity:.55;cursor:wait}
+.escuchar{display:inline-flex;align-items:center;min-height:36px;margin-top:10px;padding:6px 10px;border:1px solid #c6e2e3;border-radius:10px;background:#f0f9f8;color:#075e6a;font-size:12px;font-weight:700;cursor:pointer}
+.escuchar:hover{background:#def2f0}
 @keyframes avisoEntrar{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.avisoFlotante{right:12px;bottom:83px}}
 @media(prefers-reduced-motion:reduce){.avisoFlotante{animation:none}}
+
+/* Denti: conversational surface with gentle, optional motion. */
+.panel{isolation:isolate;background:radial-gradient(circle at 85% 5%,#d8f3ef 0,transparent 32%),linear-gradient(160deg,#f9fcfc,#edf5f8);animation:dentiPanel .25s ease-out}
+.encabezado{position:relative;overflow:hidden;min-height:82px;background:linear-gradient(125deg,#10364a,#075c69 65%,#078b87)}
+.encabezado:after{content:"";position:absolute;right:55px;top:-55px;width:130px;height:130px;border:1px solid #ffffff28;border-radius:50%;box-shadow:0 0 0 18px #ffffff0b,0 0 0 38px #ffffff09;pointer-events:none}
+.encabezado>div,.encabezado button{position:relative;z-index:1}
+.encabezado strong{font-size:16px;letter-spacing:-.02em}.encabezado small{font-size:12px}
+.cuerpo{scrollbar-width:thin;scrollbar-color:#aacdce transparent}
+.intercambio{animation:dentiMessage .22s ease-out}
+.respuesta,.alerta{box-shadow:0 8px 24px #123d4b0b}
+.pie{padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff}
+.herramientas span{color:#176775;letter-spacing:.01em}
+.sugerencias button{min-height:38px;transition:background .2s,border-color .2s,transform .2s}
+.sugerencias button:hover{transform:translateY(-2px)}
+.formulario{border-radius:15px;box-shadow:0 5px 18px #164d5c0d}
+.formulario button{border-radius:11px;transition:background .2s,transform .2s}.formulario button:not(:disabled):hover{background:#056973;transform:scale(1.04)}
+.escuchar{gap:6px;transition:background .2s,border-color .2s}.escuchar:hover{border-color:#62b5b0}
+@keyframes dentiPanel{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes dentiMessage{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.panel{height:min(92dvh,780px);max-height:92dvh}.cuerpo{padding:16px 14px}.pie{padding-bottom:calc(10px + env(safe-area-inset-bottom))}.sugerencias button{min-height:42px}}
+@media(prefers-reduced-motion:reduce){.panel,.intercambio{animation:none}.sugerencias button,.formulario button,.escuchar{transition:none}.sugerencias button:hover,.formulario button:not(:disabled):hover{transform:none}}
