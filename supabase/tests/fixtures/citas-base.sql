@@ -1,5 +1,8 @@
 -- Contratos mínimos del MVP (20261025150315) que necesitan las migraciones de citas, Premium y DI-214
 -- en el arnés de PostgreSQL vacío. Solo QA desechable; se aplica después de di213-auth-storage.sql.
+-- Idempotente frente a versiones del fixture base que ya incluyan dependencias de DI-214 (PR #129):
+-- las tablas mínimas del fixture se sustituyen por los contratos que usan las migraciones reales.
+DROP TABLE IF EXISTS public.dental_photos, public.patient_consents, public.premium_subscriptions CASCADE;
 CREATE SCHEMA IF NOT EXISTS extensions;
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 GRANT USAGE ON SCHEMA extensions TO anon, authenticated, service_role;
@@ -12,7 +15,7 @@ ALTER TABLE public.dentists ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON public.dentists TO anon, authenticated;
 CREATE POLICY dentists_read ON public.dentists FOR SELECT TO anon, authenticated USING (is_active);
 
-ALTER TABLE storage.objects ADD COLUMN id uuid NOT NULL DEFAULT gen_random_uuid();
+ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS id uuid DEFAULT gen_random_uuid();
 
 CREATE TABLE public.appointment_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

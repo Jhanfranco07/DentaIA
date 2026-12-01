@@ -64,7 +64,7 @@ set local role authenticated;
 -- Paciente: solo evaluaciones propias, compartibles y en citas propias activas.
 select public.qa_cita_actor(1);
 do $$ begin
-  if public.share_evaluations_with_appointment(public.qa_cita_id(50), jsonb_build_array(jsonb_build_object('kind','smile','id',public.qa_cita_id(31)), jsonb_build_object('kind','premium','id',public.qa_cita_id(41))), true) <> 2 then
+  if public.share_evaluations_with_appointment(public.qa_cita_id(50), jsonb_build_array(jsonb_build_object('kind','smile','id',public.qa_cita_id(31)), jsonb_build_object('kind','premium','id',public.qa_cita_id(41))), true) is distinct from 2 then
     raise exception 'QA_CITA: adjuntar falló';
   end if;
 end $$;
@@ -77,8 +77,8 @@ select public.qa_cita_denied(format($q$select public.share_evaluations_with_appo
 select public.qa_cita_actor(3);
 do $$ declare r jsonb := public.appointment_evaluations_for_professional(public.qa_cita_id(50));
 begin
-  if (r->>'visible')::boolean or (r->>'count')::integer <> 2 or jsonb_array_length(r->'items') <> 0 then raise exception 'QA_CITA: pendiente expone datos %', r; end if;
-  if (public.appointment_share_counts_for_professional(public.qa_cita_id(11))->>public.qa_cita_id(50)::text)::integer <> 2 then raise exception 'QA_CITA: recuento incorrecto'; end if;
+  if (r->>'visible') is distinct from 'false' or (r->>'count')::integer is distinct from 2 or coalesce(jsonb_array_length(r->'items'), -1) is distinct from 0 then raise exception 'QA_CITA: pendiente expone datos %', r; end if;
+  if (public.appointment_share_counts_for_professional(public.qa_cita_id(11))->>public.qa_cita_id(50)::text)::integer is distinct from 2 then raise exception 'QA_CITA: recuento incorrecto'; end if;
 end $$;
 select set_config('storage.operation', 'object.get_authenticated', true);
 do $$ begin if exists (select 1 from storage.objects where bucket_id = 'smile-analysis-private') then raise exception 'QA_CITA: foto visible antes de confirmar'; end if; end $$;
@@ -91,7 +91,7 @@ select public.qa_cita_actor(3);
 select public.gestionar_cita_profesional(public.qa_cita_id(50), 'confirmar');
 do $$ declare r jsonb := public.appointment_evaluations_for_professional(public.qa_cita_id(50));
 begin
-  if not (r->>'visible')::boolean or jsonb_array_length(r->'items') <> 2 then raise exception 'QA_CITA: confirmada sin datos %', r; end if;
+  if (r->>'visible') is distinct from 'true' or coalesce(jsonb_array_length(r->'items'), -1) is distinct from 2 then raise exception 'QA_CITA: confirmada sin datos %', r; end if;
 end $$;
 do $$ begin if not exists (select 1 from storage.objects where bucket_id = 'smile-analysis-private') then raise exception 'QA_CITA: foto no disponible tras confirmar'; end if; end $$;
 select set_config('storage.operation', 'object.sign', true);
@@ -105,7 +105,7 @@ select public.qa_cita_actor(1);
 select public.unshare_appointment_evaluation((select id from public.appointment_shared_evaluations where appointment_id = public.qa_cita_id(50) and kind = 'premium'));
 select public.qa_cita_actor(3);
 do $$ begin
-  if jsonb_array_length(public.appointment_evaluations_for_professional(public.qa_cita_id(50))->'items') <> 1 then raise exception 'QA_CITA: retirada no aplicada'; end if;
+  if coalesce(jsonb_array_length(public.appointment_evaluations_for_professional(public.qa_cita_id(50))->'items'), -1) is distinct from 1 then raise exception 'QA_CITA: retirada no aplicada'; end if;
 end $$;
 
 -- Atendida: atención DI-36, permiso ligado y observación en el odontograma.
@@ -129,7 +129,8 @@ set local role authenticated;
 select public.qa_cita_actor(3);
 do $$ declare chart jsonb := public.access_clinical_odontogram(current_setting('qa.record')::uuid, public.qa_cita_id(23));
 begin
-  if (chart->>'status')::integer <> 200 or jsonb_array_length(chart->'data'->'observations') < 1 then raise exception 'QA_CITA: odontograma sin observaciones %', chart; end if;
+  if (chart->>'status')::integer is distinct from 200 or coalesce(jsonb_array_length(chart->'data'->'analyses'), 0) < 1
+    or chart->'data'->'analyses'->0->>'id' is distinct from public.qa_cita_id(31)::text then raise exception 'QA_CITA: odontograma sin observaciones %', chart; end if;
 end $$;
 
 -- Rechazada: deja de exponer evaluaciones.
@@ -139,7 +140,7 @@ select public.qa_cita_actor(3);
 select public.gestionar_cita_profesional(public.qa_cita_id(52), 'rechazar');
 do $$ declare r jsonb := public.appointment_evaluations_for_professional(public.qa_cita_id(52));
 begin
-  if (r->>'visible')::boolean or (r->>'count')::integer <> 0 then raise exception 'QA_CITA: rechazada expone datos %', r; end if;
+  if (r->>'visible') is distinct from 'false' or (r->>'count')::integer is distinct from 0 then raise exception 'QA_CITA: rechazada expone datos %', r; end if;
 end $$;
 reset role;
 
