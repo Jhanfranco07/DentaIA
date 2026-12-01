@@ -77,6 +77,6 @@ test("administrador completa registro, revisión y publicación con API sintéti
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.evaluate(() => document.documentElement.setAttribute("data-tema", "oscuro"));
   await expect(page.getByRole("heading", { name: "Gestión profesional" })).toBeVisible();
-  await expect(page.getByLabel("Buscar nombre o correo")).toHaveCSS("background-color", "rgb(57, 46, 89)");
+  await expect(page.getByLabel("Buscar nombre o correo")).toHaveCSS("background-color", "rgb(35, 27, 62)");
   await page.screenshot({ path: testInfo.outputPath("profesionales-mobile-dark.png"), fullPage: true, animations: "disabled" });
 });
