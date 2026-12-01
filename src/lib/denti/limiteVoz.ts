@@ -4,11 +4,12 @@ import { createHash } from "node:crypto";
 
 /**
  * Limitador de consumo de voz natural (ElevenLabs plan gratuito: 10 000 créditos/mes).
- * - Por paciente: peticiones por hora y caracteres por día.
+ * - Por paciente: peticiones por hora y caracteres por día, contando solo las frases que se sintetizan.
+ *   Las frases servidas desde la caché del servidor no gastan créditos y no cuentan para ningún límite.
  * - Global: caracteres por mes (ELEVENLABS_LIMITE_MENSUAL, por defecto 9 000 para dejar margen).
  * Usa Upstash Redis de forma atómica. Sin Redis: memoria local solo en desarrollo; en producción se deniega.
  */
-export const LIMITES_VOZ = { peticionesHora: 30, caracteresDia: 2500, caracteresMesPorDefecto: 9000 } as const;
+export const LIMITES_VOZ = { peticionesHora: 120, caracteresDia: 5000, caracteresMesPorDefecto: 9000 } as const;
 export type ResultadoLimite = "ok" | "peticiones" | "diario" | "mensual" | "no_disponible";
 
 const CODIGOS: ResultadoLimite[] = ["ok", "peticiones", "diario", "mensual"];
@@ -56,10 +57,11 @@ function consumirEnMemoria(k: string[], caracteres: number, ahora: number): Resu
 export function reiniciarLimiteMemoria() { memoria.clear(); }
 
 /**
- * Registra una petición y, si `caracteres` > 0, los caracteres que se enviarán al proveedor.
- * Las respuestas servidas desde caché cuentan como petición pero no gastan caracteres.
+ * Registra una frase que se enviará al proveedor y sus caracteres.
+ * Con `caracteres` = 0 (respuesta desde caché) no consume nada: no gasta créditos.
  */
 export async function consumirVoz(userId: string, caracteres: number, ahora = new Date()): Promise<ResultadoLimite> {
+  if (caracteres <= 0) return "ok";
   const k = claves(userId, ahora);
   const redis = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const secreto = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();

@@ -142,10 +142,20 @@ describe("POST /api/denti/tts — voz natural simulada", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("aplica el límite de peticiones por paciente", async () => {
-    let ultimo = 200;
-    for (let i = 0; i < 31; i++) ultimo = (await POST(solicitud({ texto: FRASES_DENTI.saludo }))).status;
+  it("las frases en caché no cuentan para el límite: una presentación larga no cae a la voz del navegador", async () => {
+    for (let i = 0; i < 300; i++) expect((await POST(solicitud({ texto: FRASES_DENTI.saludo }))).status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("aplica el límite por paciente a las frases que sí se sintetizan", async () => {
+    let ultimo = 200, intentos = 0;
+    while (ultimo === 200 && intentos < 200) {
+      vaciarCacheVoz();
+      ultimo = (await POST(solicitud({ texto: FRASES_DENTI.saludo }))).status;
+      intentos++;
+    }
     expect(ultimo).toBe(429);
+    expect(intentos).toBeGreaterThan(30);
   });
 
   it("aplica el tope mensual global de caracteres como cuota", async () => {
