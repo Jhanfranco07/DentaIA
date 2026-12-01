@@ -8,6 +8,8 @@ import { useFotografiaPreparacion } from "./FotografiaPreparacionContexto";
 import { cambioCamaraConfirmado, mensajeErrorCamara, mensajeValidacionFotografia, restriccionesCamara, validarFotografia, type OrientacionCamara } from "./fotografia";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { countReviewRegions, isSmileAnalysisResponse, isSmileExplanation, type SmileExplanation, type SmileResult } from "./smile-contract";
+import { usePlanPaciente } from "@/features/planes/usePlanPaciente";
+import { regionConAmarillo } from "./explicacion-color";
 import styles from "./analisis-dental.module.css";
 import ResultadosVisuales from "./ResultadosVisuales";
 import CamaraDental from "./guia/CamaraDental";
@@ -37,7 +39,7 @@ function pasoActual(fase: Fase) {
 
 function fallbackExplanation(result: SmileResult): SmileExplanation {
   const review = countReviewRegions(result);
-  const variations = result.regions.filter(region => region.evaluable && (region.partial || region.level !== "Sin amarillo destacado")).length;
+  const variations = result.regions.filter(regionConAmarillo).length;
   const lighting = result.regions.filter(region => region.evaluable && region.illumination_warning).length;
   return {
     summary: result.status === "not_evaluable"
@@ -93,6 +95,7 @@ export default function AnalisisDental() {
   const camaraOcupada = useRef(false);
   const flujoCamara = camara?.flujo;
   const explicacionSolicitada = useRef<string | null>(null);
+  const plan = usePlanPaciente();
   const explicacionAbortada = useRef<AbortController | null>(null);
 
   const detenerCamara = useCallback(() => {
@@ -338,7 +341,7 @@ export default function AnalisisDental() {
     </div>}
 
     {fase === "resultado" && resultado && <div className={styles.vistaFlujo} aria-live="polite">
-      <ResultadosVisuales result={resultado} image={vista} smileOverlay={overlay} explanation={explicacion} explaining={explicando} onNewPhoto={nuevaFoto} />
+      <ResultadosVisuales result={resultado} image={vista} smileOverlay={overlay} explanation={explicacion} explaining={explicando} plan={plan} onNewPhoto={nuevaFoto} />
       <AnalisisMultimodelo archivo={archivo} vista={vista}
         cubiertasPorSmile={categoriasCubiertasPorSmile({ tonoEvaluado: resultado.status !== "not_evaluable", ausenciasEvaluadas: false })} />
       <p className={styles.soloLectores}>Esta fotografía ofrece una observación educativa que no constituye diagnóstico y no confirma una condición dental.</p>

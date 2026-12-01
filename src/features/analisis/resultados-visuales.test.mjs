@@ -15,6 +15,11 @@ test("el resultado muestra solo el análisis de color, con textos clínicamente 
   assert.match(result, /no constituye diagnóstico/);
 });
 
+test("sin amarillo destacado la tarjeta no afirma diferencias de color", () => {
+  assert.match(result, /regionConAmarillo/);
+  assert.match(result, /No encontramos regiones con amarillo destacado/);
+});
+
 test("la cobertura de regiones no se presenta como precisión clínica", () => {
   assert.match(result, /result\.evaluable_regions \/ result\.detected_regions/);
   assert.match(result, /no es precisión ni confianza diagnóstica/);
@@ -24,7 +29,13 @@ test("la cobertura de regiones no se presenta como precisión clínica", () => {
 test("las recomendaciones y funciones Premium tienen destino y expectativas claras", () => {
   assert.match(result, /href="\/paciente\/buenas-practicas"/);
   assert.match(result, /href="\/premium"/);
-  assert.match(result, /PRÓXIMAMENTE/);
+  assert.doesNotMatch(result, /PRÓXIMAMENTE/);
+  // La oferta Premium solo aparece en el plan gratuito y anuncia el análisis ya disponible.
+  assert.match(result, /\{plan === "basic" && <aside/);
+  assert.match(result, /Disponible con Premium/);
+  assert.match(result, /Análisis por modelos especializados/);
+  assert.match(page, /plan=\{plan\}/);
+  assert.match(page, /usePlanPaciente\(\)/);
   assert.match(practices, /higiene dental/);
   assert.match(practices, /no permite identificar por sí sola la causa/i);
 });
