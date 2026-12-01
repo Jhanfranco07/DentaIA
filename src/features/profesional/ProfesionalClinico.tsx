@@ -920,15 +920,17 @@ export default function ProfesionalClinico({ qaPreview = false }: { qaPreview?: 
             )}
           </section>
 
+          {dentistIdDirectorio && <MisCitasProfesional dentistId={dentistIdDirectorio} />}
+
           <nav aria-label="Accesos del panel" className={styles.accesos}>
-            <a href="#solicitudes-profesionales">
+            <a href={dentistIdDirectorio ? "#mis-citas-reales-seccion" : "#solicitudes-profesionales"}>
               <span className={styles.iconoAcceso}><Icono nombre="calendario" size={23} /></span>
-              <span><strong>Ver solicitudes</strong><small>Revisa las solicitudes asignadas</small></span>
+              <span><strong>Mis citas</strong><small>Confirma solicitudes y revisa evaluaciones</small></span>
               <span aria-hidden="true">→</span>
             </a>
             <a href="#historial-clinico">
               <span className={styles.iconoAcceso}><Icono nombre="usuarios" size={23} /></span>
-              <span><strong>Consultar historial</strong><small>Accede a pacientes autorizados</small></span>
+              <span><strong>Pacientes y odontograma</strong><small>Expediente y hallazgos por revisar</small></span>
               <span aria-hidden="true">→</span>
             </a>
             <a href="#perfil-profesional">
@@ -951,13 +953,6 @@ export default function ProfesionalClinico({ qaPreview = false }: { qaPreview?: 
 
           {mensajeContexto && <div className={styles.estadoDenegado} role="alert">{mensajeContexto}</div>}
 
-          <section id="solicitudes-profesionales" className={styles.tarjeta} tabIndex={-1} aria-labelledby="titulo-solicitudes-profesionales">
-            <header className={styles.cabeceraSeccion}>
-              <h2 id="titulo-solicitudes-profesionales">Solicitudes de demostración</h2>
-              <p>Consulta la fecha preferida y el estado de cada solicitud asignada. Esta vista es de solo lectura.</p>
-            </header>
-            <ListaSolicitudes estado={solicitudes} onMore={() => void cargarMasSolicitudes()} />
-          </section>
 
           <section id="historial-clinico" className={styles.tarjeta} tabIndex={-1} aria-labelledby="titulo-historial-real">
             <header className={styles.cabeceraSeccion}>
@@ -1033,7 +1028,14 @@ export default function ProfesionalClinico({ qaPreview = false }: { qaPreview?: 
               />
             )}
           </section>
-          {dentistIdDirectorio && <><MisCitasProfesional dentistId={dentistIdDirectorio} /><MiWhatsappProfesional dentistId={dentistIdDirectorio} /></>}
+          {dentistIdDirectorio && <MiWhatsappProfesional dentistId={dentistIdDirectorio} />}
+          <section id="solicitudes-profesionales" className={styles.tarjeta} tabIndex={-1} aria-labelledby="titulo-solicitudes-profesionales">
+            <header className={styles.cabeceraSeccion}>
+              <h2 id="titulo-solicitudes-profesionales">Solicitudes de demostración</h2>
+              <p>Consulta la fecha preferida y el estado de cada solicitud asignada. Esta vista es de solo lectura.</p>
+            </header>
+            <ListaSolicitudes estado={solicitudes} onMore={() => void cargarMasSolicitudes()} />
+          </section>
           {historial.vista.estado === "listo" && pacienteId && contextoId && (
             <PremiumHistory key={contextoId + ":" + pacienteId}
               professional={{ patientId: pacienteId, membershipId: contextoId }} />

@@ -36,6 +36,12 @@ export type Database = {
           { foreignKeyName: "patient_routine_completions_activity_fk"; columns: ["plan_id", "activity_id"]; isOneToOne: false; referencedRelation: "oral_care_routine_activities"; referencedColumns: ["plan_id", "id"] }
         ]
       }
+      appointment_shared_evaluations: {
+        Row: { appointment_id: string; consent_version: string; evaluation_id: string; id: string; kind: string; patient_id: string; revoked_at: string | null; shared_at: string }
+        Insert: { appointment_id: string; consent_version: string; evaluation_id: string; id?: string; kind: string; patient_id: string; revoked_at?: string | null; shared_at?: string }
+        Update: Partial<Database["public"]["Tables"]["appointment_shared_evaluations"]["Insert"]>
+        Relationships: [{ foreignKeyName: "appointment_shared_evaluations_appointment_id_fkey"; columns: ["appointment_id"]; isOneToOne: false; referencedRelation: "appointment_requests"; referencedColumns: ["id"] }]
+      }
       appointment_requests: {
         Row: {
           contact_email: string
@@ -628,6 +634,22 @@ export type Database = {
       grant_smile_analysis_access: {
         Args: { p_analysis_id: string; p_professional_id: string; p_expires_at: string }
         Returns: string
+      }
+      share_evaluations_with_appointment: {
+        Args: { p_appointment_id: string; p_items: Json; p_accepted: boolean }
+        Returns: number
+      }
+      unshare_appointment_evaluation: {
+        Args: { p_share_id: string }
+        Returns: undefined
+      }
+      appointment_evaluations_for_professional: {
+        Args: { p_appointment_id: string }
+        Returns: Json
+      }
+      appointment_share_counts_for_professional: {
+        Args: { p_dentist_id: string }
+        Returns: Json
       }
       share_smile_analysis_with_clinical_grant: {
         Args: { p_analysis_id: string; p_clinical_grant_id: string }

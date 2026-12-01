@@ -8,6 +8,7 @@ import {
   compareHistory, HISTORY_CONSENT_VERSION, statusLabels,
   type HistoryEvaluation, type HistoryPage, type HistoryPurpose,
 } from "./history";
+import CompartirConCita from "@/features/solicitudes/CompartirConCita";
 import styles from "./premium-history.module.css";
 
 type Context = { patientId: string; membershipId: string };
@@ -248,7 +249,9 @@ function EvaluationPermissions({ item, busy, command }: {
     command({ action:"share", evaluationId:item.id, grantId:data.get("grant"), accepted:true, photo:data.has("photo") });
   }
   return <div className={styles.permissions}>
-    <h3>Acceso profesional</h3>
+    {item.shareable && <CompartirConCita kind="premium" evaluationId={item.id} />}
+    <details>
+    <summary>Permisos clínicos existentes (avanzado)</summary>
     {item.shares.map(grantId => <div className={styles.consent} key={grantId}>
       <span>Permiso {grantId.slice(0,8)}</span>
       <button className={styles.button} type="button" disabled={busy}
@@ -273,6 +276,7 @@ function EvaluationPermissions({ item, busy, command }: {
       {next && <button type="button" className={styles.button} disabled={busy || loading} onClick={() => void load(next)}>Cargar más permisos</button>}
       {status && <p role="status">{status}</p>}
     </>}
+    </details>
     <button className={styles.button} type="button" disabled={busy} onClick={() => {
       if (window.confirm("¿Eliminar del historial esta evaluación y quitar su acceso profesional?")) {
         command({ action:"delete", evaluationId:item.id });
