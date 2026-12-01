@@ -16,6 +16,7 @@ import mapStyles from "./mapa-directorio.module.css";
 import { AVISO_PERFILES_DEMO, completarCatalogoDemo, perfilDemo } from "./catalogo-demo";
 import AvatarOdontologo, { tratamientoDemo } from "./AvatarOdontologo";
 import { perfilQa, esPerfilQa } from "./qa-preview";
+import { AVISO_ACADEMICO, cargarOdontologosAcademicos, ETIQUETA_ACADEMICA } from "./academico";
 
 const MapaDirectorio = dynamic(() => import("./MapaDirectorio"), { ssr: false, loading: () => <div className={mapStyles.contenedorMapa} role="status">Cargando mapa…</div> });
 
@@ -28,6 +29,12 @@ type Carga =
 export default function DentistaDetalle({ id, baseDirectorio = "/directorio", qaPreview = false }: { id: string; baseDirectorio?: string; qaPreview?: boolean }) {
   const [carga, setCarga] = useState<Carga>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
+  const [academico, setAcademico] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    void cargarOdontologosAcademicos(controller.signal).then(ids => { if (!controller.signal.aborted) setAcademico(ids.has(id)); });
+    return () => controller.abort();
+  }, [id]);
   const [reservaHabilitada, setReservaHabilitada] = useState(false);
   const serviciosIlustrativos = carga.estado === "listo" && carga.dentista.is_demo
     ? perfilDemo(carga.dentista.id)?.serviciosIlustrativos
@@ -140,7 +147,9 @@ export default function DentistaDetalle({ id, baseDirectorio = "/directorio", qa
         <article className={styles.detalle}>
           <div className={styles.contenedorAvatarGrande}><AvatarOdontologo id={carga.dentista.id} name={carga.dentista.name} initials={carga.dentista.initials} avatarColor={carga.dentista.avatar_color} /></div>
           <div className={styles.cuerpo}>
-            {carga.dentista.is_demo && <><span className={styles.ficticio}>Perfil ficticio · Sin atención real</span><p className={styles.avisoDemo}>{AVISO_PERFILES_DEMO}</p></>}
+            {carga.dentista.is_demo && (academico
+              ? <><span className={styles.ficticio}>{ETIQUETA_ACADEMICA}</span><p className={styles.avisoDemo}>{AVISO_ACADEMICO}</p></>
+              : <><span className={styles.ficticio}>Perfil ficticio · Sin atención real</span><p className={styles.avisoDemo}>{AVISO_PERFILES_DEMO}</p></>)}
             <h1>{esPerfilQa(carga.dentista.id) ? "" : tratamientoDemo(carga.dentista.id)}{textoOpcional(carga.dentista.name, "Nombre no disponible")}</h1>
             <p className={styles.especialidad}>
               {textoOpcional(carga.dentista.specialty, "Especialidad no indicada")}
@@ -188,7 +197,8 @@ export default function DentistaDetalle({ id, baseDirectorio = "/directorio", qa
                 ? "El profesional es ficticio. El establecimiento indicado es una referencia independiente; no se afirma una relación laboral ni se ofrecen citas desde DentaIA."
                 : "Este perfil es ficticio y no tiene una dirección de consultorio publicada. El distrito declarado no equivale a una ubicación exacta ni implica disponibilidad de atención."}
             </p>}
-            {carga.dentista.is_demo && !perfilDemo(carga.dentista.id) && !esPerfilQa(carga.dentista.id) && <Link className={styles.solicitar} href={enlaceSolicitud(carga.dentista.id)}>Solicitud de demostración</Link>}
+            {carga.dentista.is_demo && academico && <Link className={styles.solicitar} href={enlaceSolicitud(carga.dentista.id)}>Solicitar cita de práctica</Link>}
+            {carga.dentista.is_demo && !academico && !perfilDemo(carga.dentista.id) && !esPerfilQa(carga.dentista.id) && <Link className={styles.solicitar} href={enlaceSolicitud(carga.dentista.id)}>Solicitud de demostración</Link>}
             {!carga.dentista.is_demo && <section className={styles.reservarProfesional} aria-label="Gestión de citas">
               <div><strong>Atención y citas</strong>
                 <p>{reservaHabilitada ? "Envía una solicitud de cita. El odontólogo debe confirmar la fecha antes de considerarla reservada." : "Las solicitudes se habilitarán cuando este profesional tenga una cuenta y consultorio verificados."}</p>

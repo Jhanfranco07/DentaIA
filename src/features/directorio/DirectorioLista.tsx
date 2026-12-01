@@ -20,6 +20,8 @@ import { AVISO_PERFILES_DEMO } from "./catalogo-demo";
 import AvatarOdontologo, { tratamientoDemo } from "./AvatarOdontologo";
 import HeroDirectorioPaciente from "./HeroDirectorioPaciente";
 import { esPerfilQa, marcadoresQa } from "./qa-preview";
+import { cargarOdontologosAcademicos, ETIQUETA_ACADEMICA } from "./academico";
+import DirectorioAcademico from "./DirectorioAcademico";
 
 const MapaDirectorio = dynamic(() => import("./MapaDirectorio"), {
   ssr: false,
@@ -46,6 +48,12 @@ export default function DirectorioLista({ modoPaciente = false, qaPreview = fals
   const [vistaMovil, setVistaMovil] = useState<Vista>("lista");
   const [seleccionado, setSeleccionado] = useState("");
   const [mostrarDemo, setMostrarDemo] = useState(true);
+  const [academicos, setAcademicos] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    const controller = new AbortController();
+    void cargarOdontologosAcademicos(controller.signal).then(ids => { if (!controller.signal.aborted) setAcademicos(ids); });
+    return () => controller.abort();
+  }, []);
   const busquedaRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -140,6 +148,8 @@ export default function DirectorioLista({ modoPaciente = false, qaPreview = fals
       <Image src="/landing/equipo.webp" alt="" width={1300} height={867} sizes="(max-width: 760px) 100vw, 520px" />
     </header>}
 
+    <DirectorioAcademico ids={academicos} basePerfil={modoPaciente ? "/panel/odontologos" : "/directorio"} />
+
     {!carga && <div className={styles.carga} role="status" aria-live="polite"><span>Cargando odontólogos…</span><div className={styles.esqueleto} aria-hidden="true"><i /><i /><i /></div></div>}
     {carga && !carga.catalogoDisponible && <div className={`${styles.aviso} ${styles.avisoError}`} role="alert"><strong>Mostramos el catálogo de demostración.</strong><p>El catálogo publicado no está disponible en este momento. Puedes explorar las fichas de ejemplo o reintentar la carga.</p><button type="button" className={styles.boton} disabled={cargando} onClick={() => setIntento(n => n + 1)}>Reintentar</button></div>}
     {!modoPaciente && marcadoresDemo.length > 0 && <section className={styles.tarjetaDemo} aria-label="Información sobre las ubicaciones de referencia">
@@ -203,13 +213,13 @@ export default function DirectorioLista({ modoPaciente = false, qaPreview = fals
               const km = punto?.distancia ?? null;
               return <li key={d.id} className={`${styles.tarjeta} ${seleccionado === d.id ? styles.seleccionada : ""}`}>
                 <div className={styles.tarjetaAvatarMarco}><AvatarOdontologo id={d.id} name={d.name} initials={d.initials} avatarColor={d.avatar_color} /></div>
-                <div className={styles.cuerpo}>{d.is_demo && <span className={styles.ficticio}>Perfil de demostración · No ofrece atención real</span>}<h2>{modoPaciente ? tratamientoDemo(d.id) : ""}{textoOpcional(d.name, "Nombre no disponible")}</h2><p className={styles.especialidad}>{textoOpcional(d.specialty, "Especialidad no indicada")}</p>
+                <div className={styles.cuerpo}>{d.is_demo && <span className={styles.ficticio}>{academicos.has(d.id) ? ETIQUETA_ACADEMICA : "Perfil de demostración · No ofrece atención real"}</span>}<h2>{modoPaciente ? tratamientoDemo(d.id) : ""}{textoOpcional(d.name, "Nombre no disponible")}</h2><p className={styles.especialidad}>{textoOpcional(d.specialty, "Especialidad no indicada")}</p>
                   <div className={styles.meta}><span><Icono nombre="clinica" size={15} />{textoOpcional(d.district, "Distrito no indicado")}</span><span>{punto ? `${punto.ubicacion.practice_name} · ${punto.ubicacion.practice_address}` : carga.catalogoDisponible ? (d.is_demo ? `Sin consultorio publicado en ${d.district}` : "Ubicación no registrada") : "Ubicaciones no disponibles en este entorno"}</span>{punto && ubicacion && <span>{formatearDistancia(km)}</span>}{!d.is_demo && <span>{formatearPrecio(d.consultation_price, d.currency)}</span>}</div>
                   {(!modoPaciente || (resumen?.total ?? 0)>0) && <p className={styles.rating} aria-label={resumen?.promedio === null || !resumen ? "Sin reseñas publicadas" : `${resumen.promedio.toFixed(1)} de cinco, ${resumen.total} reseñas`}>
                     {resumen?.promedio === null || !resumen ? "Sin reseñas publicadas" : <>★ {resumen.promedio.toFixed(1)} · {resumen.total} {resumen.total === 1 ? "reseña" : "reseñas"}</>}
                     {!carga.catalogoDisponible && <span>Calificaciones no disponibles en este entorno</span>}
                   </p>}
-                  <div className={styles.accionesTarjeta}><Link href={`${modoPaciente ? "/panel/odontologos" : "/directorio"}/${encodeURIComponent(d.id)}`} className={styles.enlace}>Ver perfil <span aria-hidden="true">→</span></Link>{!d.is_demo && <Link href={`/solicitudes?odontologo=${encodeURIComponent(d.id)}`} className={styles.solicitar}>Solicitar orientación</Link>}{!esPerfilQa(d.id) && d.ubicaciones.some(p => Number.isFinite(p.latitude) && Number.isFinite(p.longitude)) && <button type="button" className={styles.verMapa} onClick={() => mostrarEnMapa(d.id)}>Ver en mapa</button>}</div>
+                  <div className={styles.accionesTarjeta}><Link href={`${modoPaciente ? "/panel/odontologos" : "/directorio"}/${encodeURIComponent(d.id)}`} className={styles.enlace}>Ver perfil <span aria-hidden="true">→</span></Link>{!d.is_demo && <Link href={`/solicitudes?odontologo=${encodeURIComponent(d.id)}`} className={styles.solicitar}>Solicitar orientación</Link>}{d.is_demo && academicos.has(d.id) && <Link href={`/solicitudes?odontologo=${encodeURIComponent(d.id)}`} className={styles.solicitar}>Solicitar cita de práctica</Link>}{!esPerfilQa(d.id) && d.ubicaciones.some(p => Number.isFinite(p.latitude) && Number.isFinite(p.longitude)) && <button type="button" className={styles.verMapa} onClick={() => mostrarEnMapa(d.id)}>Ver en mapa</button>}</div>
                 </div>
               </li>;
             })}

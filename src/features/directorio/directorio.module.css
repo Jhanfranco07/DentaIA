@@ -486,3 +486,10 @@
 :global([data-area="Paciente"][data-tema="claro"]) .tarjeta.seleccionada{border-color:var(--marca-cobalt);box-shadow:0 0 0 3px color-mix(in srgb, var(--marca-cobalt) 14.90%, transparent)}
 :global([data-area="Paciente"]) .etiqueta,:global([data-area="Paciente"]) .ficticio{letter-spacing:0;text-transform:none}
 @media(prefers-reduced-motion:reduce){:global([data-area="Paciente"]) .heroPremiumCTA{transition:none}}
+
+/* Directorio de demostración académica. */
+.directorioAcademico { display: grid; gap: 14px; margin: 0 0 24px; padding: 20px; border: 1px dashed var(--teal-dark, currentColor); border-radius: 12px; }
+.directorioAcademico h2 { margin: 6px 0; }
+.directorioAcademico ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.directorioAcademico li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.directorioAcademico li > div:first-child { display: grid; gap: 2px; }

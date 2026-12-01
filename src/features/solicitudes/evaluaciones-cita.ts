@@ -1,4 +1,5 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { cargarOdontologosAcademicos } from "@/features/directorio/academico";
 
 /** Texto del consentimiento `cita-evaluaciones.v1` mostrado antes de adjuntar. */
 export const CONSENTIMIENTO_CITA =
@@ -31,10 +32,18 @@ export async function cargarEvaluacionesPropias(): Promise<EvaluacionPropia[]> {
   return evaluacionesCompartibles(smileItems, premiumItems);
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Filtro PostgREST: citas reales o de práctica con perfiles académicos habilitados. La RLS sigue decidiendo el acceso. */
+export function filtroCitasGestionables(academicos: Set<string>) {
+  const ids = [...academicos].filter(id => UUID.test(id));
+  return ids.length ? `is_demo.eq.false,and(is_demo.eq.true,dentist_id.in.(${ids.join(",")}))` : "is_demo.eq.false";
+}
+
 export async function cargarCitasActivas(userId: string): Promise<CitaActiva[]> {
+  const academicos = await cargarOdontologosAcademicos();
   const { data, error } = await getSupabaseBrowserClient().from("appointment_requests")
     .select("id,preferred_date,preferred_time,status,dentists(name)")
-    .eq("user_id", userId).eq("is_demo", false).in("status", ["requested", "confirmed"])
+    .eq("user_id", userId).or(filtroCitasGestionables(academicos)).in("status", ["requested", "confirmed"])
     .order("preferred_date", { ascending: true }).limit(20);
   if (error) throw error;
   return (data ?? []).map(cita => ({

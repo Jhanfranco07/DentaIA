@@ -2,6 +2,8 @@ export type CitaAgenda = {
   id: string; contact_name: string; contact_email: string;
   preferred_date: string; preferred_time: string | null;
   status: string; message: string;
+  /** Cita de práctica con un perfil de demostración académica. */
+  is_demo?: boolean;
 };
 export type FiltroAgenda = "pendientes" | "proximas" | "historial" | "todas";
 

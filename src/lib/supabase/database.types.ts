@@ -582,6 +582,18 @@ export type Database = {
         Args: { p_request_id: string | null; p_operation: string; p_args: Json }
         Returns: Json
       }
+      dentaia_manage_academic_demo_v1: {
+        Args: { p_request_id: string | null; p_operation: string; p_args: Json }
+        Returns: Json
+      }
+      dentaia_odontologos_academicos: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      dentaia_soy_cuenta_academica: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       access_premium_history: {
         Args: {
           p_action: string;

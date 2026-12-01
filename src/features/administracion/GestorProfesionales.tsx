@@ -14,10 +14,19 @@ type Profesional = {
 type Listado = { profesionales: Profesional[]; perfilesDemo: number; clinicas: { id: string; nombre: string }[];
   auditoria: { requestId: string; operacion: string; actor: string | null; resultado: string; fecha: string }[] };
 const VACIO: Listado = { profesionales: [], perfilesDemo: 0, clinicas: [], auditoria: [] };
+type PerfilAcademico = { professionalId: string; dentistId: string; nombre: string; activo: boolean; cuentaAcademica: boolean; elegible: boolean; habilitado: boolean };
+type Academico = { perfiles: PerfilAcademico[]; auditoria: Listado["auditoria"] };
+const ACADEMICO_VACIO: Academico = { perfiles: [], auditoria: [] };
+const MOTIVO_ACADEMICO: Record<string, string> = {
+  CUENTA_NO_ACADEMICA: "La cuenta no pertenece al lote de demostración académica.",
+  DEMO_NO_ELEGIBLE: "Falta verificación vigente o membresía clínica activa.",
+  PERFIL_NO_ES_DEMO: "Solo se habilitan perfiles de demostración.",
+};
 const fecha = (value: string) => new Date(value).toLocaleString("es-PE", { timeZone: "America/Lima" });
 
 export default function GestorProfesionales() {
   const [listado, setListado] = useState<Listado>(VACIO);
+  const [academico, setAcademico] = useState<Academico>(ACADEMICO_VACIO);
   const [cargando, setCargando] = useState(true), [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(""), [mensaje, setMensaje] = useState("");
   const [busqueda, setBusqueda] = useState(""), [filtro, setFiltro] = useState("");
@@ -37,6 +46,10 @@ export default function GestorProfesionales() {
       if (!response.ok || result.ok !== true || !Array.isArray(result.profesionales)
         || !Array.isArray(result.clinicas) || !Array.isArray(result.auditoria)) throw new Error();
       if (!signal?.aborted) setListado(result);
+      // La modalidad académica es un listado aparte: si no está disponible, la gestión real sigue funcionando.
+      const demo = await fetch("/api/administracion/profesionales/demo-academico", { cache: "no-store", signal,
+        headers: { Authorization: `Bearer ${data.session.access_token}` } }).then(r => r.json()).catch(() => null);
+      if (!signal?.aborted) setAcademico(demo?.ok === true && Array.isArray(demo.perfiles) && Array.isArray(demo.auditoria) ? demo : ACADEMICO_VACIO);
     } catch {
       if (!signal?.aborted) { setListado(VACIO); setError("No se pudo consultar el servicio. Comprueba tu sesión y MFA reciente."); }
     } finally { if (!signal?.aborted) setCargando(false); }
@@ -47,7 +60,9 @@ export default function GestorProfesionales() {
   const visibles = listado.profesionales.filter(p => `${p.nombre} ${p.email ?? ""}`.toLocaleLowerCase("es").includes(busqueda.toLocaleLowerCase("es"))
     && (!filtro || (filtro === "sin-registro" ? !p.professionalId : filtro === "demo" ? p.perfil?.esDemo : p.estadoProfesional === filtro)));
 
-  async function ejecutar(operacion: string, args: Record<string, string>) {
+  const academicoSeleccionado = academico.perfiles.find(p => p.professionalId === seleccionado?.professionalId);
+
+  async function ejecutar(operacion: string, args: Record<string, string>, ruta = "/api/administracion/profesionales") {
     if (bloqueo.current) return;
     bloqueo.current = true; setOcupado(true); setError(""); setMensaje("");
     const body = JSON.stringify({ operacion, ...args });
@@ -55,11 +70,12 @@ export default function GestorProfesionales() {
     try {
       const { data } = await getSupabaseBrowserClient().auth.getSession();
       if (!data.session) throw new Error();
-      const response = await fetch("/api/administracion/profesionales", { method: "POST", cache: "no-store",
+      const response = await fetch(ruta, { method: "POST", cache: "no-store",
         headers: { Authorization: `Bearer ${data.session.access_token}`, "Content-Type": "application/json", "Idempotency-Key": solicitud.current.id }, body });
       const result = await response.json();
       if (!response.ok || result.ok !== true) {
         setError(result.codigo === "ESCRITURAS_DESACTIVADAS" ? "Las escrituras administrativas están desactivadas."
+          : MOTIVO_ACADEMICO[String(result.codigo)] ? `Operación rechazada: ${MOTIVO_ACADEMICO[String(result.codigo)]}`
           : `Operación rechazada (${String(result.codigo ?? "NO_CONFIRMADA")}). Revisa la elegibilidad y tu MFA reciente.`);
         return;
       }
@@ -99,7 +115,7 @@ export default function GestorProfesionales() {
           <label>Distrito<input name="distrito" required minLength={2} maxLength={80} /></label>
           <button className={styles.accionEstado} disabled={ocupado}>Registrar perfil pendiente</button>
         </form> : <>
-          <form className={styles.formularioAdmin} onSubmit={event => {
+          {!seleccionado.perfil?.esDemo && <form className={styles.formularioAdmin} onSubmit={event => {
             event.preventDefault(); const decision = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value");
             if (decision === "approved" || decision === "rejected") void ejecutar("verificar", { professionalId: seleccionado.professionalId!, decision, referencia, motivo });
           }}>
@@ -107,8 +123,22 @@ export default function GestorProfesionales() {
             <label>Motivo de la decisión<input required minLength={3} maxLength={1000} value={motivo} onChange={e => setMotivo(e.target.value)} /></label>
             <button name="decision" value="approved" className={styles.accionEstado} disabled={ocupado}>Aprobar verificación</button>
             <button name="decision" value="rejected" className={styles.accionEstado} disabled={ocupado}>Rechazar verificación</button>
-          </form>
-          <div className={styles.formularioAdmin}>
+          </form>}
+          {seleccionado.perfil?.esDemo && <section className={styles.academico} aria-labelledby="academico-titulo">
+            <h4 id="academico-titulo">Modalidad académica</h4>
+            <p>Perfil y clínica ficticios para la exposición. Al habilitarlo aparece en el directorio de demostración, identificado como ficticio,
+              y solo atiende citas de pacientes de demostración. Sigue siendo un perfil de demostración: no se convierte en real ni adquiere credenciales clínicas.</p>
+            <p role="status">{!academicoSeleccionado ? "Estado académico no disponible."
+              : academicoSeleccionado.habilitado ? "Habilitado en el directorio de demostración."
+              : !academicoSeleccionado.cuentaAcademica ? MOTIVO_ACADEMICO.CUENTA_NO_ACADEMICA
+              : !academicoSeleccionado.elegible ? MOTIVO_ACADEMICO.DEMO_NO_ELEGIBLE : "Listo para habilitar."}</p>
+            <button type="button" className={styles.accionEstado}
+              disabled={ocupado || !academicoSeleccionado || academicoSeleccionado.habilitado || !academicoSeleccionado.elegible}
+              onClick={() => void ejecutar("habilitar", { professionalId: seleccionado.professionalId! }, "/api/administracion/profesionales/demo-academico")}>Habilitar para demostración académica</button>
+            <button type="button" className={styles.accionEstado} disabled={ocupado || !academicoSeleccionado?.activo}
+              onClick={() => void ejecutar("desactivar", { professionalId: seleccionado.professionalId! }, "/api/administracion/profesionales/demo-academico")}>Desactivar y revocar accesos</button>
+          </section>}
+          {!seleccionado.perfil?.esDemo && <div className={styles.formularioAdmin}>
             <label>Clínica para la activación<select value={clinica} disabled={ocupado} onChange={e => setClinica(e.target.value)}>
               <option value="">Selecciona una clínica</option>{listado.clinicas.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
             </select></label>
@@ -116,14 +146,15 @@ export default function GestorProfesionales() {
               onClick={() => void ejecutar("habilitar", { professionalId: seleccionado.professionalId!, ...(clinica ? { clinicId: clinica } : {}) })}>Activar perfil y vincular si corresponde</button>
             <button type="button" className={styles.accionEstado} disabled={ocupado || seleccionado.perfil?.esDemo === true || !seleccionado.perfil?.activo}
               onClick={() => void ejecutar("desactivar", { professionalId: seleccionado.professionalId! })}>Desactivar perfil público</button>
-          </div>
+          </div>}
           <h4>Membresías clínicas</h4>{!seleccionado.membresias.length && <p>Sin membresías. La primera se crea junto con la activación.</p>}
           <ul>{seleccionado.membresias.map(m => <li key={m.membershipId}>{m.clinica} · {m.vigente ? "Vigente" : "No vigente"} · Desde {fecha(m.desde)} · {m.hasta ? `Hasta ${fecha(m.hasta)}` : "Sin fecha de término"}</li>)}</ul>
           <p>Las vinculaciones adicionales y revocaciones se gestionan en «Odontólogos y clínicas»; las sedes, en «Consultorios».</p>
           <h4>Revisiones documentales</h4><ul>{seleccionado.credenciales.map((c, i) => <li key={`${c.fecha}-${i}`}>{c.decision} · {c.referencia} · {c.motivo} · {c.revisor} · {fecha(c.fecha)}</li>)}</ul>
         </>}
       </div>}
-      <details><summary>Trazabilidad administrativa (últimas 100 operaciones)</summary><ul>{listado.auditoria.map(a => <li key={a.requestId}>{fecha(a.fecha)} · {a.operacion} · {a.actor} · {a.resultado} · Solicitud {a.requestId}</li>)}</ul></details>
+      <details><summary>Trazabilidad administrativa (últimas 100 operaciones)</summary><ul>{[...listado.auditoria, ...academico.auditoria]
+        .sort((a, b) => b.fecha.localeCompare(a.fecha)).map(a => <li key={a.requestId}>{fecha(a.fecha)} · {a.operacion} · {a.actor} · {a.resultado} · Solicitud {a.requestId}</li>)}</ul></details>
     </>}
   </section>;
 }

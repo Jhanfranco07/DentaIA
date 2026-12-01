@@ -640,6 +640,8 @@ jobs:
           createdb dentaia_perfiles_ci
           node scripts/qa-perfiles-reales-postgres.mjs --sql | psql -d dentaia_perfiles_ci -v ON_ERROR_STOP=1
           node scripts/qa-perfiles-reales-real.mjs
+          createdb dentaia_academico_ci
+          node scripts/qa-modo-academico-postgres.mjs --sql | psql -d dentaia_academico_ci -v ON_ERROR_STOP=1
 
   integridad-aplicacion:
     name: Integración · calidad y pruebas

@@ -12,6 +12,7 @@ import { Icono } from "@/components/Identidad";
 import { enlaceSolicitud } from "@/lib/navegacion";
 import AdjuntarEvaluaciones, { type Seleccion } from "./AdjuntarEvaluaciones";
 import { compartirConCita } from "./evaluaciones-cita";
+import { cargarOdontologosAcademicos, soyCuentaAcademica } from "@/features/directorio/academico";
 
 type Odontologo = Pick<
   Tables<"dentists">,
@@ -37,6 +38,19 @@ export default function FormularioSolicitud({ odontologoInicial = "" }: { odonto
   const [errorRegistro, setErrorRegistro] = useState("");
   const [exitoRegistro, setExitoRegistro] = useState("");
   const [adjuntos, setAdjuntos] = useState<Seleccion>({ items: [], acepta: false });
+  const [academicos, setAcademicos] = useState<Set<string>>(() => new Set());
+  const [cuentaAcademica, setCuentaAcademica] = useState(false);
+  // Perfil ficticio habilitado para la demostración académica: sigue el flujo completo de una cita.
+  const elegido = odontologos.find(d => d.id === odontologoId);
+  const esAcademico = Boolean(elegido?.is_demo && academicos.has(elegido.id));
+  const admiteCita = elegido?.is_demo === false || esAcademico;
+
+  useEffect(() => {
+    let activo = true;
+    void Promise.all([cargarOdontologosAcademicos(), usuario ? soyCuentaAcademica() : Promise.resolve(false)])
+      .then(([ids, propia]) => { if (activo) { setAcademicos(ids); setCuentaAcademica(propia); } });
+    return () => { activo = false; };
+  }, [usuario]);
 
   useEffect(() => {
     const ahora = new Date();
@@ -152,7 +166,12 @@ export default function FormularioSolicitud({ odontologoInicial = "" }: { odonto
         throw new Error("La sesión no es válida. Inicia sesión nuevamente.");
       }
 
-      if (!seleccionado.is_demo && adjuntos.items.length && !adjuntos.acepta) {
+      const academico = seleccionado.is_demo && academicos.has(seleccionado.id);
+      if (academico && !cuentaAcademica) {
+        setErrorRegistro("Este perfil es de demostración académica: solo admite citas de práctica desde cuentas de demostración.");
+        return;
+      }
+      if ((!seleccionado.is_demo || academico) && adjuntos.items.length && !adjuntos.acepta) {
         setErrorRegistro("Acepta la autorización para adjuntar tus evaluaciones o desmárcalas.");
         return;
       }
@@ -170,13 +189,13 @@ export default function FormularioSolicitud({ odontologoInicial = "" }: { odonto
 
       if (error) throw error;
       let adjuntosFallidos = false;
-      if (!seleccionado.is_demo && adjuntos.items.length && creada?.id) {
+      if ((!seleccionado.is_demo || academico) && adjuntos.items.length && creada?.id) {
         // La cita ya quedó registrada; un fallo al adjuntar no la invalida.
         try { await compartirConCita(creada.id, adjuntos.items); } catch { adjuntosFallidos = true; }
       }
 
-      setExitoRegistro(seleccionado.is_demo ? "Solicitud de demostración registrada. No corresponde a una cita real."
-        : `Solicitud de cita enviada. Está pendiente de confirmación por el odontólogo.${adjuntos.items.length
+      setExitoRegistro(seleccionado.is_demo && !academico ? "Solicitud de demostración registrada. No corresponde a una cita real."
+        : `${academico ? "Cita de práctica enviada al odontólogo ficticio. " : "Solicitud de cita enviada. "}Está pendiente de confirmación por el odontólogo.${adjuntos.items.length
           ? adjuntosFallidos ? " No pudimos adjuntar tus evaluaciones; puedes hacerlo desde Mis resultados." : ` Adjuntaste ${adjuntos.items.length} ${adjuntos.items.length === 1 ? "evaluación" : "evaluaciones"}.`
           : ""}`);
       setAdjuntos({ items: [], acepta: false });
@@ -199,7 +218,7 @@ export default function FormularioSolicitud({ odontologoInicial = "" }: { odonto
   return (
     <section className={`${styles.tarjeta} ${styles.tarjetaFormulario}`}>
       <span className={styles.formularioIcono} aria-hidden="true"><Icono nombre="calendario" size={24} /></span>
-      <h2 className={styles.tituloSeccion}>{odontologos.find(d => d.id === odontologoId)?.is_demo === false ? "Solicitar cita odontológica" : "Nueva solicitud de cita"}</h2>
+      <h2 className={styles.tituloSeccion}>{esAcademico ? "Solicitar cita de práctica" : elegido?.is_demo === false ? "Solicitar cita odontológica" : "Nueva solicitud de cita"}</h2>
 
       <p className={styles.subtitulo}>
         Selecciona un profesional y una fecha preferida. En perfiles reales, la cita queda pendiente hasta que el odontólogo la confirme.
@@ -234,7 +253,7 @@ export default function FormularioSolicitud({ odontologoInicial = "" }: { odonto
 
               {odontologos.map((odontologo) => (
                 <option key={odontologo.id} value={odontologo.id}>
-                  {odontologo.name} — {odontologo.specialty} {odontologo.is_demo ? "(demostración)" : "(atención real)"}
+                  {odontologo.name} — {odontologo.specialty} {academicos.has(odontologo.id) ? "(demostración académica)" : odontologo.is_demo ? "(demostración)" : "(atención real)"}
                   {" · "}
                   {odontologo.district}
                 </option>
@@ -325,10 +344,14 @@ export default function FormularioSolicitud({ odontologoInicial = "" }: { odonto
           </div>
         </div>
 
-        {usuario && odontologos.find(d => d.id === odontologoId)?.is_demo === false && <AdjuntarEvaluaciones valor={adjuntos} onChange={setAdjuntos} />}
+        {usuario && admiteCita && (!esAcademico || cuentaAcademica) && <AdjuntarEvaluaciones valor={adjuntos} onChange={setAdjuntos} />}
 
         <div className={styles.aviso}>
-          {odontologos.find(d => d.id === odontologoId)?.is_demo === false
+          {esAcademico
+            ? cuentaAcademica
+              ? "Cita de práctica con un profesional y una clínica ficticios. Recorre confirmación, evaluaciones compartidas y atención, sin valor clínico."
+              : "Este perfil es de demostración académica y solo atiende citas de práctica de cuentas de demostración."
+            : elegido?.is_demo === false
             ? "La solicitud será revisada por el odontólogo. No se considera confirmada hasta que cambie a estado Confirmada. No incluyas datos clínicos sensibles."
             : "Los perfiles de demostración no representan consultas ni citas reales."}
         </div>
