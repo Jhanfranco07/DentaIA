@@ -10,6 +10,8 @@ import styles from "./solicitudes.module.css";
 import Link from "next/link";
 import { Icono } from "@/components/Identidad";
 import { enlaceSolicitud } from "@/lib/navegacion";
+import AdjuntarEvaluaciones, { type Seleccion } from "./AdjuntarEvaluaciones";
+import { compartirConCita } from "./evaluaciones-cita";
 
 type Odontologo = Pick<
   Tables<"dentists">,
@@ -34,6 +36,7 @@ export default function FormularioSolicitud({ odontologoInicial = "" }: { odonto
   const [guardando, setGuardando] = useState(false);
   const [errorRegistro, setErrorRegistro] = useState("");
   const [exitoRegistro, setExitoRegistro] = useState("");
+  const [adjuntos, setAdjuntos] = useState<Seleccion>({ items: [], acepta: false });
 
   useEffect(() => {
     const ahora = new Date();
@@ -149,7 +152,11 @@ export default function FormularioSolicitud({ odontologoInicial = "" }: { odonto
         throw new Error("La sesión no es válida. Inicia sesión nuevamente.");
       }
 
-      const { error } = await cliente.from("appointment_requests").insert({
+      if (!seleccionado.is_demo && adjuntos.items.length && !adjuntos.acepta) {
+        setErrorRegistro("Acepta la autorización para adjuntar tus evaluaciones o desmárcalas.");
+        return;
+      }
+      const { data: creada, error } = await cliente.from("appointment_requests").insert({
         dentist_id: odontologoId,
         contact_name: nombreLimpio,
         contact_email: correoLimpio,
@@ -159,11 +166,20 @@ export default function FormularioSolicitud({ odontologoInicial = "" }: { odonto
         user_id: identidad.user.id,
         status: "requested",
         is_demo: seleccionado.is_demo,
-      });
+      }).select("id").single();
 
       if (error) throw error;
+      let adjuntosFallidos = false;
+      if (!seleccionado.is_demo && adjuntos.items.length && creada?.id) {
+        // La cita ya quedó registrada; un fallo al adjuntar no la invalida.
+        try { await compartirConCita(creada.id, adjuntos.items); } catch { adjuntosFallidos = true; }
+      }
 
-      setExitoRegistro(seleccionado.is_demo ? "Solicitud de demostración registrada. No corresponde a una cita real." : "Solicitud de cita enviada. Está pendiente de confirmación por el odontólogo.");
+      setExitoRegistro(seleccionado.is_demo ? "Solicitud de demostración registrada. No corresponde a una cita real."
+        : `Solicitud de cita enviada. Está pendiente de confirmación por el odontólogo.${adjuntos.items.length
+          ? adjuntosFallidos ? " No pudimos adjuntar tus evaluaciones; puedes hacerlo desde Mis resultados." : ` Adjuntaste ${adjuntos.items.length} ${adjuntos.items.length === 1 ? "evaluación" : "evaluaciones"}.`
+          : ""}`);
+      setAdjuntos({ items: [], acepta: false });
       window.dispatchEvent(new Event("dentai:solicitud-registrada"));
       setOdontologoId("");
       setNombre("");
@@ -308,6 +324,8 @@ export default function FormularioSolicitud({ odontologoInicial = "" }: { odonto
             </small>
           </div>
         </div>
+
+        {usuario && odontologos.find(d => d.id === odontologoId)?.is_demo === false && <AdjuntarEvaluaciones valor={adjuntos} onChange={setAdjuntos} />}
 
         <div className={styles.aviso}>
           {odontologos.find(d => d.id === odontologoId)?.is_demo === false

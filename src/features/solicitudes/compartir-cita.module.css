@@ -1,0 +1,23 @@
+/* Compartir evaluaciones con la cita: compartido por Mis resultados y la solicitud de cita. */
+.bloque{display:grid;gap:10px;margin-block:10px;padding:14px 16px;border:1px solid #d5e6e9;border-radius:16px;background:#f7fbfb;color:#173848}
+.bloque h3{margin:0;font-size:15px}
+.bloque p{margin:0;font-size:13px;line-height:1.6;color:#4d6777}
+.bloque p[role="status"]{padding:10px 12px;border-radius:12px;background:#eef7f9}
+.bloque a{color:#087681;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid #e0eaed;border-radius:12px;background:#fff;font-size:13px}
+.formulario{display:grid;gap:10px}
+.formulario label:not(.consentimiento){display:grid;gap:6px;font-size:13px;font-weight:700}
+.formulario select{min-height:44px;padding:8px 12px;border:1px solid #cfe0e4;border-radius:12px;background:#fff;color:inherit;font:inherit}
+.consentimiento{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.55;color:#4d6777}
+.consentimiento input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:#087681}
+.bloque button{justify-self:start;min-height:42px;border:0;border-radius:11px;padding:10px 14px;background:#087681;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.bloque button.secundario{background:#eef5f6;color:#316378}
+.bloque button:disabled{opacity:.55;cursor:not-allowed}
+.bloque button:focus-visible,.formulario select:focus-visible{outline:3px solid #e8ae40;outline-offset:2px}
+.lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.opcion{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #e0eaed;border-radius:12px;background:#fff;font-size:13px;cursor:pointer}
+.opcion input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:#087681}
+.opcion small{display:block;color:#5a7180}
+:global(html[data-tema="oscuro"]:not(:has(.public-site))) .bloque{background:#2d274b;border-color:#79689d;color:#fff}
+:global(html[data-tema="oscuro"]:not(:has(.public-site))) .fila,:global(html[data-tema="oscuro"]:not(:has(.public-site))) .opcion,:global(html[data-tema="oscuro"]:not(:has(.public-site))) .formulario select{background:#383058;border-color:#766897;color:#fff}
+:global(html[data-tema="oscuro"]:not(:has(.public-site))) .bloque p,:global(html[data-tema="oscuro"]:not(:has(.public-site))) .consentimiento,:global(html[data-tema="oscuro"]:not(:has(.public-site))) .opcion small{color:#ddd5ea}
