@@ -600,7 +600,7 @@ jobs:
     timeout-minutes: 12
     services:
       postgres:
-        image: postgres:17
+        image: postgis/postgis:17-3.5@sha256:01a6a70e41e6c4467c8f55f6063555ed72db2d6662cd0d571040d42eadaeb6f6
         env:
           POSTGRES_DB: postgres
           POSTGRES_USER: postgres
@@ -639,6 +639,7 @@ jobs:
           node scripts/qa-citas-postgres.mjs --sql | psql -d dentaia_citas_ci -v ON_ERROR_STOP=1
           createdb dentaia_perfiles_ci
           node scripts/qa-perfiles-reales-postgres.mjs --sql | psql -d dentaia_perfiles_ci -v ON_ERROR_STOP=1
+          node scripts/qa-perfiles-reales-real.mjs
 
   integridad-aplicacion:
     name: Integración · calidad y pruebas

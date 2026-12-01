@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { conAccesoAdministrativo } from "@/features/autorizacion/servidor";
 import { crearClienteIdentidadServidor } from "@/lib/supabase/server";
 import { ErrorEntradaUbicacion, leerOperacionUbicacion, validarResultadoUbicacion } from "./ubicaciones";
+import { entornoAdministrativoDeEscrituraPermitido } from "./ambiente-flujos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const limiteBody = 16 * 1024;
@@ -13,8 +14,7 @@ function respuesta(body: Record<string, unknown>, status: number) {
 
 function habilitada() {
   if (process.env.DENTAIA_LOCATION_WRITES_ENABLED !== "true") return false;
-  if (process.env.NODE_ENV === "development" && !process.env.VERCEL && !process.env.VERCEL_ENV) return true;
-  return process.env.VERCEL === "1" && process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "develop";
+  return entornoAdministrativoDeEscrituraPermitido(process.env);
 }
 
 async function leerBody(request: Request): Promise<unknown> {

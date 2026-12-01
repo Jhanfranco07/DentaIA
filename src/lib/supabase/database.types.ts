@@ -139,7 +139,7 @@ export type Database = {
       dentists: {
         Row: {
           avatar_color: string
-          consultation_price: number
+          consultation_price: number | null
           created_at: string
           currency: string
           description: string
@@ -154,7 +154,7 @@ export type Database = {
         }
         Insert: {
           avatar_color: string
-          consultation_price: number
+          consultation_price?: number | null
           created_at?: string
           currency?: string
           description: string
@@ -169,7 +169,7 @@ export type Database = {
         }
         Update: {
           avatar_color?: string
-          consultation_price?: number
+          consultation_price?: number | null
           created_at?: string
           currency?: string
           description?: string
@@ -578,6 +578,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      dentaia_manage_professionals_v1: {
+        Args: { p_request_id: string | null; p_operation: string; p_args: Json }
+        Returns: Json
+      }
       access_premium_history: {
         Args: {
           p_action: string;
