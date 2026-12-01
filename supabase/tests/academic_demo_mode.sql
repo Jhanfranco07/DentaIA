@@ -216,6 +216,17 @@ do $$ begin
     raise exception 'QA_AC: foto del odontograma denegada';
   end if;
 end $$;
+-- Storage 1.100.x atiende GET /object/authenticated como object.get_authenticated_info (20261203110000).
+select set_config('storage.operation', 'object.get_authenticated_info', true);
+do $$ begin
+  if not exists (select 1 from storage.objects where bucket_id = 'smile-analysis-private') then raise exception 'QA_AC: foto oculta con get_authenticated_info'; end if;
+end $$;
+-- Ninguna otra operación abre la foto al profesional.
+select set_config('storage.operation', 'object.list', true);
+do $$ begin
+  if exists (select 1 from storage.objects where bucket_id = 'smile-analysis-private') then raise exception 'QA_AC: foto visible con otra operación'; end if;
+end $$;
+select set_config('storage.operation', 'object.get_authenticated_info', true);
 select public.qa_ac_actor(6);
 do $$ begin if exists (select 1 from storage.objects where bucket_id = 'smile-analysis-private') then raise exception 'QA_AC: foto visible para B tras atender'; end if; end $$;
 rollback to savepoint qa_ac_lectura;
