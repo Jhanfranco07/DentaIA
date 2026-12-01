@@ -72,6 +72,12 @@ Las mutaciones (entorno abierto, aislamiento al solicitar y propiedad del perfil
 
 Playwright: `e2e/public/modo-academico-admin.spec.ts` recorre la activación y desactivación con HTTP y Auth sintéticos. Como el resto de la suite, debe ejecutarse en una copia sin `.env`.
 
+## Fotografías en Storage (`20261203100000_storage_photo_read_only.sql`)
+
+La validación en Production mostró que, después de atender una cita, el odontólogo ya no podía abrir la fotografía compartida («Object not found»). Storage evalúa las políticas de `storage.objects` en una transacción de solo lectura. La política del odontograma (DI-213) llamaba a funciones con `SELECT … FOR SHARE`, y en cuanto existía un permiso clínico lanzaba un error que ocultaba también la foto autorizada por la cita. El fallo afectaba igual a las citas reales.
+
+La migración reescribe `clinical_service.odontogram_photo_allowed` con las mismas comprobaciones (sesión vigente, rol, verificación aprobada, clínica y membresía activas, permiso clínico, consentimiento y permiso de fotografía), pero sin bloqueos ni escrituras. La prueba `academic_demo_mode.sql` lo comprueba en modo solo lectura: falla sin la migración y pasa con ella.
+
 ## Compatibilidad y reversión
 
 - La migración es aditiva: no borra filas ni columnas y no modifica migraciones anteriores. Los datos existentes cumplen la nueva restricción de estados (las citas demo están en `requested`/`cancelled`).

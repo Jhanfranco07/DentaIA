@@ -203,6 +203,23 @@ do $$ begin
     raise exception 'QA_AC: expediente incompleto';
   end if;
 end $$;
+-- Storage evalúa las políticas en una transacción de solo lectura: con el permiso clínico ya creado, la
+-- política del odontograma no debe bloquear filas ni escribir (antes fallaba y ocultaba la foto de la cita).
+set local role authenticated;
+select public.qa_ac_actor(2);
+select set_config('storage.operation', 'object.get_authenticated', true);
+savepoint qa_ac_lectura;
+set local transaction_read_only = on;
+do $$ begin
+  if not exists (select 1 from storage.objects where bucket_id = 'smile-analysis-private') then raise exception 'QA_AC: foto oculta tras atender'; end if;
+  if clinical_service.odontogram_photo_allowed(public.qa_ac_id(3)::text || '/' || public.qa_ac_id(31)::text || '/original.jpg') is not true then
+    raise exception 'QA_AC: foto del odontograma denegada';
+  end if;
+end $$;
+select public.qa_ac_actor(6);
+do $$ begin if exists (select 1 from storage.objects where bucket_id = 'smile-analysis-private') then raise exception 'QA_AC: foto visible para B tras atender'; end if; end $$;
+rollback to savepoint qa_ac_lectura;
+reset role;
 -- Entorno clínico: habilitado para cuentas académicas, cerrado para cuentas reales y anónimos.
 select public.qa_ac_actor(2);
 do $$ begin if clinical_service.configuration()->>'enabled' is distinct from 'true' then raise exception 'QA_AC: entorno académico cerrado'; end if; end $$;
