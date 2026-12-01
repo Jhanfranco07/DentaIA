@@ -1,6 +1,6 @@
 import { esObjeto, esUuid, fechaIso } from "../clinica-http/validaciones.ts";
 import { esEstado, esFdi, faseValida, ubicacionValida, type ExpedienteOdontograma, type Registro, type Revision } from "./modelo.ts";
-import { observacionesSmile } from "./observaciones.ts";
+import { observacionesPremium, observacionesSmile } from "./observaciones.ts";
 
 const dtoInvalido = () => new Error("INVALID_ODONTOGRAM_DTO");
 const textoOpcional = (v: unknown): v is string | null => v === null || typeof v === "string";
@@ -28,6 +28,7 @@ export function expedienteDto(raw: unknown, patientId: string): ExpedienteOdonto
   const photos: string[] = [];
   const observations = raw.analyses.flatMap((a: unknown) => {
     if (!esObjeto(a) || !esUuid(a.id) || !fechaIso(a.date) || typeof a.version !== "string") throw dtoInvalido();
+    if (a.source === "premium-vision") return observacionesPremium({ id: a.id, date: a.date, version: a.version, result: a.result });
     if (typeof a.path === "string") photos.push(a.id);
     return observacionesSmile({ id: a.id, date: a.date, version: a.version, result: a.result });
   });

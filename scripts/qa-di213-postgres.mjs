@@ -21,6 +21,9 @@ const repoSql = [
   "supabase/tests/di213_odontograma.sql",
   "supabase/migrations/20261201150000_smile_history_persistence.sql",
   "supabase/tests/smile_history_persistence.sql",
+  "supabase/migrations/20261125102804_di214_premium_evaluation_history.sql",
+  "supabase/migrations/20261201153000_clinical_odontogram_premium_review.sql",
+  "supabase/tests/odontograma_premium_review.sql",
 ];
 sql.push(...await Promise.all(repoSql.map(read)));
 
@@ -32,7 +35,8 @@ if (target === "--sql") {
   const dist = join(resolve(target), "dist");
   const { PGlite } = await import(pathToFileURL(join(dist, "index.js")));
   const { btree_gist } = await import(pathToFileURL(join(dist, "contrib", "btree_gist.js")));
-  const db = new PGlite({ username: "postgres", extensions: { btree_gist } });
+  const { pgcrypto } = await import(pathToFileURL(join(dist, "contrib", "pgcrypto.js")));
+  const db = new PGlite({ username: "postgres", extensions: { btree_gist, pgcrypto } });
   try {
     for (const statement of sql) await db.exec(statement);
     const { rows } = await db.query("select current_setting('server_version') as version, count(*)::int as revisions from clinical.odontogram_events");

@@ -11,6 +11,15 @@ test("odontólogo usa el odontograma desde su portal con un BFF sintético", asy
     const token = [btoa('{"alg":"HS256","typ":"JWT"}'), btoa(JSON.stringify({ sub: user.id, exp: expires_at })), "test"].join(".");
     localStorage.setItem("sb-127-auth-token", JSON.stringify({ access_token: token, refresh_token: "synthetic", expires_at, token_type: "bearer", user }));
   }, { user });
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      configurable: true,
+      value(this: HTMLCanvasElement, ...args: [string, unknown?]) {
+        return args[0] === "webgl2" ? null : Reflect.apply(getContext, this, args);
+      },
+    });
+  });
   const observation = { analysisId: id(7), key: "region:2", source: "smile-v17" as const, label: "Amarillo visible · región 2", date, model: "Smile V17 QA", limitations: [] };
   let consultasDirectorio = 0;
   let pausaLecturas: Promise<void> | undefined;
@@ -85,6 +94,15 @@ test("odontólogo usa el odontograma desde su portal con un BFF sintético", asy
   };
   await abrir();
   const tooth = page.getByRole("button", { name: /^Pieza 16:/ });
+  await page.getByRole("button", { name: "Abrir visor 3D" }).click();
+  await expect(page.getByText("Vista 3D no disponible en este dispositivo")).toBeVisible();
+  await page.getByRole("button", { name: "Permanente", exact: true }).click();
+  await page.getByLabel("Pieza FDI", { exact: true }).selectOption("16");
+  await expect(tooth).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Temporal", exact: true }).click();
+  await page.getByLabel("Pieza FDI", { exact: true }).selectOption("54");
+  await expect(tooth).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Ocultar visor 3D" }).click();
   await tooth.focus();
   await page.keyboard.press("Enter");
   await expect(tooth).toHaveAttribute("aria-pressed", "true");
