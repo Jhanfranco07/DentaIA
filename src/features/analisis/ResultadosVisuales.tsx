@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import type { SmileExplanation, SmileResult } from "./smile-contract";
+import type { EstadoPlan } from "@/features/planes/usePlanPaciente";
+import { regionConAmarillo } from "./explicacion-color";
 import styles from "./resultados-visuales.module.css";
 
 type Props = {
@@ -10,13 +12,15 @@ type Props = {
   smileOverlay: string;
   explanation: SmileExplanation | null;
   explaining: boolean;
+  /** Plan del paciente: decide si se ofrece Premium. */
+  plan: EstadoPlan;
   onNewPhoto: () => void;
 };
 
 function compartirOrientacion(result: SmileResult) {
   window.dispatchEvent(new CustomEvent("dentaia:asistente-resultado", { detail: {
     evaluable: result.status !== "not_evaluable",
-    variacionesColor: result.regions.filter(r => r.evaluable && (r.partial || r.level !== "Sin amarillo destacado")).length,
+    variacionesColor: result.regions.filter(regionConAmarillo).length,
     // El análisis de posición y ausencias se retiró de la interfaz: no se comparten conteos.
     posiblesAusencias: 0,
     posiblesApiñamientos: 0,
@@ -27,8 +31,8 @@ function plural(total: number, singular: string, pluralValue: string) {
   return total === 1 ? singular : pluralValue;
 }
 
-export default function ResultadosVisuales({ result, image, smileOverlay, explanation, explaining, onNewPhoto }: Props) {
-  const observed = result.regions.filter(r => r.evaluable && (r.partial || r.level !== "Sin amarillo destacado")).length;
+export default function ResultadosVisuales({ result, image, smileOverlay, explanation, explaining, plan, onNewPhoto }: Props) {
+  const observed = result.regions.filter(regionConAmarillo).length;
   const coverage = result.detected_regions ? Math.round((result.evaluable_regions / result.detected_regions) * 100) : null;
   const needsLight = result.lighting_quality !== "adequate";
   const colorHeading = result.status === "not_evaluable"
@@ -62,7 +66,11 @@ export default function ResultadosVisuales({ result, image, smileOverlay, explan
           <span className={styles.findingsIcon} aria-hidden="true">✦</span>
           <p className={styles.findingsEyebrow}>Resultado principal</p>
           <h3>{colorHeading}</h3>
-          <p className={styles.description}>{result.status === "not_evaluable" ? "La iluminación o la fotografía no permiten revisar la tonalidad con suficiente claridad." : "Se observan diferencias de color visibles en esta imagen. Las regiones detectadas no equivalen necesariamente a dientes afectados."}</p>
+          <p className={styles.description}>{result.status === "not_evaluable"
+            ? "La iluminación o la fotografía no permiten revisar la tonalidad con suficiente claridad."
+            : observed
+              ? "Se observan diferencias de color visibles en esta imagen. Las regiones detectadas no equivalen necesariamente a dientes afectados."
+              : "No encontramos regiones con amarillo destacado en las zonas que pudimos evaluar. Esto no confirma el estado de salud dental."}</p>
           <div className={styles.stats}>
             <div><span>Regiones revisadas</span><strong>{result.evaluable_regions} / {result.detected_regions}</strong></div>
             <div><span>Iluminación</span><strong>{needsLight ? "Revisar foto" : "Adecuada"}</strong></div>
@@ -89,10 +97,11 @@ export default function ResultadosVisuales({ result, image, smileOverlay, explan
       <small>{explanation?.disclaimer ?? "El resultado es orientativo y no constituye diagnóstico. No confirma una condición dental."}</small>
     </section>
 
-    <aside className={styles.premiumCard} aria-label="Próximas funciones Premium">
-      <div><span className={styles.premiumPill}>PREPARADO PARA PREMIUM · PRÓXIMAMENTE</span><h2>Una visión más detallada de tu sonrisa</h2><p>Estamos preparando comparaciones visuales por región y explicaciones ampliadas. Las métricas futuras deberán indicar claramente qué miden y cómo se validaron, sin confundir confianza del modelo con precisión clínica.</p></div>
+    {/* Solo para el plan gratuito: con Premium activo el análisis por modelos ya aparece debajo. */}
+    {plan === "basic" && <aside className={styles.premiumCard} aria-label="Análisis disponible con Premium">
+      <div><span className={styles.premiumPill}>Disponible con Premium</span><h2>Análisis por modelos especializados</h2><p>Con Premium, revisamos la calidad de tu foto, separamos cada diente visible y localizamos zonas que conviene mostrar a tu odontólogo. Es una orientación educativa y no reemplaza la consulta.</p></div>
       <Link href="/premium" className={styles.premiumLink}>Conocer el plan Premium <span aria-hidden="true">↗</span></Link>
-    </aside>
+    </aside>}
 
     <div className={styles.bottomBar}>
       <button type="button" className={styles.newPhoto} onClick={onNewPhoto}>↻ Analizar otra fotografía</button>
