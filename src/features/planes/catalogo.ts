@@ -5,6 +5,8 @@ export const PLAN_FEATURES = {
   smile_share_with_dentist: { minimumPlan: "premium", implemented: false },
   smile_advanced_analysis: { minimumPlan: "premium", implemented: false },
   premium_visual_evaluation: { minimumPlan: "premium", implemented: false },
+  // Análisis multimodelo (DentaIA Kids ML). Los interruptores DENTAIA_MULTIMODEL_* lo mantienen apagado por defecto.
+  premium_multimodel_analysis: { minimumPlan: "premium", implemented: true },
 } as const;
 
 export type Plan = "basic" | "premium";

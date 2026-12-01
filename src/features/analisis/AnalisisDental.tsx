@@ -11,6 +11,8 @@ import { countReviewRegions, isSmileAnalysisResponse, isSmileExplanation, type S
 import styles from "./analisis-dental.module.css";
 import ResultadosVisuales from "./ResultadosVisuales";
 import CamaraDental from "./guia/CamaraDental";
+import AnalisisMultimodelo from "@/features/multimodelo/AnalisisMultimodelo";
+import { categoriasCubiertasPorSmile } from "@/features/multimodelo/presentacion";
 
 type Fase = "preparacion" | "carga" | "analizando" | "resultado" | "detalle";
 type SesionCamara = { id: number; flujo: MediaStream; orientacion: OrientacionCamara; alternable: boolean };
@@ -337,6 +339,8 @@ export default function AnalisisDental() {
 
     {fase === "resultado" && resultado && <div className={styles.vistaFlujo} aria-live="polite">
       <ResultadosVisuales result={resultado} oral={oral} image={vista} smileOverlay={overlay} explanation={explicacion} explaining={explicando} onNewPhoto={nuevaFoto} />
+      <AnalisisMultimodelo archivo={archivo} vista={vista}
+        cubiertasPorSmile={categoriasCubiertasPorSmile({ tonoEvaluado: resultado.status !== "not_evaluable", ausenciasEvaluadas: oral?.status === "evaluated" })} />
       <p className={styles.soloLectores}>Esta fotografía ofrece una observación educativa que no constituye diagnóstico y no confirma una condición dental.</p>
     </div>}
 

@@ -1,0 +1,593 @@
+{
+ "schema_version": "1.0",
+ "run_id": "f91d6285-8df2-4914-9be1-bc1f72da0bf0",
+ "image_id": null,
+ "analysis_status": "partial",
+ "processing_time_ms": {
+  "dentaquality_rules": 14.9,
+  "dentaquality_nn": 65.8,
+  "dentatoothseg": 1155.6,
+  "dentadetect": 821.9,
+  "spatial_association": 0.1,
+  "dentafdi": 0.1,
+  "total": 2067.7
+ },
+ "quality": {
+  "rules_acceptable": true,
+  "neural_acceptable": true,
+  "quality_status": "accepted",
+  "quality_disagreement": false,
+  "acceptance_probability": 1,
+  "rejection_probability": 0,
+  "prediction_confidence": 1,
+  "rejection_reasons": [],
+  "schema_version": "2.0"
+ },
+ "dental_instances": [
+  {
+   "instance_id": 1,
+   "category": "tooth",
+   "bbox": [
+    262.8877868652344,
+    238.1006317138672,
+    438.2579040527344,
+    440.4799499511719
+   ],
+   "score": 0.9996,
+   "fdi": "82",
+   "fdi_candidates": [
+    "82",
+    "42"
+   ],
+   "arch": "lower",
+   "arch_position": 0,
+   "review_status": "pending_professional_review",
+   "mask_thumbnail_b64": "iVBORw0KGgoAAAANSUhEUgAAAQAAAAB/CAAAAAAlGkMaAAACPElEQVR4nO3Zv2tTURiH8ZMmNc1QFytobCmom6soZHCwSx2KJSqiQ9RNhIIOurgIitpBEF1K8R/o5tI6tGOpSJF2EMHfUzsYl2oLjaR5XRSSNOdiT2/e12ufz3ro5TlfGsglzgEAAAAAAAAAAAAAAAAAAAAA8N9JbfsJ5w+mjyzPvIihJZn2fBMRqZSsO4z0XbsnIiJSvW6dYuHE+Ef5ozL5IGPdoy0zKw2GrIO07V5qHGAxb12k7PBa4wDyssc6SVPX6Slp9sg6StPIpuuLlAud1llqzv5oMYD8fHXGOkzJQLnV/UXkqnWZjtx7z/2rg9ZpOoobngHkuXWaivwX3/1rI9ZtW9QR9Ff9fb6TjfngFBthA3xY8R4l7YUgbIDVpZgz7IQNUHkXc4adsAFkLuYMO2EDdBW9R9XQEiNhA2T2+07SpVxwS4J0TPq+B4hctI7bmrD/gNon/1kh0x3YYiJsALfgPyrOPgt8aJIc938ERCpHrfPab9/XqAXm+6372u/yetQCn49Z97XfrVrUAhPWeQpGowZY2P5vjv+87N2IAdZPWedpODft/xjctI5TkXroHeCSdZuO3ITn/rUd8FXAOefc3jtvWg4wnbUuU9O73GqAG9ZZik4+Wd10//u7rKtUDS82D/B4B7wO1cuW3jYtcME6SVv3le/1958bG7AuUne7foCxA73WPX8rtt8xnh4q9KTFOedcau11cn43iPGlpTP/e83USjm+pwIAAAAAAAAAAAAAAAAAEO4Xq7qhjgBXYd8AAAAASUVORK5CYII="
+  },
+  {
+   "instance_id": 2,
+   "category": "tooth",
+   "bbox": [
+    838.6942749023438,
+    272.59576416015625,
+    1023.1204223632812,
+    465.9784240722656
+   ],
+   "score": 0.9995,
+   "fdi": "71",
+   "fdi_candidates": [
+    "71",
+    "31"
+   ],
+   "arch": "lower",
+   "arch_position": 1,
+   "review_status": "pending_professional_review",
+   "mask_thumbnail_b64": "iVBORw0KGgoAAAANSUhEUgAAAQAAAAB/CAAAAAAlGkMaAAACX0lEQVR4nO3aT0tUYRTH8TM3R7tSiKUVam0sNykGbUpkWrQtqPcgbcveQhAtwqiw5azCFII0ohZF0aLMRYugxWwqkKgYcETLHFN7WvaHufeBc2fu9cT3s5t5nvlx7plzdXwcEQAAAAAAAAAAAAAAAAAAAAAAAAAAtoADHfVIydUjJFXh+rZ8rrdwPBwqX55IHmevAVcK+TDobRYRqZ5/8ClpnLUG7B2qPM7/flh+9bLzxnx25aTu5Ds3v+n+9v5UkkRTE9Ad3Dta4+nPd4KZ119TryZ9Zxa+uCj3W7OurvEGoy/fOXc96/Ia71zc9bvvp3WpQX2LbKCWI7HL4fiOdOrIzLXYAXBueb8q1s4E7Pas7xy1cy0q054JcOuHNbF2utbt29B0SBNrpwHTzrejSxNrpwGTK74dPzWxdhpQqTYk1k4DAm+p3nukZqzmRZmoln07Dmpi7TQg2O7bsaCK1bwoE4Ue346KJtZOA0aafDtU12KnAUuzvqMv1eGOnQY8PXvXs2NDE2unAW9WOj07SqnUkaH+b7F/DH3YpQm1MwEibx/FLhdVvwVMObYaMwCrA1mX13i5mZgGLLarMi3dAuIexqxdXUqvkMyMRQ/AM+VbaWoCpC96aVJ1GmCtARduRf4HTHUcZNDtiANRd1GkXfNj0NYEiDyv/fTN4aJIX8wd8t8YWKs1ABOqD4EmBSP/fD2gVJy7NGxtjpMI5p6U/rj+2S5pTpRn6gsSIiLS83Hf2Im2xeU9U239bmP0RcI4ew0QEeloqa61liWUzR9ZlwIAAAAAAAAAAAAAALDl/QKd3LVkZgZOSwAAAABJRU5ErkJggg=="
+  },
+  {
+   "instance_id": 3,
+   "category": "tooth",
+   "bbox": [
+    901.3323364257812,
+    416.54608154296875,
+    1105.61962890625,
+    636
+   ],
+   "score": 0.9986,
+   "fdi": "72",
+   "fdi_candidates": [
+    "72",
+    "32"
+   ],
+   "arch": "lower",
+   "arch_position": 2,
+   "review_status": "pending_professional_review",
+   "mask_thumbnail_b64": "iVBORw0KGgoAAAANSUhEUgAAAQAAAAB/CAAAAAAlGkMaAAACjUlEQVR4nO3aP2hTURTH8ZvYRFuNTS1WK4okSkqxCOLgv4KiVGyhg6IgCIouRUREcHVwcBChIKJ00kVcxMmhIjgpKrabCpXYqbFWbFWs1jYhXgeFljZ55wZ893Lj97OFnHf43dOb915eqhQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADglYjrAP/I0hUjqf2RPtcx3Ih2nd75IHfrg9YPd7jO4sSugi7oP8aOtTS4jmNfYkTPyg8/vre+goNrQotlS9fuRHLOy1g6rV5edRXGvoYTM3qBJ+vMG/h8FVjWk8q0ri31zqfBwb5R23Fsy6jehX/7Wddd5wvbnvFr74MGMGx4NYiGGzM0kVON0x+DCtJ3k0aNfB1AbJOqDT5/HThpKYobq78E7X+ttdbPFrkOGaZY56M3xeABFM+6Dhmy7m/CFpjIuI4YqvMl7oDmuWDQxteToFLZ72LJwZiFHO5cEnfA6Cq5i787oGabWBJfIrfxdwDLt4gljU1yG38HoA0u8war83cAzbViydSk3MbfARypE0vyMxZyuNIU+F3wr+1yH293QNsaueZnNX8EUgY1XyfkGm8HMKTlmmJBrvF2ANmcXHPHYAf46754Cny+2KCNnzsgfii2Ur4THjC5Cvo5gMTR+PSQVPTuho0obkTqldooPQ/pdJ0yZJt/BC4/f9Hn33xMtAc/EXpl2MbPc4BSSr0YCHz7raUYDh0P2gC5dtfxwlfXX379UwZfg/yXvFxu/b+uuM5mR7S3UGYA/83/Ct0sPYDXBg8Dq0Pb51Lrn5Sfl1aNjqclzoBnXKeyKXJ4bN7239fqOpNlG27PvScc31vZ0VVxw9y9Nd/R0qyUUip7rr+yY38DyUS8v8oPcB4AAAAASUVORK5CYII="
+  },
+  {
+   "instance_id": 4,
+   "category": "tooth",
+   "bbox": [
+    671.6363525390625,
+    118.39891052246094,
+    769.7276611328125,
+    357.5041198730469
+   ],
+   "score": 0.9722,
+   "fdi": "61",
+   "fdi_candidates": [
+    "61",
+    "21"
+   ],
+   "arch": "upper",
+   "arch_position": 2,
+   "review_status": "pending_professional_review",
+   "mask_thumbnail_b64": "iVBORw0KGgoAAAANSUhEUgAAAQAAAAB/CAAAAAAlGkMaAAACOUlEQVR4nO3av2tTYRTG8Zs0TYuWlpYi/kCHKEpiUehgkS6ig1Olg7uD/0FX/SN0dNJFl3YpRaWj4NKOijpUY1FQEKvYgtiSm9fBaptzoVufcyTfz/a+y3PycEly73uzDAAAAAAAAAAAoEuUvAfYpdxXOjC58lobWtHG7enQ7ZHaxOrj0sym9yQejk89fZX+uOw9i4PyrWYr/fXm/pD3PHLHNtJuN4a9B1K72fH50+YlWXJZlrSni53L6lXZr1OQAnKzvn5nwGUON/eSsXVOlBzkCijonRAFRS0gGxflhC2gLsoJW8BHUU7YAj6JcoIUUBij9cQr2cdnu9FzWJQcpIBFu1GaFCUHKaDatjv9ouQgBZz6aXfeiZKDFLBW+Ov/TZQcpICXG3YniZKDFNBcMRv5e1FykAJyez+c7MZ+CVJA9sH89a2cFAUHKaD32XOzMypKDlJAe+G72emyL8F89a3ZWRMlBykgy5pmfVSUG6YAe//fEOWGKeC0WTeqmtwwBYyYda2myQ1TQMusB0Tng2EKKJwDiH4HoxQwdM0pOEoB9SN2p8uugL7CqyqiR0JRClh+8NA8EjjrM4ib/uxR5/HoXU1ulCsg+2Ufgh3U5AZ6S2xucLBnfOcWQPVUNJYrO69KTXnP4qIy/6+AC96z+Gj82P78L054j+JkeiullNLSGe9B3MymlPIZ1clYQPWvqV04K90/kd4W3zZ2/svSuvcQAAAAAAAAAAAAAAAAAAAAAAAAAAD8j34DUNG79PRmX28AAAAASUVORK5CYII="
+  },
+  {
+   "instance_id": 5,
+   "category": "tooth",
+   "bbox": [
+    754.6044311523438,
+    172.09063720703125,
+    884.0172729492188,
+    385.5846252441406
+   ],
+   "score": 0.9674,
+   "fdi": "63",
+   "fdi_candidates": [
+    "63",
+    "23"
+   ],
+   "arch": "upper",
+   "arch_position": 3,
+   "review_status": "pending_professional_review",
+   "mask_thumbnail_b64": "iVBORw0KGgoAAAANSUhEUgAAAQAAAAB/CAAAAAAlGkMaAAACPElEQVR4nO3av08UQRTA8Tm5qKjEqIQoCZHC0ljaSGVpQmlhQiMevS2NwcTEgv+ATqMVdhaamEhCAjkpODUmRywwhh/bIDFw6CHsjo1yt7djxcy8F/l+qp1X7Hv7Mjeze7vGAAAAAAAAAAAAAAAAAICU0gVTCp0i8PkP48Rope9z75dGyXS9fdbMpMuJb9weaLyfkK4muoHnW7ZNVpEuKLZbNq/x8vFZ6ZqiGrMFDwKkORbgnH70FEP3r8YvQ0zfUnEG2LnT0mXFc9dx/dZOHpeuK5qKswF2yvdvVu0aUEud4WtHpgHJhjO85zuP2gZk7hlQ9p1HbQN6zzvDNd+PBGobcOakMzx7ZJ6J3Nug3TjnOY/aGeCeAPbNjuc8ahvglj765fmMahvQdEbLN3znUduAf+x3133nUduA/Uh51Dag7g6vxa1C0KXEtQu+6JeuK5754uXPjHm/E1bsYbEB96Rriupm2nn9Vce/ZIemdhE08x87I6+3A6TR24Dmh87AqxBp9DbA1DrGT9+JlCGnP78RZiNBsiieAevV3DD9GiSL4gaYJDcqh3mRrfnOIlfb7uJqkCSaZ8C39sH00HKQJJobsN4+KA2ekqpDzJP2TSD9nkyEWAU0z4C6PTjc/WG6lzXXGsTF1ici9YW16h3peqK78ql1F2StzYalC4qta2CltQasbu4NhUii+T4gXZm5/edwcWv68s+5EEk0fydoTM/fF4SJ79cBAAAAAAAAAAAAAAAAAAAAAAAA/6/f4fBu7aFApScAAAAASUVORK5CYII="
+  },
+  {
+   "instance_id": 6,
+   "category": "tooth",
+   "bbox": [
+    521.2249755859375,
+    110.07816314697266,
+    664.6699829101562,
+    307.84490966796875
+   ],
+   "score": 0.7776,
+   "fdi": "51",
+   "fdi_candidates": [
+    "51",
+    "11"
+   ],
+   "arch": "upper",
+   "arch_position": 1,
+   "review_status": "pending_professional_review",
+   "mask_thumbnail_b64": "iVBORw0KGgoAAAANSUhEUgAAAQAAAAB/CAAAAAAlGkMaAAAC0ElEQVR4nO3aS0hUYRQH8P91Jq0ZacQXYplYKyWl6EGJULkIhSKpGCmIIDdGiyACNy3b1aat1CZaaUTZQqpFVCQ9FhloZRplBZWpNOSDRueeFmXO3O9u2pyz+f92c+7i+8/he1zuvQARERERERERERERqUhYB7BV0z/WU24dQp/XEANQWo2WERHptY4DeKqjRfd17n5wx0ey/NHB1QDS7TdVxzcV8YBLEjBZax1Lz4mKthvpYAPk3UnrXGo2xq84f19EFpptY+WpjTQ0+yWsHD2luw0F6TUA6J0Nq1ZGFCO4NBsw/DqkKP2LihFcmg1YHAopZozvBTQbgF8htehOzQQu1QaEbncHVCM4VEdfEVoVzQgO1Qa8nAgpTtg2QFdpt3sn9DzfNJLuApz86dbq1qtGCNJtgDc97gdrse2qEayV3HLWwFnTQNpn0NQrp7RJOUIu9UN43qlsjWtnyKbegCqnUlKknSGbegOGnUpJvXYGUxsuTgV3wfFW61C6rjrnwFPDNOpLoHn/Naf2RjuEna62RCI/+TEwAx5H7RKpzYCYV1gANDalUumee4FrZSu1UrjUGtC+9vRhVDZ+BoBngWvvZ7RSGEqgKoEm/1MHgF25K8A/ah1OQ7wlH0j6MlEOFPX7Oa8GdhjmUlsC9ZeLgGoPxWuAHx05c96zfE+u1oAn5yJAHRDJB2JHchoQ2aYVwpaHwlER2QzkFdae+bC8BDJ7DFMp3ghJxd5qAIdWwZ8ZG1t+MJLuuq8XwlBN3/dURkTkOIDWrD3wbfjDYiV6M6CsL3r+OrCYngfw8Nj4vwsDC2oZTBVsSd0eFOlu+vNhUOfSBBhdZxxMTafI3IuBpTO/ePBvA7pMQ2mK3L1QG19ecslMRkS+thcYRoLuR1I13+ayfsUb/PppbyTsjTEREREREREREREREREREREREREREREREREREREREREREf2H32zDXITUGSB7AAAAAElFTkSuQmCC"
+  },
+  {
+   "instance_id": 7,
+   "category": "tooth",
+   "bbox": [
+    346.30181884765625,
+    135.94732666015625,
+    479.46002197265625,
+    324.72930908203125
+   ],
+   "score": 0.6702,
+   "fdi": "53",
+   "fdi_candidates": [
+    "53",
+    "13"
+   ],
+   "arch": "upper",
+   "arch_position": 0,
+   "review_status": "pending_professional_review",
+   "mask_thumbnail_b64": "iVBORw0KGgoAAAANSUhEUgAAAQAAAAB/CAAAAAAlGkMaAAACS0lEQVR4nO3aO2hTcRTH8dOaSmviYFoVpbT4AKEW2kGH6uagVnxMlXSxIsXH0MVFnKQoxbkgddFF0UFBFNEODg71hTp2C0otRdJBaggKUnscbGrr/YdmOPf+b7jfz3gC5578+P/vIzciAAAAAAAAAAAAQCLUmXbLdI+mREojT0271ozd1ycLqqpaPOR7FB8a7pe0bLrL9zQeXNRlPiUvgVxxeQA6s833QBEbKOlKjzf6HilSbbP6v6u2F5iYGwt8f81nfA9VlXqbNvlg6WHJpnXIbAI4eCZY29lo0ro2PAjuANUh31NVxWYFtLmKJ01ah83oHOAyF15rQyEG0OFcF3FjE8BvV3H7AZPeIbMJ4Iuzutmkd0147boK6Leb630PFpUJZwCqvb4HW53NFnhXoX52q0n7+GvPV1gCE7F/ILBZAVP3KnywI23SP/5aH313roBCq+/JInP4lzOBnO+5VmN2Jzh+RV3lDVb9w2J3KzzpDGCvWf+Q2AVQdLbqSJkdIBx2Abx58nE+WP28YHaA+Evtn/p39hs7kvswf+lt7LeAnebz6ezzZ0sB3NiT7iusvZCYpwGRXbdbsj3HlgJ4P96TOSHnknIjVNY8XQ5gsGGNiFze4nuiqPX/UFXVnzO3hppEpD3EX5xialRVVV9uenUned9dREQyvXf1xbV+GU7ifwTqmkREGgc7RaQzWS9HF/1d9fuOyqk+z5NUzXajLoiI1B/Pyte5RL0bXmnd6RbfIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEuYPlNBacR5XMEwAAAAASUVORK5CYII="
+  }
+ ],
+ "detections": [
+  {
+   "instance_id": 1,
+   "bbox": [
+    565.5853881835938,
+    159.13656616210938,
+    679.7547607421875,
+    393.7445373535156
+   ],
+   "score": 0.69,
+   "class_id": 0,
+   "class_name": "calculus",
+   "review_status": "pending_professional_review"
+  },
+  {
+   "instance_id": 2,
+   "bbox": [
+    671.0521240234375,
+    163.459228515625,
+    772.69970703125,
+    357.9152526855469
+   ],
+   "score": 0.6456,
+   "class_id": 0,
+   "class_name": "calculus",
+   "review_status": "pending_professional_review"
+  },
+  {
+   "instance_id": 3,
+   "bbox": [
+    467.2634582519531,
+    145.1478729248047,
+    575.4654541015625,
+    368.13690185546875
+   ],
+   "score": 0.6395,
+   "class_id": 0,
+   "class_name": "calculus",
+   "review_status": "pending_professional_review"
+  },
+  {
+   "instance_id": 4,
+   "bbox": [
+    331.5266418457031,
+    370.968017578125,
+    451.252685546875,
+    483.1817626953125
+   ],
+   "score": 0.6345,
+   "class_id": 0,
+   "class_name": "calculus",
+   "review_status": "pending_professional_review"
+  },
+  {
+   "instance_id": 5,
+   "bbox": [
+    770.0847778320312,
+    216.1539306640625,
+    864.8211059570312,
+    401.3624572753906
+   ],
+   "score": 0.6316,
+   "class_id": 0,
+   "class_name": "calculus",
+   "review_status": "pending_professional_review"
+  },
+  {
+   "instance_id": 6,
+   "bbox": [
+    315.15386962890625,
+    280.7769470214844,
+    442.99737548828125,
+    476.54034423828125
+   ],
+   "score": 0.5176,
+   "class_id": 0,
+   "class_name": "calculus",
+   "review_status": "pending_professional_review"
+  },
+  {
+   "instance_id": 7,
+   "bbox": [
+    921.2097778320312,
+    398.7214660644531,
+    975.50390625,
+    460.988525390625
+   ],
+   "score": 0.4021,
+   "class_id": 1,
+   "class_name": "caries",
+   "review_status": "pending_professional_review"
+  },
+  {
+   "instance_id": 8,
+   "bbox": [
+    852.1438598632812,
+    326.977783203125,
+    913.5488891601562,
+    404.41485595703125
+   ],
+   "score": 0.3965,
+   "class_id": 1,
+   "class_name": "caries",
+   "review_status": "pending_professional_review"
+  }
+ ],
+ "lesion_findings": [
+  {
+   "finding_id": "det_1",
+   "source": "rfdetr",
+   "lesion_class": "calculus",
+   "bbox": [
+    565.5853881835938,
+    159.13656616210938,
+    679.7547607421875,
+    393.7445373535156
+   ],
+   "score": 0.69,
+   "area_px": null,
+   "review_status": "pending_professional_review"
+  },
+  {
+   "finding_id": "det_2",
+   "source": "rfdetr",
+   "lesion_class": "calculus",
+   "bbox": [
+    671.0521240234375,
+    163.459228515625,
+    772.69970703125,
+    357.9152526855469
+   ],
+   "score": 0.6456,
+   "area_px": null,
+   "review_status": "pending_professional_review"
+  },
+  {
+   "finding_id": "det_3",
+   "source": "rfdetr",
+   "lesion_class": "calculus",
+   "bbox": [
+    467.2634582519531,
+    145.1478729248047,
+    575.4654541015625,
+    368.13690185546875
+   ],
+   "score": 0.6395,
+   "area_px": null,
+   "review_status": "pending_professional_review"
+  },
+  {
+   "finding_id": "det_4",
+   "source": "rfdetr",
+   "lesion_class": "calculus",
+   "bbox": [
+    331.5266418457031,
+    370.968017578125,
+    451.252685546875,
+    483.1817626953125
+   ],
+   "score": 0.6345,
+   "area_px": null,
+   "review_status": "pending_professional_review"
+  },
+  {
+   "finding_id": "det_5",
+   "source": "rfdetr",
+   "lesion_class": "calculus",
+   "bbox": [
+    770.0847778320312,
+    216.1539306640625,
+    864.8211059570312,
+    401.3624572753906
+   ],
+   "score": 0.6316,
+   "area_px": null,
+   "review_status": "pending_professional_review"
+  },
+  {
+   "finding_id": "det_6",
+   "source": "rfdetr",
+   "lesion_class": "calculus",
+   "bbox": [
+    315.15386962890625,
+    280.7769470214844,
+    442.99737548828125,
+    476.54034423828125
+   ],
+   "score": 0.5176,
+   "area_px": null,
+   "review_status": "pending_professional_review"
+  },
+  {
+   "finding_id": "det_7",
+   "source": "rfdetr",
+   "lesion_class": "caries",
+   "bbox": [
+    921.2097778320312,
+    398.7214660644531,
+    975.50390625,
+    460.988525390625
+   ],
+   "score": 0.4021,
+   "area_px": null,
+   "review_status": "pending_professional_review"
+  },
+  {
+   "finding_id": "det_8",
+   "source": "rfdetr",
+   "lesion_class": "caries",
+   "bbox": [
+    852.1438598632812,
+    326.977783203125,
+    913.5488891601562,
+    404.41485595703125
+   ],
+   "score": 0.3965,
+   "area_px": null,
+   "review_status": "pending_professional_review"
+  }
+ ],
+ "spatial_associations": [
+  {
+   "finding_id": "det_1",
+   "label": "calculus",
+   "source": "rfdetr",
+   "tooth_instance_id": 6,
+   "tooth_candidates": [
+    {
+     "tooth_instance_id": 6,
+     "iou": 0.3645,
+     "containment": 0.5501
+    }
+   ],
+   "iou": 0.3645,
+   "containment": 0.5501,
+   "association_type": "assigned"
+  },
+  {
+   "finding_id": "det_2",
+   "label": "calculus",
+   "source": "rfdetr",
+   "tooth_instance_id": 4,
+   "tooth_candidates": [
+    {
+     "tooth_instance_id": 4,
+     "iou": 0.787,
+     "containment": 0.963
+    }
+   ],
+   "iou": 0.787,
+   "containment": 0.963,
+   "association_type": "assigned"
+  },
+  {
+   "finding_id": "det_3",
+   "label": "calculus",
+   "source": "rfdetr",
+   "tooth_instance_id": 6,
+   "tooth_candidates": [
+    {
+     "tooth_instance_id": 6,
+     "iou": 0.2021,
+     "containment": 0.3658
+    }
+   ],
+   "iou": 0.2021,
+   "containment": 0.3658,
+   "association_type": "assigned"
+  },
+  {
+   "finding_id": "det_4",
+   "label": "calculus",
+   "source": "rfdetr",
+   "tooth_instance_id": 1,
+   "tooth_candidates": [
+    {
+     "tooth_instance_id": 1,
+     "iou": 0.1787,
+     "containment": 0.5522
+    }
+   ],
+   "iou": 0.1787,
+   "containment": 0.5522,
+   "association_type": "assigned"
+  },
+  {
+   "finding_id": "det_5",
+   "label": "calculus",
+   "source": "rfdetr",
+   "tooth_instance_id": 5,
+   "tooth_candidates": [
+    {
+     "tooth_instance_id": 5,
+     "iou": 0.5511,
+     "containment": 0.9148
+    }
+   ],
+   "iou": 0.5511,
+   "containment": 0.9148,
+   "association_type": "assigned"
+  },
+  {
+   "finding_id": "det_6",
+   "label": "calculus",
+   "source": "rfdetr",
+   "tooth_instance_id": 1,
+   "tooth_candidates": [
+    {
+     "tooth_instance_id": 1,
+     "iou": 0.4812,
+     "containment": 0.7856
+    }
+   ],
+   "iou": 0.4812,
+   "containment": 0.7856,
+   "association_type": "assigned"
+  },
+  {
+   "finding_id": "det_7",
+   "label": "caries",
+   "source": "rfdetr",
+   "tooth_instance_id": 2,
+   "tooth_candidates": [
+    {
+     "tooth_instance_id": 2,
+     "iou": 0.0948,
+     "containment": 1
+    },
+    {
+     "tooth_instance_id": 3,
+     "iou": 0.0527,
+     "containment": 0.7137
+    }
+   ],
+   "iou": 0.0948,
+   "containment": 1,
+   "association_type": "ambiguous"
+  },
+  {
+   "finding_id": "det_8",
+   "label": "caries",
+   "source": "rfdetr",
+   "tooth_instance_id": 2,
+   "tooth_candidates": [
+    {
+     "tooth_instance_id": 2,
+     "iou": 0.1333,
+     "containment": 1
+    }
+   ],
+   "iou": 0.1333,
+   "containment": 1,
+   "association_type": "assigned"
+  }
+ ],
+ "fdi_summary": {
+  "total_assigned": 7,
+  "total_ambiguous": 0,
+  "total_null": 0,
+  "dentition_detected": "mixed",
+  "all_pending_review": true
+ },
+ "depth_available": false,
+ "partial_result": true,
+ "errors": {
+  "dentalesionseg": "disabled in deployment profile (unverified license)"
+ },
+ "model_versions": [
+  {
+   "module": "dentatoothseg",
+   "enabled": true,
+   "run_id": "iop-v2-imagenet",
+   "sha256_prefix": "998143dc",
+   "checkpoint_name": "step-006200.pt"
+  },
+  {
+   "module": "dentalesionseg",
+   "enabled": false,
+   "run_id": "lesion-v1-imagenet",
+   "sha256_prefix": null,
+   "checkpoint_name": null
+  },
+  {
+   "module": "dentaquality_nn",
+   "enabled": true,
+   "run_id": "quality-v1-imagenet",
+   "sha256_prefix": "aafc5c71",
+   "checkpoint_name": "epoch-0025.pt"
+  },
+  {
+   "module": "dentadetect",
+   "enabled": true,
+   "run_id": "pretrained-rfdetr-small",
+   "sha256_prefix": "e45f9d6e",
+   "checkpoint_name": "checkpoint_best_ema.pth"
+  },
+  {
+   "module": "dentadepth",
+   "enabled": true,
+   "run_id": "depth-anything-v2-small",
+   "sha256_prefix": null,
+   "checkpoint_name": "model.safetensors"
+  },
+  {
+   "module": "dentafdi",
+   "enabled": true,
+   "run_id": "rules-fdi-v1",
+   "sha256_prefix": null,
+   "checkpoint_name": null
+  },
+  {
+   "module": "dentagrowth",
+   "enabled": true,
+   "run_id": "rules-growth-v1",
+   "sha256_prefix": null,
+   "checkpoint_name": null
+  }
+ ],
+ "analysis_limitations": [
+  "No clinical or pediatric validation performed.",
+  "Results require professional review before any clinical use.",
+  "Models trained on adult dentition (IOP-Compass). Pediatric generalization not validated.",
+  "DentaDepth outputs relative depth only — not metric 3D reconstruction."
+ ],
+ "professional_review_required": true
+}
