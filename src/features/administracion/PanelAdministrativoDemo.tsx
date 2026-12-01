@@ -7,6 +7,7 @@ import UsuariosAdministrativos from "./UsuariosAdministrativos";
 import CambioRolesLocal from "./CambioRolesLocal";
 import GestorUbicaciones from "./GestorUbicaciones";
 import GestorVinculaciones from "./GestorVinculaciones";
+import GestorProfesionales from "./GestorProfesionales";
 import ModeracionResenas from "./ModeracionResenas";
 import { useAccesoPanel } from "./UsuariosAdministrativosConectados";
 import { fallo } from "./cliente";
@@ -70,6 +71,7 @@ export default function PanelAdministrativoDemo() {
 
       {seccion === "ubicaciones" && <GestorUbicaciones />}
       {seccion === "vinculaciones" && <GestorVinculaciones />}
+      {seccion === "profesionales" && <GestorProfesionales />}
       {seccion === "resenas" && <ModeracionResenas />}
 
       <aside className={styles.limiteClinico} aria-labelledby="admin-limite">
