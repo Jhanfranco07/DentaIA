@@ -22,12 +22,13 @@ test("Smile Preview requires a branch-gated HTTPS target and service secret", ()
   assert.match(smileRoute, /X-Dentaia-Smile-Secret/);
 });
 
-test("Smile envía únicamente resúmenes técnicos de color y posición al endpoint autenticado de explicación", () => {
+test("Smile envía únicamente el resumen técnico de color al endpoint autenticado de explicación", () => {
   assert.match(page, /getSupabaseBrowserClient\(\)\.auth\.getSession/);
   assert.match(page, /Authorization: `Bearer \$\{data\.session\.access_token\}`/);
   assert.match(page, /fetch\("\/api\/desarrollo\/dentaia-smile\/explain"/);
-  assert.match(page, /body: JSON\.stringify\(\{ \.\.\.result, /);
-  assert.match(page, /oral_analysis: \{ status: oralResult\.status, model: oralResult\.model/);
+  assert.match(page, /body: JSON\.stringify\(result\),/);
+  // El análisis de posición y ausencias se retiró: no se envía a la explicación.
+  assert.doesNotMatch(page, /oral_analysis: \{|oralResult/);
   assert.doesNotMatch(page, /body: JSON\.stringify\(\{[^\n]*overlay_url/);
   assert.doesNotMatch(page, /JSON\.stringify\(archivo\)/);
   assert.match(page, /explicacionSolicitada/);

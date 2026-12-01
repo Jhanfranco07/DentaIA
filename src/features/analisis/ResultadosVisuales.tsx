@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import type { OralBasicAnalysis, SmileExplanation, SmileResult } from "./smile-contract";
+import type { SmileExplanation, SmileResult } from "./smile-contract";
 import styles from "./resultados-visuales.module.css";
 
 type Props = {
   result: SmileResult;
-  oral: OralBasicAnalysis | null;
   image: string;
   smileOverlay: string;
   explanation: SmileExplanation | null;
@@ -14,12 +13,13 @@ type Props = {
   onNewPhoto: () => void;
 };
 
-function compartirOrientacion(result: SmileResult, oral: OralBasicAnalysis | null) {
+function compartirOrientacion(result: SmileResult) {
   window.dispatchEvent(new CustomEvent("dentaia:asistente-resultado", { detail: {
     evaluable: result.status !== "not_evaluable",
     variacionesColor: result.regions.filter(r => r.evaluable && (r.partial || r.level !== "Sin amarillo destacado")).length,
-    posiblesAusencias: oral?.status === "evaluated" ? oral.detections.filter(d => d.class === "toothLoss").length : 0,
-    posiblesApiñamientos: oral?.status === "evaluated" ? oral.detections.filter(d => d.class === "dentalCrowding").length : 0,
+    // El análisis de posición y ausencias se retiró de la interfaz: no se comparten conteos.
+    posiblesAusencias: 0,
+    posiblesApiñamientos: 0,
   } }));
 }
 
@@ -27,10 +27,8 @@ function plural(total: number, singular: string, pluralValue: string) {
   return total === 1 ? singular : pluralValue;
 }
 
-export default function ResultadosVisuales({ result, oral, image, smileOverlay, explanation, explaining, onNewPhoto }: Props) {
+export default function ResultadosVisuales({ result, image, smileOverlay, explanation, explaining, onNewPhoto }: Props) {
   const observed = result.regions.filter(r => r.evaluable && (r.partial || r.level !== "Sin amarillo destacado")).length;
-  const missing = oral?.detections.filter(d => d.class === "toothLoss").length ?? 0;
-  const crowding = oral?.detections.filter(d => d.class === "dentalCrowding").length ?? 0;
   const coverage = result.detected_regions ? Math.round((result.evaluable_regions / result.detected_regions) * 100) : null;
   const needsLight = result.lighting_quality !== "adequate";
   const colorHeading = result.status === "not_evaluable"
@@ -44,15 +42,14 @@ export default function ResultadosVisuales({ result, oral, image, smileOverlay, 
       <div>
         <span className={styles.eyebrow}>Tu evaluación visual</span>
         <h1>Resultado de tu sonrisa</h1>
-        <p>Dos observaciones independientes, explicadas de forma sencilla.</p>
-        <button type="button" onClick={() => compartirOrientacion(result, oral)} style={{ marginTop: 14, borderRadius: 12, padding: "12px 16px", border: "1px solid #087e86", background: "#e7f7f7", color: "#006c74", fontWeight: 700, cursor: "pointer" }}>✦ Consultar al asistente sobre estas observaciones</button>
+        <p>La tonalidad de tus dientes, explicada de forma sencilla.</p>
+        <button type="button" onClick={() => compartirOrientacion(result)} style={{ marginTop: 14, borderRadius: 12, padding: "12px 16px", border: "1px solid #087e86", background: "#e7f7f7", color: "#006c74", fontWeight: 700, cursor: "pointer" }}>✦ Consultar al asistente sobre estas observaciones</button>
       </div>
       <span className={styles.status}>Análisis orientativo</span>
     </header>
 
     <section className={styles.analysisCard} aria-labelledby="resultado-color-titulo">
       <div className={styles.cardHeading}>
-        <span className={styles.number}>01</span>
         <div><p className={styles.kicker}>Tonalidad dental</p><h2 id="resultado-color-titulo">Color de tus dientes</h2></div>
         <span className={styles.modelLabel}>Smile V17</span>
       </div>
@@ -78,37 +75,6 @@ export default function ResultadosVisuales({ result, oral, image, smileOverlay, 
         </div>
       </div>
       <div className={styles.cardFooter}><span>Interpretación visual, no clínica.</span><Link href="/paciente/buenas-practicas" className={styles.textLink}>Ver buenas prácticas para el cuidado dental <span aria-hidden="true">↗</span></Link></div>
-    </section>
-
-    <section className={styles.analysisCard} aria-labelledby="resultado-posicion-titulo">
-      <div className={styles.cardHeading}>
-        <span className={styles.number}>02</span>
-        <div><p className={styles.kicker}>Estructura visible</p><h2 id="resultado-posicion-titulo">Posición y posibles ausencias dentales</h2></div>
-        <span className={styles.modelLabel}>Oral Disease Union</span>
-      </div>
-      <div className={styles.contentGrid}>
-        <figure className={styles.photo}>
-          <img src={oral?.overlay_url || image} alt={oral?.overlay_url ? "Fotografía con zonas de posible ausencia dental o apiñamiento señaladas mediante recuadros" : "Fotografía dental sin recuadros de detección estructural"} />
-          <figcaption>Los recuadros señalan zonas para revisión profesional, no hallazgos confirmados.</figcaption>
-        </figure>
-        <div className={styles.findings}>
-          <span className={styles.findingsIcon} aria-hidden="true">◎</span>
-          <p className={styles.findingsEyebrow}>Observación de posición</p>
-          {oral?.status === "evaluated" ? <>
-            <h3>{missing || crowding ? "Encontramos zonas para revisar" : "Sin zonas señaladas por el detector"}</h3>
-            <div className={styles.findingList}>
-              <div><span>Posible ausencia dental</span><strong>{missing} {plural(missing, "zona", "zonas")}</strong></div>
-              <div><span>Posible apiñamiento</span><strong>{crowding} {plural(crowding, "zona", "zonas")}</strong></div>
-            </div>
-            <p className={styles.description}>{explanation?.oral_summary ?? (missing || crowding ? "El detector marcó posibles irregularidades en la fotografía. Un odontólogo debe confirmar cualquier hallazgo." : "No se marcaron zonas por encima del umbral del modelo. Esto no descarta alteraciones dentales.")}</p>
-            <small className={styles.hint}>Las cantidades corresponden a detecciones del modelo, no necesariamente a dientes distintos.</small>
-          </> : <>
-            <h3>{oral?.status === "unavailable" ? "Análisis temporalmente no disponible" : "Análisis de posición no incluido"}</h3>
-            <p className={styles.description}>El análisis de color se completó por separado. Puedes intentarlo con otra fotografía.</p>
-          </>}
-        </div>
-      </div>
-      <div className={styles.cardFooter}><span>Esta detección es experimental.</span><Link href="/panel/odontologos" className={styles.textLink}>Consultar un odontólogo <span aria-hidden="true">↗</span></Link></div>
     </section>
 
     <section className={styles.explanationCard} aria-labelledby="orientacion-titulo" aria-live="polite">
