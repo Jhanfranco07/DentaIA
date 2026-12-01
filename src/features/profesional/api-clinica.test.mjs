@@ -149,6 +149,21 @@ test("proyecta solicitudes profesionales sin filtrar PII inesperada", async () =
   assert.equal(JSON.stringify(result).includes("no-debe-llegar"), false);
 });
 
+test("acepta citas de práctica confirmadas, rechazadas y atendidas", async () => {
+  const fila = (status, n) => ({ id: id(n), status, createdAt: fecha, preferredDate: "2026-12-01", preferredTime: "10:00:00", isDemo: true });
+  const estados = ["requested", "confirmed", "declined", "completed", "cancelled"];
+  const api = cliente(async () =>
+    respuesta(pagina("requests", { membershipId: id(2), professionalId: id(1), items: estados.map((status, i) => fila(status, 10 + i)) })),
+  );
+  const result = await api.obtenerSolicitudes(id(2), {}, new AbortController().signal);
+  assert.deepEqual(result.data.items.map((item) => item.status), estados);
+
+  const invalida = cliente(async () =>
+    respuesta(pagina("requests", { membershipId: id(2), professionalId: id(1), items: [fila("accepted", 20)] })),
+  );
+  await assert.rejects(() => invalida.obtenerSolicitudes(id(2), {}, new AbortController().signal));
+});
+
 test("sin sesión no se emite ninguna solicitud HTTP", async () => {
   let llamadas = 0;
   const api = cliente(async () => {

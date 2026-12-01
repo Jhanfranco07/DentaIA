@@ -16,6 +16,9 @@ export function consultaWorkspace(request: Request, kind: TipoWorkspace) {
   return { p_kind: kind, p_membership_id: q.membershipId?.toLowerCase() ?? null, p_after_id: q.afterId?.toLowerCase() ?? null, p_limit: limit, p_status: q.status ?? null };
 }
 
+// Estados de cita que puede devolver el listado (la modalidad académica admite confirmar, rechazar y atender).
+const ESTADOS_CITA = ["requested", "confirmed", "declined", "completed", "cancelled"];
+
 // Solo whitelist: ni un nuevo atributo SQL se publica automáticamente.
 export function workspaceDto(raw: Record<string, unknown>, kind: TipoWorkspace) {
   const invalid = (): never => { throw new Error("INVALID_WORKSPACE_DTO"); };
@@ -40,7 +43,7 @@ export function workspaceDto(raw: Record<string, unknown>, kind: TipoWorkspace) 
   else if (kind === "patients") data = { membershipId: uuid(d.membershipId), items: array(d.items).map(v => ({ patientId: uuid(object(v).patientId) })) };
   else data = { membershipId: uuid(d.membershipId), professionalId: uuid(d.professionalId), items: array(d.items).map(v => {
     const a = object(v);
-    if (!["requested", "cancelled"].includes(String(a.status)) || a.isDemo !== true || typeof a.preferredDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(a.preferredDate)
+    if (!ESTADOS_CITA.includes(String(a.status)) || a.isDemo !== true || typeof a.preferredDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(a.preferredDate)
       || !(a.preferredTime === null || (typeof a.preferredTime === "string" && /^\d{2}:\d{2}:\d{2}(\.\d{1,6})?$/.test(a.preferredTime)))) invalid();
     return { id: uuid(a.id), status: a.status, createdAt: date(a.createdAt), preferredDate: a.preferredDate, preferredTime: a.preferredTime, isDemo: true };
   }) };

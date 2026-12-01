@@ -41,6 +41,13 @@ import styles from "./profesional.module.css";
 import { Icono } from "@/components/Identidad";
 
 const INTERVALO_REVALIDACION_HISTORIAL_MS = 60_000;
+const ETIQUETA_ESTADO_SOLICITUD: Record<SolicitudProfesionalClinica["status"], string> = {
+  requested: "Solicitada",
+  confirmed: "Confirmada",
+  declined: "Rechazada",
+  completed: "Atendida",
+  cancelled: "Cancelada",
+};
 
 type EstadoRecurso =
   | "inactivo"
@@ -1136,7 +1143,7 @@ function ListaSolicitudes({
               <span>{solicitud.preferredTime ? `Hora preferida: ${solicitud.preferredTime.slice(0, 5)}` : "Sin hora preferida"}</span>
             </div>
             <span className={styles.estadoSolicitud} data-estado={solicitud.status}>
-              {solicitud.status === "requested" ? "Solicitada" : "Cancelada"}
+              {ETIQUETA_ESTADO_SOLICITUD[solicitud.status]}
             </span>
           </li>
         ))}
