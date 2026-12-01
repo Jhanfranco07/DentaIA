@@ -116,7 +116,7 @@ export const GUIAS_MODULO: GuiaModulo[] = [
       "Sigue los tres pasos: tu cuenta, el pago de prueba en Stripe y la confirmación.",
       "Usa la tarjeta de prueba 4242 4242 4242 4242; nunca ingreses una tarjeta real.",
     ],
-    consejo: "Compara a la derecha qué incluye cada plan; lo marcado «en desarrollo» aún no está disponible.",
+    consejo: "Compara a la derecha qué incluye cada plan: Premium añade el análisis multimodelo y el Historial Premium.",
     sugerencias: ["¿Qué incluye Premium?", "¿Cómo cancelo mi plan?"],
   },
   {

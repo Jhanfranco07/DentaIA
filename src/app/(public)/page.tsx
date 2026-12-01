@@ -15,7 +15,7 @@ const pasos = [
 
 const herramientas = [
   { titulo: "Tu espacio personal", icono: "persona", texto: "Organiza tus fotografías de prueba y revisa tus solicitudes desde el panel del paciente.", enlace: "Ir a mi panel", href: "/panel" },
-  { titulo: "Preparación de fotografías", icono: "camara", texto: "Captura o selecciona una fotografía y revísala en tu dispositivo. El análisis con IA está en desarrollo.", enlace: "Conocer la preparación", href: "/analisis" },
+  { titulo: "Preparación de fotografías", icono: "camara", texto: "Captura o selecciona una fotografía, revísala en tu dispositivo y obtén un análisis orientativo con IA.", enlace: "Conocer la preparación", href: "/analisis" },
   { titulo: "Espacio profesional", icono: "clinica", texto: "Los odontólogos autorizados pueden consultar clínicas, solicitudes e historial según sus permisos.", enlace: "Acceder como profesional", href: "/profesional" },
 ] satisfies { titulo: string; icono: NombreIcono; texto: string; enlace: string; href: string }[];
 

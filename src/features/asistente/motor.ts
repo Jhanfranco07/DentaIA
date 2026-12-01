@@ -80,7 +80,7 @@ export function responderOrientacion(pregunta: string, observacion: ObservacionA
   if (/rutina|habito|cepill|cuid|consejo|guia|azucar|fluor|preven/.test(texto)) return { texto: "Empieza con tres hábitos sencillos: 1) Cepíllate dos minutos, dos veces al día, con pasta fluorada y cepillo suave. 2) Limpia entre los dientes una vez al día. 3) Reduce bebidas azucaradas y consulta con tu odontólogo cuándo corresponde tu próximo control. ¿Cuál te cuesta más mantener?",
     guias: gui(["cepillado", "hilo", "alimentacion", "fluor", "controles"]), especialidad: null, enlaces: [ruta("/paciente/rutinas", "Abrir mis rutinas"), ruta("/buenas-practicas", "Todas las guías")], alerta: false,
     sugerencias: ["¿Cómo va mi rutina?", "¿Cuánto tiempo debo cepillarme?", "¿Uso enjuague bucal?"] };
-  if (/suscrip|premium|plan|pago/.test(texto)) return { texto: "Puedes revisar el plan de tu cuenta, la vigencia y el estado del pago de prueba en DentaIA Premium. Las funciones avanzadas en desarrollo no se habilitan por contratar el plan.",
+  if (/suscrip|premium|plan|pago/.test(texto)) return { texto: "Puedes revisar el plan de tu cuenta, la vigencia y el estado del pago de prueba en DentaIA Premium. Premium incluye el análisis multimodelo y el Historial Premium.",
     guias: [], especialidad: null, enlaces: [ruta("/premium", "Ver mi plan")], alerta: false,
     sugerencias: ["¿Qué incluye Premium?", "¿Cómo cancelo mi plan?"] };
   return { texto: "Dime qué te gustaría resolver y te lo explico aquí mismo. Puedo ayudarte con cepillado, limpieza entre dientes, manchas, rutinas preventivas, resultados que decidas compartir o servicios publicados. Si describes dolor o molestias, te orientaré sobre cuándo buscar una evaluación presencial; no hago diagnósticos.",
