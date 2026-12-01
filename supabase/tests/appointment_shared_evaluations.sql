@@ -43,7 +43,8 @@ values (public.qa_cita_id(31), public.qa_cita_id(1), public.qa_cita_id(30), 'Smi
 insert into storage.objects (bucket_id, name) values ('smile-analysis-private', public.qa_cita_id(1)::text || '/' || public.qa_cita_id(31)::text || '/original.jpg');
 insert into clinical.premium_history_consents (id, user_id, purpose, version) values (public.qa_cita_id(40), public.qa_cita_id(1), 'premium_history_results', 'di214.v1');
 insert into clinical.premium_evaluations (user_id, id, evaluated_at, result_consent_id, result)
-values (public.qa_cita_id(1), public.qa_cita_id(41), now(), public.qa_cita_id(40), '{"schema_version":"dentaia.premium-vision-result.v1","provider":{"id":"rf-detr-premium","availability":"available"},"model":{"identifier":"dentaia-kids-ml/dentadetect","version":"qa"},"evaluation":{"status":"evaluated_no_detections","detections":[],"limitations":[]}}');
+values (public.qa_cita_id(1), public.qa_cita_id(41), now(), public.qa_cita_id(40), '{"schema_version":"dentaia.premium-vision-result.v1","provider":{"id":"rf-detr-premium","availability":"available"},"model":{"identifier":"dentaia-kids-ml/dentadetect","version":"qa"},"evaluation":{"status":"evaluated_no_detections","detections":[],"limitations":[]}}'),
+       (public.qa_cita_id(1), public.qa_cita_id(42), now() - interval '1 day', public.qa_cita_id(40), '{"schema_version":"dentaia.premium-vision-result.v1","provider":{"id":"rf-detr-premium","availability":"available"},"model":{"identifier":"dentaia-kids-ml/dentadetect","version":"qa"},"evaluation":{"status":"evaluated_no_detections","detections":[],"limitations":[]}}');
 
 insert into public.appointment_requests (id, user_id, dentist_id, contact_name, contact_email, preferred_date, status, is_demo)
 values (public.qa_cita_id(50), public.qa_cita_id(1), public.qa_cita_id(11), 'Paciente QA', 'cita1@qa.test', (now() at time zone 'America/Lima')::date, 'requested', false),
@@ -64,7 +65,8 @@ set local role authenticated;
 -- Paciente: solo evaluaciones propias, compartibles y en citas propias activas.
 select public.qa_cita_actor(1);
 do $$ begin
-  if public.share_evaluations_with_appointment(public.qa_cita_id(50), jsonb_build_array(jsonb_build_object('kind','smile','id',public.qa_cita_id(31)), jsonb_build_object('kind','premium','id',public.qa_cita_id(41))), true) is distinct from 2 then
+  if public.share_evaluations_with_appointment(public.qa_cita_id(50), jsonb_build_array(jsonb_build_object('kind','smile','id',public.qa_cita_id(31)),
+      jsonb_build_object('kind','premium','id',public.qa_cita_id(41)), jsonb_build_object('kind','premium','id',public.qa_cita_id(42))), true) is distinct from 3 then
     raise exception 'QA_CITA: adjuntar falló';
   end if;
 end $$;
@@ -77,8 +79,8 @@ select public.qa_cita_denied(format($q$select public.share_evaluations_with_appo
 select public.qa_cita_actor(3);
 do $$ declare r jsonb := public.appointment_evaluations_for_professional(public.qa_cita_id(50));
 begin
-  if (r->>'visible') is distinct from 'false' or (r->>'count')::integer is distinct from 2 or coalesce(jsonb_array_length(r->'items'), -1) is distinct from 0 then raise exception 'QA_CITA: pendiente expone datos %', r; end if;
-  if (public.appointment_share_counts_for_professional(public.qa_cita_id(11))->>public.qa_cita_id(50)::text)::integer is distinct from 2 then raise exception 'QA_CITA: recuento incorrecto'; end if;
+  if (r->>'visible') is distinct from 'false' or (r->>'count')::integer is distinct from 3 or coalesce(jsonb_array_length(r->'items'), -1) is distinct from 0 then raise exception 'QA_CITA: pendiente expone datos %', r; end if;
+  if (public.appointment_share_counts_for_professional(public.qa_cita_id(11))->>public.qa_cita_id(50)::text)::integer is distinct from 3 then raise exception 'QA_CITA: recuento incorrecto'; end if;
 end $$;
 select set_config('storage.operation', 'object.get_authenticated', true);
 do $$ begin if exists (select 1 from storage.objects where bucket_id = 'smile-analysis-private') then raise exception 'QA_CITA: foto visible antes de confirmar'; end if; end $$;
@@ -91,7 +93,7 @@ select public.qa_cita_actor(3);
 select public.gestionar_cita_profesional(public.qa_cita_id(50), 'confirmar');
 do $$ declare r jsonb := public.appointment_evaluations_for_professional(public.qa_cita_id(50));
 begin
-  if (r->>'visible') is distinct from 'true' or coalesce(jsonb_array_length(r->'items'), -1) is distinct from 2 then raise exception 'QA_CITA: confirmada sin datos %', r; end if;
+  if (r->>'visible') is distinct from 'true' or coalesce(jsonb_array_length(r->'items'), -1) is distinct from 3 then raise exception 'QA_CITA: confirmada sin datos %', r; end if;
 end $$;
 do $$ begin if not exists (select 1 from storage.objects where bucket_id = 'smile-analysis-private') then raise exception 'QA_CITA: foto no disponible tras confirmar'; end if; end $$;
 select set_config('storage.operation', 'object.sign', true);
@@ -100,12 +102,12 @@ select public.qa_cita_actor(4);
 select set_config('storage.operation', 'object.get_authenticated', true);
 do $$ begin if exists (select 1 from storage.objects where bucket_id = 'smile-analysis-private') then raise exception 'QA_CITA: foto visible para ajeno'; end if; end $$;
 
--- El paciente retira la evaluación Premium.
+-- El paciente retira una de las evaluaciones Premium.
 select public.qa_cita_actor(1);
-select public.unshare_appointment_evaluation((select id from public.appointment_shared_evaluations where appointment_id = public.qa_cita_id(50) and kind = 'premium'));
+select public.unshare_appointment_evaluation((select id from public.appointment_shared_evaluations where appointment_id = public.qa_cita_id(50) and evaluation_id = public.qa_cita_id(42)));
 select public.qa_cita_actor(3);
 do $$ begin
-  if coalesce(jsonb_array_length(public.appointment_evaluations_for_professional(public.qa_cita_id(50))->'items'), -1) is distinct from 1 then raise exception 'QA_CITA: retirada no aplicada'; end if;
+  if coalesce(jsonb_array_length(public.appointment_evaluations_for_professional(public.qa_cita_id(50))->'items'), -1) is distinct from 2 then raise exception 'QA_CITA: retirada no aplicada'; end if;
 end $$;
 
 -- Atendida: atención DI-36, permiso ligado y observación en el odontograma.
@@ -120,7 +122,8 @@ begin
   if record_id is null or not exists (select 1 from clinical.clinical_encounters where patient_id = record_id and membership_id = public.qa_cita_id(23))
     or not exists (select 1 from clinical.clinical_access_grants where patient_id = record_id and membership_id = public.qa_cita_id(23) and revoked_at is null)
     or not exists (select 1 from public.smile_analysis_access_grants where analysis_id = public.qa_cita_id(31) and professional_id = public.qa_cita_id(21) and revoked_at is null)
-    or exists (select 1 from clinical.premium_grant_evaluations where evaluation_id = public.qa_cita_id(41)) then
+    or not exists (select 1 from clinical.premium_grant_evaluations where evaluation_id = public.qa_cita_id(41))
+    or exists (select 1 from clinical.premium_grant_evaluations where evaluation_id = public.qa_cita_id(42)) then
     raise exception 'QA_CITA: vínculo clínico incompleto o incluye una evaluación retirada';
   end if;
 end $$;
@@ -130,7 +133,15 @@ select public.qa_cita_actor(3);
 do $$ declare chart jsonb := public.access_clinical_odontogram(current_setting('qa.record')::uuid, public.qa_cita_id(23));
 begin
   if (chart->>'status')::integer is distinct from 200 or coalesce(jsonb_array_length(chart->'data'->'analyses'), 0) < 1
-    or chart->'data'->'analyses'->0->>'id' is distinct from public.qa_cita_id(31)::text then raise exception 'QA_CITA: odontograma sin observaciones %', chart; end if;
+    or not exists (select 1 from jsonb_array_elements(chart->'data'->'analyses') a where a->>'id' = public.qa_cita_id(31)::text) then
+    raise exception 'QA_CITA: odontograma sin observaciones %', chart;
+  end if;
+  -- Con PR #129 el odontograma incluye además la evaluación Premium vinculada a la atención.
+  if to_regprocedure('clinical_service.odontogram_premium(uuid,uuid,uuid[],uuid)') is not null and (
+    not exists (select 1 from jsonb_array_elements(chart->'data'->'analyses') a where a->>'id' = public.qa_cita_id(41)::text and a->>'source' = 'premium-vision')
+    or exists (select 1 from jsonb_array_elements(chart->'data'->'analyses') a where a->>'id' = public.qa_cita_id(42)::text)) then
+    raise exception 'QA_CITA: odontograma Premium incorrecto %', chart;
+  end if;
 end $$;
 
 -- Rechazada: deja de exponer evaluaciones.

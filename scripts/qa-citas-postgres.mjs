@@ -1,6 +1,7 @@
 // Arnés SQL de "compartir evaluaciones ligado a la cita" sobre PostgreSQL vacío.
 // Uso: --sql (para psql en CI) o la ruta local de @electric-sql/pglite.
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -25,9 +26,11 @@ sql.push(...await Promise.all([
   "supabase/migrations/20261125061658_di213_odontograma.sql",
   "supabase/migrations/20261125102804_di214_premium_evaluation_history.sql",
   "supabase/migrations/20261201150000_smile_history_persistence.sql",
+  // PR #129: revisión Premium en el odontograma; se aplica en su orden si está en el árbol.
+  "supabase/migrations/20261201153000_clinical_odontogram_premium_review.sql",
   "supabase/migrations/20261202100000_appointment_shared_evaluations.sql",
   "supabase/tests/appointment_shared_evaluations.sql",
-].map(read)));
+].filter(path => !path.includes("20261201153000") || existsSync(new URL(path, root))).map(read)));
 
 const target = process.argv[2];
 if (target === "--sql") {
