@@ -9,10 +9,10 @@
 }
 .tarjeta:first-child{padding-left:0}
 .tarjeta:last-child{padding-right:0}
-.icono{display:grid;grid-row:1/4;place-items:center;width:36px;height:36px;align-self:center;border-radius:10px;background:#e8f4f2;color:#06636e}
+.icono{display:grid;grid-row:1/4;place-items:center;width:36px;height:36px;align-self:center;border-radius:10px;background:#e8f4f2;color:var(--marca-navy)}
 .titulo{color:#435b6b;font-size:14px;font-weight:650;line-height:1.35}
 .valor{color:#143b4c;font-size:30px;line-height:1.15;letter-spacing:-.035em}
-.contexto{color:#526577;font-size:13px;line-height:1.4}
+.contexto{color:var(--marca-muted);font-size:13px;line-height:1.4}
 @media(max-width:700px){
   .tarjeta,.tarjeta:first-child,.tarjeta:last-child{padding:12px 0}
   .tarjeta:first-child{padding-top:0}
@@ -21,7 +21,7 @@
 
 
 /* Tema global: superficies y textos de este módulo. */
-:global(html[data-tema="oscuro"]) .valor{color:#f5efff}
+:global(html[data-tema="oscuro"]) .valor{color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .titulo,
-:global(html[data-tema="oscuro"]) .contexto{color:#d7cde9}
-:global(html[data-tema="oscuro"]) .icono{background:#392e59;border-color:#78649e;color:#f5efff}
+:global(html[data-tema="oscuro"]) .contexto{color:var(--marca-light-text)}
+:global(html[data-tema="oscuro"]) .icono{background:var(--marca-dark-soft);border-color:var(--marca-dark-border);color:var(--marca-light-text)}

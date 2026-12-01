@@ -11,7 +11,7 @@
 
 
 /* Tema global: superficies y textos de este módulo. */
-:global(html[data-tema="oscuro"]) .bloque{background:#2c2448;border-color:#78649e;color:#f5efff}
+:global(html[data-tema="oscuro"]) .bloque{background:var(--marca-dark-surface);border-color:var(--marca-dark-border);color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .bloque input,
-:global(html[data-tema="oscuro"]) .control select{background:#392e59;border-color:#78649e;color:#f5efff}
+:global(html[data-tema="oscuro"]) .control select{background:var(--marca-dark-soft);border-color:var(--marca-dark-border);color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .bloque [role="alert"]{color:#ffd6df}

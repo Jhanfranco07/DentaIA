@@ -1,61 +1,61 @@
 /*
- * Encabezado de sección "Porcelana menta": superficie clara de porcelana con un diente que
+ * Encabezado de sección con la paleta de la portada y un diente que
  * se traza y un único barrido de luz al entrar. Los colores salen de las variables --h-*
  * que define el portal (claro u oscuro), con valores de reserva para usarlo fuera de él.
  */
 .encabezado{
-  --e-texto:var(--h-texto,#12302c);--e-suave:var(--h-suave,#4f6763);--e-acento:var(--h-acento,#0b7466);
+  --e-texto:var(--h-texto,var(--marca-navy));--e-suave:var(--h-suave,var(--marca-muted));--e-acento:var(--h-acento,var(--marca-navy));
   position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,clamp(160px,22vw,340px));align-items:center;gap:clamp(18px,3vw,48px);
   min-height:220px;margin:0;padding:clamp(26px,3.4vw,46px) clamp(22px,3.8vw,56px);
-  border:1px solid var(--h-borde,#dcebe6);border-radius:28px;color:var(--e-texto);
-  background:var(--h-fondo,linear-gradient(120deg,#f2fbf8,#fff 55%,#fbf7f1));box-shadow:var(--h-sombra,0 24px 50px -30px #0f766e40);
+  border:1px solid var(--h-borde,var(--marca-fog));border-radius:28px;color:var(--e-texto);
+  background:var(--h-fondo,linear-gradient(120deg,var(--marca-paper),#fff 55%,#fbf7f1));box-shadow:var(--h-sombra,0 24px 50px -30px color-mix(in srgb, var(--marca-cobalt) 25.10%, transparent));
 }
 /* Retícula fina que da textura sin competir con el texto */
 .encabezado::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
-  background-image:radial-gradient(var(--h-reticula,#12302c0f) 1px,transparent 1.2px);background-size:22px 22px;
+  background-image:radial-gradient(var(--h-reticula,color-mix(in srgb, var(--marca-navy) 5.88%, transparent)) 1px,transparent 1.2px);background-size:22px 22px;
   -webkit-mask:linear-gradient(100deg,transparent 35%,#000 80%);mask:linear-gradient(100deg,transparent 35%,#000 80%)}
 
 /* Barrido de luz: una sola pasada al montar la sección */
 .barrido{position:absolute;z-index:-1;inset:-20% auto -20% -40%;width:40%;pointer-events:none;
-  background:linear-gradient(100deg,transparent,#ffffffd0 45%,#c9f1e680 55%,transparent);transform:skewX(-14deg);
+  background:linear-gradient(100deg,transparent,#ffffffd0 45%,color-mix(in srgb, var(--marca-pale) 50.20%, transparent) 55%,transparent);transform:skewX(-14deg);
   animation:barrer 1.8s cubic-bezier(.4,.1,.2,1) .35s both}
 :global([data-tema="oscuro"]) .barrido{background:linear-gradient(100deg,transparent,#ffffff1c 50%,transparent)}
 @keyframes barrer{from{left:-40%;opacity:0}15%{opacity:1}to{left:120%;opacity:0}}
 
 .texto{display:grid;justify-items:start;min-width:0}
-.etiqueta{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 9px;border:1px solid var(--h-vidrio-borde,#12302c14);border-radius:999px;background:var(--h-vidrio,#ffffffc7);
+.etiqueta{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 9px;border:1px solid var(--h-vidrio-borde,color-mix(in srgb, var(--marca-navy) 7.84%, transparent));border-radius:999px;background:var(--h-vidrio,#ffffffc7);
   color:var(--e-acento);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
-.etiqueta::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--h-punto,#14b39b);box-shadow:0 0 0 3px color-mix(in srgb,var(--h-punto,#14b39b) 22%,transparent)}
+.etiqueta::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--h-punto,var(--marca-sky));box-shadow:0 0 0 3px color-mix(in srgb,var(--h-punto,var(--marca-sky)) 22%,transparent)}
 .encabezado h1{margin:16px 0 10px;color:var(--e-texto);font-size:clamp(32px,3.6vw,52px);font-weight:700;line-height:1.04;letter-spacing:-.035em;text-wrap:balance}
 .encabezado p{max-width:60ch;margin:0;color:var(--e-suave);font-size:16px;line-height:1.6}
 .acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .accionPrimaria,.accionSecundaria{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:11px 18px;border-radius:14px;
   font:inherit;font-size:14px;font-weight:650;text-decoration:none;cursor:pointer;
   transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s,background .2s,border-color .2s}
-.accionPrimaria{border:1px solid transparent;background:var(--h-boton,#0f766e);color:var(--h-boton-texto,#fff);box-shadow:0 12px 24px -12px color-mix(in srgb,var(--h-boton,#0f766e) 70%,transparent)}
-.accionPrimaria:hover{transform:translateY(-2px);background:var(--h-boton-hover,#0b625b);box-shadow:0 18px 30px -14px color-mix(in srgb,var(--h-boton,#0f766e) 80%,transparent)}
-.accionSecundaria{border:1px solid var(--h-vidrio-borde,#12302c14);background:var(--h-vidrio,#ffffffc7);color:var(--e-texto);backdrop-filter:blur(6px)}
+.accionPrimaria{border:1px solid transparent;background:var(--h-boton,var(--marca-cobalt));color:var(--h-boton-texto,#fff);box-shadow:0 12px 24px -12px color-mix(in srgb,var(--h-boton,var(--marca-cobalt)) 70%,transparent)}
+.accionPrimaria:hover{transform:translateY(-2px);background:var(--h-boton-hover,var(--marca-navy));box-shadow:0 18px 30px -14px color-mix(in srgb,var(--h-boton,var(--marca-cobalt)) 80%,transparent)}
+.accionSecundaria{border:1px solid var(--h-vidrio-borde,color-mix(in srgb, var(--marca-navy) 7.84%, transparent));background:var(--h-vidrio,#ffffffc7);color:var(--e-texto);backdrop-filter:blur(6px)}
 .accionSecundaria:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--e-acento) 40%,transparent)}
 :is(.accionPrimaria,.accionSecundaria):active{transform:translateY(0) scale(.98)}
 .encabezado :is(a,button):focus-visible{outline:3px solid var(--e-acento)!important;outline-offset:3px!important}
 
 /* Indicadores breves bajo la descripción (p. ej. requisitos de una buena foto) */
 .indicadores{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.indicadores>span{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 13px;border:1px solid var(--h-vidrio-borde,#12302c14);border-radius:999px;background:var(--h-vidrio,#ffffffc7);color:var(--e-texto);font-size:14px;font-weight:550}
+.indicadores>span{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 13px;border:1px solid var(--h-vidrio-borde,color-mix(in srgb, var(--marca-navy) 7.84%, transparent));border-radius:999px;background:var(--h-vidrio,#ffffffc7);color:var(--e-texto);font-size:14px;font-weight:550}
 .indicadores svg{color:var(--e-acento)}
 
 .lateral{position:relative;display:grid;place-items:center;justify-self:end;width:100%;min-width:0}
 
 /* Diente trazado */
-.ilustracion{--d-acento:var(--h-trazo,#14a38f);position:relative;display:grid;place-items:center;justify-self:center;width:100%;max-width:200px;aspect-ratio:120/140}
+.ilustracion{--d-acento:var(--h-trazo,var(--marca-sky));position:relative;display:grid;place-items:center;justify-self:center;width:100%;max-width:200px;aspect-ratio:120/140}
 .diente{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 22px color-mix(in srgb,var(--d-acento) 30%,transparent))}
-.dienteRelleno{fill:var(--h-relleno,#14a38f10);animation:rellenar 1s ease .9s both}
+.dienteRelleno{fill:var(--h-relleno,color-mix(in srgb, var(--marca-sky) 6.27%, transparent));animation:rellenar 1s ease .9s both}
 .dienteTrazo{stroke:var(--d-acento);stroke-width:1.8;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;animation:trazar 1.5s cubic-bezier(.6,.1,.2,1) .15s both}
 .dienteBrillo{stroke:var(--d-acento);stroke-opacity:.5;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1;animation:trazar .6s ease 1.25s both}
 @keyframes trazar{from{stroke-dashoffset:1}}
 @keyframes rellenar{from{fill-opacity:0}}
 .icono{position:absolute;right:0;bottom:8%;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;
-  background:var(--h-boton,#0f766e);color:var(--h-boton-texto,#fff);box-shadow:0 0 0 6px var(--h-vidrio,#ffffffc7),0 14px 28px -12px #12302c66;animation:aparecer .5s cubic-bezier(.2,.7,.2,1) 1.1s both}
+  background:var(--h-boton,var(--marca-cobalt));color:var(--h-boton-texto,#fff);box-shadow:0 0 0 6px var(--h-vidrio,#ffffffc7),0 14px 28px -12px color-mix(in srgb, var(--marca-navy) 40.00%, transparent);animation:aparecer .5s cubic-bezier(.2,.7,.2,1) 1.1s both}
 @keyframes aparecer{from{opacity:0;transform:translateY(8px) scale(.9)}}
 
 @media(max-width:760px){

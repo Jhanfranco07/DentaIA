@@ -1,12 +1,12 @@
 /* Historial de evaluaciones Premium: compartido por los portales de paciente y odontólogo. */
 .surface{
   --h-superficie:#ffffff;--h-superficie-2:#f5f9fc;--h-borde:#dbe5f2;--h-texto:#132c4c;--h-suave:#58708b;
-  --h-acento:#087e8b;--h-acento-suave:#e4f5f4;
+  --h-acento:var(--marca-cobalt);--h-acento-suave:var(--marca-pale);
   display:grid;gap:14px;padding:clamp(20px,3vw,30px);
   border:1px solid var(--h-borde);border-radius:22px;background:var(--h-superficie);color:var(--h-texto);
   box-shadow:0 6px 18px rgba(30,70,120,.05);overflow-wrap:anywhere;
 }
-:global([data-tema="oscuro"]) .surface{--h-superficie:#2b2448;--h-superficie-2:#322a52;--h-borde:#594b7c;--h-texto:#f6f1ff;--h-suave:#cdc3e3;--h-acento:#b9a2ff;--h-acento-suave:#3d3162}
+:global([data-tema="oscuro"]) .surface{--h-superficie:var(--marca-dark-surface);--h-superficie-2:#322a52;--h-borde:#594b7c;--h-texto:var(--marca-light-text);--h-suave:#cdc3e3;--h-acento:#b9a2ff;--h-acento-suave:#3d3162}
 .surface h2,.surface h3,.surface p{margin:0}
 .surface h2{display:flex;align-items:center;gap:10px;font-size:clamp(20px,2.2vw,24px);font-weight:750;letter-spacing:-.03em}
 .surface h2::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:linear-gradient(140deg,#7b5cf0,#0c8f9a);box-shadow:0 0 0 4px #7b5cf01f}
@@ -44,11 +44,11 @@
 @media(prefers-reduced-motion:reduce){.evaluations>li,.button{transition:none}}
 
 /* Portal paciente "Porcelana menta": el historial se lee como línea de tiempo. */
-:global([data-area="Paciente"][data-tema="claro"]) .surface{--h-superficie:#fff;--h-superficie-2:#f3faf7;--h-borde:#12302c14;--h-texto:#12302c;--h-suave:#526a66;--h-acento:#0b7466;--h-acento-suave:#e2f6f0;border-radius:24px;box-shadow:0 1px 2px #12302c08,0 8px 22px -12px #12302c1c}
-:global([data-area="Paciente"]) .surface h2::before{background:linear-gradient(140deg,#7be3cd,#0f8f7f);box-shadow:0 0 0 4px #14b39b26}
+:global([data-area="Paciente"][data-tema="claro"]) .surface{--h-superficie:#fff;--h-superficie-2:var(--marca-paper);--h-borde:color-mix(in srgb, var(--marca-navy) 7.84%, transparent);--h-texto:var(--marca-navy);--h-suave:var(--marca-muted);--h-acento:var(--marca-navy);--h-acento-suave:var(--marca-pale);border-radius:24px;box-shadow:0 1px 2px color-mix(in srgb, var(--marca-navy) 3.14%, transparent),0 8px 22px -12px color-mix(in srgb, var(--marca-navy) 10.98%, transparent)}
+:global([data-area="Paciente"]) .surface h2::before{background:linear-gradient(140deg,var(--marca-mist),var(--marca-cobalt));box-shadow:0 0 0 4px color-mix(in srgb, var(--marca-sky) 14.90%, transparent)}
 :global([data-area="Paciente"]) .evaluations{position:relative;padding-left:26px}
-:global([data-area="Paciente"]) .evaluations::before{content:"";position:absolute;top:8px;bottom:8px;left:8px;width:2px;border-radius:2px;background:linear-gradient(#14b39b,#14b39b22)}
+:global([data-area="Paciente"]) .evaluations::before{content:"";position:absolute;top:8px;bottom:8px;left:8px;width:2px;border-radius:2px;background:linear-gradient(var(--marca-sky),color-mix(in srgb, var(--marca-sky) 13.33%, transparent))}
 :global([data-area="Paciente"]) .evaluations>li{position:relative;transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s}
-:global([data-area="Paciente"]) .evaluations>li::before{content:"";position:absolute;top:18px;left:-24px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #14b39b;box-shadow:0 0 0 4px #14b39b1f}
+:global([data-area="Paciente"]) .evaluations>li::before{content:"";position:absolute;top:18px;left:-24px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--marca-sky);box-shadow:0 0 0 4px color-mix(in srgb, var(--marca-sky) 12.16%, transparent)}
 :global([data-area="Paciente"]) .evaluations>li:hover{transform:translateX(3px)}
 @media(prefers-reduced-motion:reduce){:global([data-area="Paciente"]) .evaluations>li{transition:none}}

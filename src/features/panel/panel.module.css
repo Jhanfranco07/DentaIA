@@ -8,9 +8,9 @@
   --p-borde-fuerte:#b9cbe6;
   --p-texto:#132c4c;
   --p-suave:#58708b;
-  --p-acento:#087e8b;
-  --p-acento-oscuro:#066470;
-  --p-acento-suave:#e4f5f4;
+  --p-acento:var(--marca-cobalt);
+  --p-acento-oscuro:var(--marca-navy);
+  --p-acento-suave:var(--marca-pale);
   --p-violeta:#6d4be4;
   --p-violeta-suave:#efeaff;
   --p-azul:#2377bd;
@@ -24,11 +24,11 @@
   display:grid;gap:20px;max-width:1280px;margin:0 auto;color:var(--p-texto);
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) .pagina{
-  --p-superficie:#2b2448;
+  --p-superficie:var(--marca-dark-surface);
   --p-superficie-2:#322a52;
   --p-borde:#594b7c;
   --p-borde-fuerte:#7c68a8;
-  --p-texto:#f6f1ff;
+  --p-texto:var(--marca-light-text);
   --p-suave:#cdc3e3;
   --p-acento:#a68bff;
   --p-acento-oscuro:#8f71f0;
@@ -81,7 +81,7 @@
 .preguntaDenti{display:grid;gap:8px;width:min(560px,100%);margin-top:18px}
 .preguntaFormulario{display:flex;align-items:center;gap:8px;min-height:54px;padding:6px 6px 6px 14px;border:1px solid #ffffff;border-radius:16px;background:#fffffff0;box-shadow:0 10px 26px rgba(30,80,140,.1);transition:box-shadow .15s,border-color .15s}
 .preguntaFormulario:focus-within{border-color:var(--p-acento);box-shadow:0 0 0 4px rgba(8,126,139,.14),0 10px 26px rgba(30,80,140,.1)}
-:global([data-area="Paciente"][data-tema="oscuro"]) .preguntaFormulario{background:#2b2448f2;border-color:#6e5c98}
+:global([data-area="Paciente"][data-tema="oscuro"]) .preguntaFormulario{background:color-mix(in srgb, var(--marca-dark-surface) 94.90%, transparent);border-color:#6e5c98}
 .preguntaIcono{display:grid;place-items:center;flex:none;color:var(--p-violeta)}
 .preguntaFormulario input{flex:1;min-width:0;min-height:40px;padding:0;border:0!important;outline:0;background:transparent!important;color:var(--p-texto);font:inherit;font-size:15px}
 .preguntaFormulario input::placeholder{color:var(--p-suave);opacity:.9}
@@ -214,9 +214,9 @@ a.indicador:hover .indicadorFlecha{background:var(--p-acento-suave);color:var(--
 
 /* ── Rediseño "Porcelana menta" del panel ───────────────────────────────────── */
 :global([data-area="Paciente"][data-tema="claro"]) .pagina{
-  --p-borde:#12302c12;--p-borde-fuerte:#0f8f7f59;--p-texto:#12302c;--p-suave:#526a66;
-  --p-acento:#0f8f7f;--p-acento-oscuro:#0b7466;--p-acento-suave:#e2f6f0;--p-violeta:#0b7466;--p-violeta-suave:#e2f6f0;
-  --p-sombra:0 1px 2px #12302c08,0 8px 22px -12px #12302c1c;--p-sombra-hover:0 1px 2px #12302c0a,0 18px 36px -16px #12302c2e;
+  --p-borde:color-mix(in srgb, var(--marca-navy) 7.06%, transparent);--p-borde-fuerte:color-mix(in srgb, var(--marca-cobalt) 34.90%, transparent);--p-texto:var(--marca-navy);--p-suave:var(--marca-muted);
+  --p-acento:var(--marca-cobalt);--p-acento-oscuro:var(--marca-navy);--p-acento-suave:var(--marca-pale);--p-violeta:var(--marca-navy);--p-violeta-suave:var(--marca-pale);
+  --p-sombra:0 1px 2px color-mix(in srgb, var(--marca-navy) 3.14%, transparent),0 8px 22px -12px color-mix(in srgb, var(--marca-navy) 10.98%, transparent);--p-sombra-hover:0 1px 2px color-mix(in srgb, var(--marca-navy) 3.92%, transparent),0 18px 36px -16px color-mix(in srgb, var(--marca-navy) 18.04%, transparent);
 }
 :global([data-area="Paciente"]) .pagina{max-width:none}
 
@@ -235,9 +235,9 @@ a.indicador:hover .indicadorFlecha{background:var(--p-acento-suave);color:var(--
 :global([data-area="Paciente"]) .ilustracionHero{width:100%;height:auto;max-width:200px;filter:none;animation:none}
 :global([data-area="Paciente"]) .ilustracionHero>svg{fill:none;stroke:none}
 
-:global([data-area="Paciente"]) .preguntaFormulario{border-color:var(--h-vidrio-borde);background:#fff;box-shadow:0 12px 28px -18px #12302c55}
-:global([data-area="Paciente"][data-tema="oscuro"]) .preguntaFormulario{background:#2b2448f2}
-:global([data-area="Paciente"]) .preguntaFormulario:focus-within{border-color:var(--h-trazo);box-shadow:0 0 0 4px color-mix(in srgb,var(--h-trazo) 18%,transparent),0 12px 28px -18px #12302c55}
+:global([data-area="Paciente"]) .preguntaFormulario{border-color:var(--h-vidrio-borde);background:#fff;box-shadow:0 12px 28px -18px color-mix(in srgb, var(--marca-navy) 33.33%, transparent)}
+:global([data-area="Paciente"][data-tema="oscuro"]) .preguntaFormulario{background:color-mix(in srgb, var(--marca-dark-surface) 94.90%, transparent)}
+:global([data-area="Paciente"]) .preguntaFormulario:focus-within{border-color:var(--h-trazo);box-shadow:0 0 0 4px color-mix(in srgb,var(--h-trazo) 18%,transparent),0 12px 28px -18px color-mix(in srgb, var(--marca-navy) 33.33%, transparent)}
 :global([data-area="Paciente"]) .preguntaIcono{color:var(--h-trazo)}
 :global([data-area="Paciente"]) .preguntaFormulario button{background:var(--h-boton);color:var(--h-boton-texto)}
 :global([data-area="Paciente"]) .preguntaFormulario button:hover{background:var(--h-boton-hover)}
