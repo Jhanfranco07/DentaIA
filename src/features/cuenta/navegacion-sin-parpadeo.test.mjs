@@ -13,6 +13,14 @@ test("Mi perfil no presenta acceso público hasta resolver Auth", () => {
   assert.match(codigo, /perfilSolicitado/);
 });
 
+test("el plan y los pagos no se montan fuera de la cuenta durante la redirección", () => {
+  const pagina = leer("src/app/cuenta/page.tsx");
+  const cuenta = leer("src/features/cuenta/Cuenta.tsx");
+  assert.doesNotMatch(pagina, /<EstadoPlanPremium|<MisPagos/);
+  assert.match(cuenta, /roles\.includes\("paciente"\) && <><EstadoPlanPremium \/><MisPagos \/><\/>/);
+  assert.ok(cuenta.indexOf("if (destinoEntrada) return") < cuenta.indexOf("return <PortalShell"));
+});
+
 test("Mi Premium no presenta navegación pública mientras Auth valida", () => {
   const codigo = leer("src/app/premium/page.tsx");
   const guarda = codigo.indexOf("if (comprobandoSesion || errorSesion) return <main");

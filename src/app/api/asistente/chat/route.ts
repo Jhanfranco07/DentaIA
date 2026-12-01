@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/supabase/server-auth";
 import { rolesDesdeAppMetadata } from "@/features/autorizacion/roles";
 import { GUIAS_BUCALES } from "@/features/buenas-practicas/contenido";
+import { buscarGuiasBucales } from "@/features/buenas-practicas/busqueda";
 import { firmarRespuestaDenti } from "@/lib/denti/autorizacionVoz";
 import { esUrgenciaBucal, responderOrientacion, SECCIONES_DENTI, type ObservacionAsistente } from "@/features/asistente/motor";
 
@@ -95,7 +96,8 @@ export async function POST(req: Request) {
   const model = process.env.OPENAI_MODEL?.trim();
   if (!apiKey || !model || !await permisoLLM(user.id)) return responder(orientacion.texto, "guiado");
 
-  const guias = GUIAS_BUCALES.map(g => ({
+  const relevantes = buscarGuiasBucales(contexto.pregunta).slice(0, 5);
+  const guias = (relevantes.length ? relevantes : GUIAS_BUCALES.filter(g => ["cepillado", "hilo", "controles"].includes(g.id))).map(g => ({
     id: g.id, nombre: g.titulo, descripcion: g.descripcion, categoria: g.categoria, fuente: g.fuente.nombre,
     pasos: g.pasos, consejo: g.consejo,
   }));

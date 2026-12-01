@@ -15,6 +15,8 @@ import { NAVEGACION_PACIENTE, NAVEGACION_ODONTOLOGO, NAVEGACION_ADMIN } from "@/
 import { Icono } from "@/components/Identidad";
 import EncabezadoPortal from "@/components/EncabezadoPortal";
 import CarnetPaciente from "./CarnetPaciente";
+import EstadoPlanPremium from "@/components/EstadoPlanPremium";
+import MisPagos from "@/components/MisPagos";
 import { retornoSolicitud } from "@/lib/navegacion";
 import { destinoEntradaPaciente } from "./destino-cuenta";
 import { provisionarRolPaciente } from "./provisionar-rol-paciente";
@@ -195,6 +197,7 @@ export default function Cuenta({ modoInicial = false, perfilSolicitado = false }
           {errorSesion ? <><p className={styles.error} role="alert">{errorSesion}</p><button type="button" className={styles.boton} onClick={() => { void verificar(); }}>Volver a comprobar la sesión</button></> : usuario ? <>
             {continuar && roles.includes("paciente") && !roles.includes("odontologo") && !roles.includes("superusuario") && <div className="notice"><strong>Tu siguiente paso está guardado.</strong><p>{continuar?.startsWith("/premium") ? "Tu elección de Premium está guardada. Te llevaremos a Stripe Sandbox tras verificar tu acceso." : "Ya puedes continuar con tu solicitud de demostración."}</p><Link href={continuar} className="action">{continuar?.startsWith("/premium") ? "Continuar con Premium" : "Continuar mi solicitud"}</Link></div>}
             {roles.includes("paciente") && <PerfilPaciente key={usuario.id} usuario={usuario} bloqueado={ocupado} />}
+            {roles.includes("paciente") && <><EstadoPlanPremium /><MisPagos /></>}
             <section className={styles.apariencia} aria-labelledby="cuenta-apariencia">
               <div><h2 id="cuenta-apariencia">Apariencia</h2><p>Elige el tema de tu cuenta y tus espacios privados en este navegador.</p></div>
               {vistaPaciente && <span className={styles.previasTema} aria-hidden="true">
@@ -245,7 +248,7 @@ export default function Cuenta({ modoInicial = false, perfilSolicitado = false }
       <button type="button" className={styles.boton} onClick={() => { void verificar(); }}>Volver a comprobar</button></div>
       : <p role="status" aria-live="polite">Comprobando tu sesión…</p>}
   </main>;
-  if (destinoEntrada) return <main id="contenido" tabIndex={-1} className={styles.pagina}><p role="status">Abriendo tu panel…</p></main>;
+  if (destinoEntrada) return <main id="contenido" tabIndex={-1} className={`${styles.pagina} ${styles.verificacionSesion}`}><p role="status">Abriendo tu panel…</p></main>;
   if (usuario && roles.length > 0) {
     const superusuario = roles.includes("superusuario");
     const odontologo = !superusuario && roles.includes("odontologo");
