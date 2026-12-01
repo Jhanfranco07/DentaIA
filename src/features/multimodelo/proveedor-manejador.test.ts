@@ -8,48 +8,89 @@ import { respuestaSintetica } from "./fixtures/respuesta-sintetica";
 
 const CFG: Extract<ConfiguracionMultimodelo, { habilitado: true }> = {
   habilitado: true, base: new URL("https://modelos.example.test"), clave: "secreto-de-prueba-".repeat(3),
-  modulos: { quality: true, toothseg: true, detect: true, fdi: true, depth: false }, produccion: false, toleraLesionSegRemoto: false,
+  modulos: { quality: true, toothseg: true, detect: true, fdi: true, depth: false }, produccion: false,
 };
 const JPG = new Uint8Array(readFileSync(path.join(__dirname, "fixtures", "sintetica-arcadas.jpg")));
 const IMAGEN = { bytes: JPG, info: { mime: "image/jpeg" as const, ancho: 1240, alto: 820 } };
-const manifiesto = (lesion: boolean) => ({ deployment_profile: "deployment", models: respuestaSintetica({}, lesion).model_versions });
+const SOLICITADOS = ["dentaquality", "dentatoothseg", "dentadetect", "dentafdi"];
+const manifiesto = (lesion: boolean, seleccion = false) => ({
+  deployment_profile: "deployment", models: respuestaSintetica({}, lesion).model_versions,
+  ...(seleccion ? { capabilities: { module_selection: true } } : {}),
+});
+/** Respuesta de un servidor que respetó la selección: LesionSeg activo para Kids pero no ejecutado aquí. */
+const respuestaSeleccionada = () => ({
+  ...respuestaSintetica({}, false),
+  model_versions: respuestaSintetica({}, true).model_versions,
+  executed_modules: ["dentaquality_rules", "dentaquality_nn", "dentatoothseg", "dentadetect", "spatial_association", "dentafdi"],
+  skipped_modules: { dentalesionseg: "not_requested", dentadepth: "not_requested" },
+});
 const ok = (cuerpo: unknown) => new Response(JSON.stringify(cuerpo), { status: 200, headers: { "content-type": "application/json" } });
+const datosEnviados = (fetcher: ReturnType<typeof vi.fn<typeof fetch>>) => {
+  const form = fetcher.mock.calls[1][1]?.body as FormData;
+  return { form, datos: JSON.parse(String(form.get("request_data"))) };
+};
 
 describe("proveedor DentaIA Kids ML", () => {
   beforeEach(() => reiniciarCacheManifiesto());
 
-  it("envía solo la imagen y parámetros técnicos, con Bearer, al endpoint real", async () => {
+  it("servidor con LesionSeg apagado: envía solo la imagen y parámetros técnicos, con Bearer", async () => {
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(ok(manifiesto(false)))
       .mockResolvedValueOnce(ok(respuestaSintetica()));
     const r = await analizarConKidsMl(CFG, IMAGEN, fetcher);
-    expect(r.ok).toBe(true);
+    expect(r).toMatchObject({ ok: true, politica: "sin_lesionseg" });
     const [url, init] = fetcher.mock.calls[1];
     expect(String(url)).toBe("https://modelos.example.test/v1/analyze");
     expect((init?.headers as Record<string, string>).Authorization).toBe(`Bearer ${CFG.clave}`);
     expect(init?.redirect).toBe("error");
-    const form = init?.body as FormData;
+    const { form, datos } = datosEnviados(fetcher);
     expect([...form.keys()].sort()).toEqual(["image", "request_data"]);
-    const datos = JSON.parse(String(form.get("request_data")));
     expect(datos).toEqual({ intraoral_view: "unknown", orientation: "unknown", analysis_mode: "deployment", include_depth: false });
     expect(JSON.stringify(datos)).not.toMatch(/user|email|name|patient|age/i);
     expect((form.get("image") as File).name).toBe("captura.jpg");
   });
 
-  it("bloquea el envío si el manifiesto remoto reporta LesionSeg activo", async () => {
+  it("servidor con selección: pide solo Quality, ToothSeg, Detect y FDI aunque LesionSeg esté activo para Kids", async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(ok(manifiesto(true, true)))
+      .mockResolvedValueOnce(ok(respuestaSeleccionada()));
+    const r = await analizarConKidsMl(CFG, IMAGEN, fetcher);
+    expect(r).toMatchObject({ ok: true, politica: "con_seleccion" });
+    const { datos } = datosEnviados(fetcher);
+    expect(datos.modules).toEqual(SOLICITADOS);
+    expect(datos.modules).not.toContain("dentalesionseg");
+    expect(datos.include_depth).toBe(false);
+  });
+
+  it("respeta los interruptores por modelo en la selección enviada", async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(ok(manifiesto(true, true)))
+      .mockResolvedValueOnce(ok({ ...respuestaSeleccionada(), executed_modules: ["dentaquality_rules", "dentaquality_nn", "dentatoothseg"] }));
+    const r = await analizarConKidsMl({ ...CFG, modulos: { ...CFG.modulos, detect: false, fdi: false } }, IMAGEN, fetcher);
+    expect(r.ok).toBe(true);
+    expect(datosEnviados(fetcher).datos.modules).toEqual(["dentaquality", "dentatoothseg"]);
+  });
+
+  it("servidor actual (LesionSeg activo, sin selección): no envía la foto", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(ok(manifiesto(true)));
     expect(await analizarConKidsMl(CFG, IMAGEN, fetcher)).toEqual({ ok: false, fallo: "REMOTE_LESIONSEG_ENABLED" });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
-  it("vuelve a bloquear si la propia respuesta revela LesionSeg activo", async () => {
+  it("si el servidor declara selección pero ejecuta LesionSeg igualmente, se bloquea el resultado", async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(ok(manifiesto(true, true)))
+      .mockResolvedValueOnce(ok(respuestaSintetica({}, true)));
+    expect(await analizarConKidsMl(CFG, IMAGEN, fetcher)).toEqual({ ok: false, fallo: "REMOTE_LESIONSEG_ENABLED" });
+  });
+
+  it("si el perfil cambia entre el manifiesto y la inferencia, la respuesta lo delata y se bloquea", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(ok(manifiesto(false))).mockResolvedValueOnce(ok(respuestaSintetica({}, true)));
     expect(await analizarConKidsMl(CFG, IMAGEN, fetcher)).toEqual({ ok: false, fallo: "REMOTE_LESIONSEG_ENABLED" });
   });
 
   it("falla cerrado: manifiesto caído, 5xx, 401, respuesta inválida o tiempo agotado", async () => {
     expect(await analizarConKidsMl(CFG, IMAGEN, vi.fn<typeof fetch>().mockRejectedValue(new TypeError("red")))).toEqual({ ok: false, fallo: "PROVIDER_UNAVAILABLE" });
-    reiniciarCacheManifiesto();
     const casos: Array<[Response | Error, string]> = [
       [new Response("x", { status: 502 }), "PROVIDER_UNAVAILABLE"],
       [new Response("{}", { status: 401 }), "PROVIDER_REJECTED"],
@@ -64,17 +105,11 @@ describe("proveedor DentaIA Kids ML", () => {
       expect(await analizarConKidsMl(CFG, IMAGEN, fetcher)).toEqual({ ok: false, fallo });
     }
   });
-
-  it("fuera de producción y con tolerancia explícita continúa, pero sin exponer lesiones", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(ok(manifiesto(true))).mockResolvedValueOnce(ok(respuestaSintetica({}, true)));
-    const r = await analizarConKidsMl({ ...CFG, toleraLesionSegRemoto: true }, IMAGEN, fetcher);
-    expect(r.ok).toBe(true);
-  });
 });
 
 function dependencias(cambios: Partial<DependenciasMultimodelo> = {}): DependenciasMultimodelo & { limite: ReturnType<typeof vi.fn>; analizar: ReturnType<typeof vi.fn> } {
   const limite = vi.fn().mockResolvedValue({ allowed: true });
-  const analizar = vi.fn().mockResolvedValue({ ok: true, respuesta: respuestaSintetica({}, true) });
+  const analizar = vi.fn().mockResolvedValue({ ok: true, respuesta: respuestaSintetica(), politica: "sin_lesionseg" });
   return {
     autenticar: vi.fn().mockResolvedValue({ allowed: true, userId: "11111111-1111-4111-8111-111111111111" }),
     tokenDe: () => "token",
@@ -109,6 +144,8 @@ describe("ruta /api/premium/multimodelo", () => {
     expect(analisis.schema_version).toBe("dentaia.multimodel-analysis.v1");
     expect(analisis.imagen).toEqual({ ancho: 1240, alto: 820 });
     expect(JSON.stringify(analisis)).not.toMatch(/les_0|dentalesionseg|lesion_findings/);
+    expect(analisis.modelos).toEqual({ quality: "ok", toothseg: "ok", detect: "ok", fdi: "ok" });
+    expect(analisis.garantiaLesionSeg).toBe("sin_lesionseg");
     expect(deps.limite).toHaveBeenCalledTimes(1);
   });
 

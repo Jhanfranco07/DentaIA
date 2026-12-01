@@ -1,5 +1,5 @@
 import type { PremiumVisionCategory } from "../premium-vision/contract.ts";
-import type { AnalisisMultimodelo, HallazgoLocalizado } from "./contrato.ts";
+import type { AnalisisMultimodelo, EstadoModelo, HallazgoLocalizado, ModeloSolicitable } from "./contrato.ts";
 
 /**
  * Categorías que el análisis básico (Smile V17 + detector oral) ya muestra en la misma pantalla.
@@ -46,6 +46,29 @@ export const TITULO_CALIDAD: Record<AnalisisMultimodelo["calidad"]["estado"], st
   incierta: "Calidad dudosa",
   no_evaluada: "Calidad no evaluada",
 };
+
+export const NOMBRE_MODELO: Record<ModeloSolicitable, string> = {
+  quality: "Control de calidad (DentaQuality)",
+  toothseg: "Segmentación de dientes (DentaToothSeg)",
+  detect: "Zonas localizadas (DentaDetect)",
+  fdi: "Números de pieza FDI (DentaFDI)",
+};
+
+export const TEXTO_ESTADO_MODELO: Record<EstadoModelo, string> = {
+  ok: "Ejecutado",
+  fallo: "No respondió",
+  no_solicitado: "No activado en DentaIA",
+  no_disponible: "No disponible en el servicio",
+  omitido_por_calidad: "Omitido por la calidad de la foto",
+  requiere_segmentacion: "Requiere la segmentación de dientes",
+};
+
+/** Modelos activados que no aportaron resultado en este análisis (para el aviso de resultado parcial). */
+export function modelosSinResultado(a: AnalisisMultimodelo) {
+  return (Object.entries(a.modelos) as Array<[ModeloSolicitable, EstadoModelo]>)
+    .filter(([, e]) => e === "fallo" || e === "no_disponible" || e === "requiere_segmentacion")
+    .map(([m, e]) => `${NOMBRE_MODELO[m]}: ${TEXTO_ESTADO_MODELO[e].toLowerCase()}`);
+}
 
 export function dienteDe(analisis: AnalisisMultimodelo, id: number | null) {
   return id === null ? null : analisis.dientes.find(d => d.id === id) ?? null;

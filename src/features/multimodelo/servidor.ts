@@ -4,7 +4,7 @@ import { authorizeVisionDemoRequest, consumeVisionAnalysisRequestLimit } from "@
 import { featureEnabled } from "@/features/planes/catalogo";
 import { readEffectivePlan } from "@/features/planes/premium-server";
 import { getAccessTokenFromRequest } from "@/lib/supabase/server-auth";
-import { lesionSegHabilitado } from "./contrato";
+import { politicaEjecucion } from "./contrato";
 import { configuracionMultimodelo } from "./configuracion";
 import { consultarDisponibilidad, FUNCION_MULTIMODELO, solicitarAnalisis, type DependenciasMultimodelo } from "./manejador";
 import { analizarConKidsMl, manifiestoModelos } from "./proveedor";
@@ -21,7 +21,7 @@ const dependencias: DependenciasMultimodelo = {
   async estadoServicio(cfg) {
     const manifiesto = await manifiestoModelos(cfg);
     if (!manifiesto) return "no_disponible";
-    return lesionSegHabilitado(manifiesto.models) && !cfg.toleraLesionSegRemoto ? "no_aprobado" : "listo";
+    return politicaEjecucion(manifiesto) === "bloqueado" ? "no_aprobado" : "listo";
   },
 };
 

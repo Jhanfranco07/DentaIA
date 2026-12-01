@@ -64,6 +64,10 @@ export type RespuestaKidsMl = {
   model_versions: Array<{ module: string; enabled: boolean; run_id: string | null; sha256_prefix: string | null; checkpoint_name: string | null }>;
   analysis_limitations?: string[];
   professional_review_required?: boolean;
+  processing_time_ms?: Record<string, number>;
+  /** Solo con la extensión de selección de modelos: lo que realmente se ejecutó. */
+  executed_modules?: string[];
+  skipped_modules?: Record<string, string>;
 };
 
 function calidadValida(v: unknown): v is RespuestaKidsMl["quality"] {
@@ -121,19 +125,67 @@ export function esRespuestaKidsMl(v: unknown): v is RespuestaKidsMl {
   if (!esRegistro(v.errors) || Object.keys(v.errors).length > 20 || !Object.values(v.errors).every(e => typeof e === "string")) return false;
   if (!Array.isArray(v.model_versions) || v.model_versions.length > 20 || !v.model_versions.every(versionValida)) return false;
   if (v.analysis_limitations !== undefined && !listaTextos(v.analysis_limitations, 20, 300)) return false;
+  if (v.processing_time_ms !== undefined && (!esRegistro(v.processing_time_ms) || Object.keys(v.processing_time_ms).length > 30
+    || !Object.values(v.processing_time_ms).every(finito))) return false;
+  if (v.executed_modules !== undefined && !listaTextos(v.executed_modules, 20, 40)) return false;
+  if (v.skipped_modules !== undefined && (!esRegistro(v.skipped_modules) || Object.keys(v.skipped_modules).length > 20
+    || !Object.values(v.skipped_modules).every(x => texto(x, 60)))) return false;
   return v.professional_review_required === undefined || typeof v.professional_review_required === "boolean";
 }
 
-export type ManifiestoModelos = { models: RespuestaKidsMl["model_versions"]; deployment_profile: string | null };
+export type ManifiestoModelos = {
+  models: RespuestaKidsMl["model_versions"];
+  deployment_profile?: string | null;
+  capabilities?: { module_selection?: boolean };
+};
 
 export function esManifiestoModelos(v: unknown): v is ManifiestoModelos {
   return esRegistro(v) && Array.isArray(v.models) && v.models.length <= 20 && v.models.every(versionValida)
-    && (v.deployment_profile === undefined || textoONulo(v.deployment_profile, 40));
+    && (v.deployment_profile === undefined || textoONulo(v.deployment_profile, 40))
+    && (v.capabilities === undefined || (esRegistro(v.capabilities)
+      && (v.capabilities.module_selection === undefined || typeof v.capabilities.module_selection === "boolean")));
 }
 
 /** LesionSeg debe estar deshabilitado: licencia del dataset no verificada. */
 export function lesionSegHabilitado(modelos: RespuestaKidsMl["model_versions"]) {
   return modelos.some(m => m.module === "dentalesionseg" && m.enabled);
+}
+
+/** El servicio admite `request_data.modules` (extensión propuesta, retrocompatible). */
+export function soportaSeleccionModulos(m: ManifiestoModelos) {
+  return m.capabilities?.module_selection === true;
+}
+
+/** Nombres de módulo del servicio para cada modelo que DentaIA puede pedir. LesionSeg y Depth nunca se piden. */
+export const MODULO_REMOTO = { quality: "dentaquality", toothseg: "dentatoothseg", detect: "dentadetect", fdi: "dentafdi" } as const;
+export type ModeloSolicitable = keyof typeof MODULO_REMOTO;
+export const MODELOS_SOLICITABLES = Object.keys(MODULO_REMOTO) as ModeloSolicitable[];
+
+export function modulosSolicitados(activos: ModulosActivos): string[] {
+  return MODELOS_SOLICITABLES.filter(m => activos[m]).map(m => MODULO_REMOTO[m]);
+}
+
+/**
+ * Política de ejecución: decide si se puede llamar al servicio garantizando que LesionSeg NO se ejecute.
+ * - LesionSeg apagado en el servidor: se puede llamar sin selección.
+ * - LesionSeg encendido pero el servidor admite selección: se llama pidiendo solo los modelos autorizados.
+ * - LesionSeg encendido sin selección: no se llama (se ejecutaría con la foto del paciente).
+ */
+export function politicaEjecucion(m: ManifiestoModelos): "sin_lesionseg" | "con_seleccion" | "bloqueado" {
+  if (soportaSeleccionModulos(m)) return "con_seleccion";
+  return lesionSegHabilitado(m.models) ? "bloqueado" : "sin_lesionseg";
+}
+
+/** Comprueba en la respuesta que LesionSeg no se ejecutó (y que no se ejecutó nada no solicitado, si hubo selección). */
+export function respuestaSinLesionSeg(r: RespuestaKidsMl, politica: "sin_lesionseg" | "con_seleccion", solicitados: string[]) {
+  if (r.lesion_findings.length > 0) return false;
+  if (r.processing_time_ms && Object.hasOwn(r.processing_time_ms, "dentalesionseg")) return false;
+  if (r.spatial_associations.some(a => a.source === "dentalesionseg")) return false;
+  if (politica === "sin_lesionseg") return !lesionSegHabilitado(r.model_versions);
+  // Con selección, el servidor debe declarar lo ejecutado y no exceder lo pedido.
+  if (!r.executed_modules) return false;
+  const permitidos = new Set([...solicitados, "dentaquality_rules", "dentaquality_nn", "spatial_association"]);
+  return r.executed_modules.every(m => permitidos.has(m));
 }
 
 // ---------------------------------------------------------------------------
@@ -160,11 +212,23 @@ export type HallazgoLocalizado = {
   confianza: number;
   dienteRelacionado: number | null;
 };
+/**
+ * Estado de cada modelo en un análisis:
+ * - ok: se ejecutó y su salida se muestra.
+ * - fallo: el servicio informó un error en ese modelo.
+ * - no_solicitado: apagado por los interruptores de DentaIA (no se pidió).
+ * - no_disponible: el servicio lo tiene deshabilitado.
+ * - omitido_por_calidad: no se muestra porque la foto no superó (o no pudo verificar) el control de calidad.
+ * - requiere_segmentacion: FDI sin segmentación válida de dientes.
+ */
+export type EstadoModelo = "ok" | "fallo" | "no_solicitado" | "no_disponible" | "omitido_por_calidad" | "requiere_segmentacion";
+
 export type AnalisisMultimodelo = {
   schema_version: typeof MULTIMODELO_SCHEMA;
   ejecucion: string;
   estado: "completo" | "parcial" | "calidad_rechazada" | "error";
   imagen: { ancho: number; alto: number };
+  modelos: Record<ModeloSolicitable, EstadoModelo>;
   calidad: {
     estado: "aceptada" | "rechazada" | "incierta" | "no_evaluada";
     confianza: number | null;
@@ -175,10 +239,13 @@ export type AnalisisMultimodelo = {
   hallazgos: HallazgoLocalizado[];
   fdi: { asignados: number; ambiguos: number; sinAsignar: number; denticion: string | null };
   profundidadDisponible: false;
-  modulosOmitidos: string[];
+  /** Modelos que DentaIA nunca ejecuta: LesionSeg (licencia pendiente) y Depth (fuera de alcance). */
+  excluidos: ["lesionseg", "depth"];
   versiones: Array<{ modulo: string; ejecucion: string | null; sha256: string | null; checkpoint: string | null }>;
   limitaciones: string[];
   revision: "pendiente_revision_profesional";
+  /** Cómo se garantizó que LesionSeg no se ejecutara: servidor sin LesionSeg o selección por solicitud. */
+  garantiaLesionSeg?: "sin_lesionseg" | "con_seleccion";
 };
 
 const MOTIVOS: Record<string, string> = {
@@ -232,76 +299,99 @@ function fdiDiente(fdi: string | null | undefined, candidatos: string[] | undefi
   return { fdiPropuesto: null, candidatosFdi: unicos, ambiguo: unicos.length > 1 };
 }
 
+const SIN_FDI = { fdiPropuesto: null, candidatosFdi: [] as string[], ambiguo: false };
+
 /**
- * Convierte la respuesta remota en la proyección DentaIA:
- * - descarta LesionSeg y sus asociaciones (deshabilitado por licencia),
- * - si la calidad se rechaza, no muestra salidas posteriores aunque el servicio las haya calculado,
- * - respeta los módulos habilitados localmente,
- * - nunca confirma un número de pieza.
+ * Convierte la respuesta remota en la proyección DentaIA con resultados parciales seguros:
+ * - La calidad es el filtro previo: si se rechaza o no se pudo verificar con las reglas, no se muestra nada más.
+ * - Si la red neuronal de calidad falla pero las reglas aceptan, se continúa con aviso.
+ * - Segmentación y detección son independientes: el fallo de una no oculta la otra.
+ * - FDI depende de la segmentación; las relaciones diente-hallazgo dependen de la asociación espacial.
+ * - LesionSeg y Depth nunca se proyectan. Nunca se confirma un número de pieza.
  */
 export function proyectarAnalisis(
   r: RespuestaKidsMl,
   imagen: { ancho: number; alto: number },
-  modulos: ModulosActivos,
+  activos: ModulosActivos,
 ): AnalisisMultimodelo {
-  const omitidos = new Set<string>();
-  if (r.lesion_findings.length || r.model_versions.some(m => m.module === "dentalesionseg" && m.enabled)) omitidos.add("lesionseg");
-  if (r.depth_available || !modulos.depth) omitidos.add("depth");
+  const limitaciones = [...LIMITACIONES_BASE];
+  const conError = (...m: string[]) => m.some(x => Object.hasOwn(r.errors, x));
+  const deshabilitado = (m: string) => r.model_versions.some(v => v.module === m && !v.enabled)
+    || (r.skipped_modules?.[m] !== undefined && r.skipped_modules[m] !== "not_requested");
+  const errorGlobal = r.analysis_status === "error";
 
-  const rechazada = r.analysis_status === "quality_rejected" || r.quality.quality_status === "rejected";
-  const calidad: AnalisisMultimodelo["calidad"] = modulos.quality ? {
-    estado: r.quality.quality_status === "accepted" && !rechazada ? "aceptada" : rechazada ? "rechazada" : "incierta",
+  // Control de calidad.
+  const reglasFallaron = conError("dentaquality_rules", "dentaquality");
+  const redFallo = conError("dentaquality_nn") || r.quality.neural_acceptable === null || r.quality.neural_acceptable === undefined;
+  const rechazada = r.analysis_status === "quality_rejected" || r.quality.quality_status === "rejected" || !r.quality.rules_acceptable;
+  const verificada = !reglasFallaron && !errorGlobal;
+  const filtroSuperado = verificada && !rechazada;
+  const calidad: AnalisisMultimodelo["calidad"] = {
+    estado: !verificada ? "no_evaluada" : rechazada ? "rechazada" : r.quality.quality_status === "accepted" && !redFallo ? "aceptada" : "incierta",
     confianza: r.quality.prediction_confidence ?? null,
     desacuerdo: r.quality.quality_disagreement === true,
     motivos: (r.quality.rejection_reasons ?? []).map(m => MOTIVOS[m]).filter((m): m is string => Boolean(m)).slice(0, 6),
-  } : { estado: "no_evaluada", confianza: null, desacuerdo: false, motivos: [] };
-
-  const errorRemoto = r.analysis_status === "error";
-  const mostrar = !rechazada && !errorRemoto;
-  const limitaciones = [...LIMITACIONES_BASE];
-
-  let dientes: DienteSegmentado[] = [];
-  if (mostrar && modulos.toothseg) {
-    dientes = r.dental_instances.slice(0, MAX_INSTANCIAS).flatMap(d => {
-      const c = cajaEnImagen(d.bbox, imagen.ancho, imagen.alto);
-      if (!c) return [];
-      const fdi = modulos.fdi ? fdiDiente(d.fdi, d.fdi_candidates) : { fdiPropuesto: null, candidatosFdi: [], ambiguo: false };
-      return [{ id: d.instance_id, caja: c, confianza: d.score, mascara: mascaraSegura(d.mask_thumbnail_b64), ...fdi, arcada: arcada(d.arch) }];
-    });
-    if (r.dental_instances.length > MAX_INSTANCIAS) limitaciones.push(`Solo se muestran ${MAX_INSTANCIAS} dientes segmentados.`);
-  } else if (!modulos.toothseg) omitidos.add("toothseg");
-  if (!modulos.fdi) omitidos.add("fdi");
-
-  const idsDientes = new Set(dientes.map(d => d.id));
-  const relacion = new Map<string, number>();
-  for (const a of r.spatial_associations) {
-    if (a.source === "dentadetect" && a.tooth_instance_id !== null && idsDientes.has(a.tooth_instance_id)) relacion.set(a.finding_id, a.tooth_instance_id);
-  }
-
-  let hallazgos: HallazgoLocalizado[] = [];
-  let descartados = 0;
-  if (mostrar && modulos.detect) {
-    hallazgos = r.detections.slice(0, MAX_DETECCIONES).flatMap(d => {
-      const c = cajaEnImagen(d.bbox, imagen.ancho, imagen.alto);
-      if (!c || !Object.hasOwn(PREMIUM_VISION_CATEGORY_LABELS, d.class_name)) { descartados += 1; return []; }
-      const categoria = d.class_name as PremiumVisionCategory;
-      const diente = relacion.get(String(d.instance_id)) ?? relacion.get(`det_${d.instance_id}`) ?? null;
-      return [{ id: d.instance_id, categoria, etiqueta: PREMIUM_VISION_CATEGORY_LABELS[categoria], caja: c, confianza: d.score, dienteRelacionado: diente }];
-    });
-    if (descartados) limitaciones.push("Se descartaron hallazgos con categorías o coordenadas no reconocidas.");
-    if (r.detections.length > MAX_DETECCIONES) limitaciones.push(`Solo se muestran ${MAX_DETECCIONES} hallazgos localizados.`);
-  } else if (!modulos.detect) omitidos.add("detect");
-
-  const errores = Object.keys(r.errors).filter(m => m !== "dentalesionseg" && m !== "dentadepth");
-  const parcial = r.analysis_status === "partial" || r.partial_result || errores.length > 0 || descartados > 0;
-  if (errores.length) limitaciones.push("Algunos modelos no respondieron; el resultado es parcial.");
+  };
+  if (verificada && redFallo && !rechazada) limitaciones.push("El modelo de calidad no respondió; la foto se validó solo con reglas.");
   if (calidad.desacuerdo) limitaciones.push("Las reglas de calidad y el modelo de calidad no coinciden: revisa la foto.");
+  if (!verificada) limitaciones.push("No se pudo verificar la calidad de la foto, así que no se muestran más resultados.");
+
+  const estadoDe = (modelo: "toothseg" | "detect", nombre: string): EstadoModelo => {
+    if (!activos[modelo]) return "no_solicitado";
+    if (deshabilitado(nombre)) return "no_disponible";
+    if (!filtroSuperado) return "omitido_por_calidad";
+    return conError(nombre) ? "fallo" : "ok";
+  };
+  const toothseg = estadoDe("toothseg", "dentatoothseg");
+  const modelos: AnalisisMultimodelo["modelos"] = {
+    quality: verificada ? "ok" : "fallo",
+    toothseg,
+    detect: estadoDe("detect", "dentadetect"),
+    fdi: !activos.fdi ? "no_solicitado"
+      : deshabilitado("dentafdi") ? "no_disponible"
+        : !filtroSuperado ? "omitido_por_calidad"
+          : toothseg !== "ok" ? "requiere_segmentacion"
+            : conError("dentafdi") ? "fallo" : "ok",
+  };
+
+  let descartados = 0;
+  const dientes: DienteSegmentado[] = modelos.toothseg !== "ok" ? [] : r.dental_instances.slice(0, MAX_INSTANCIAS).flatMap(d => {
+    const c = cajaEnImagen(d.bbox, imagen.ancho, imagen.alto);
+    if (!c) return [];
+    const fdi = modelos.fdi === "ok" ? fdiDiente(d.fdi, d.fdi_candidates) : SIN_FDI;
+    return [{ id: d.instance_id, caja: c, confianza: d.score, mascara: mascaraSegura(d.mask_thumbnail_b64), ...fdi, arcada: arcada(d.arch) }];
+  });
+  if (modelos.toothseg === "ok" && r.dental_instances.length > MAX_INSTANCIAS) limitaciones.push(`Solo se muestran ${MAX_INSTANCIAS} dientes segmentados.`);
+
+  // Relaciones diente-hallazgo: solo si la asociación espacial funcionó y ambos modelos están bien.
+  const relacion = new Map<string, number>();
+  const ambosOk = modelos.toothseg === "ok" && modelos.detect === "ok";
+  if (ambosOk && !conError("spatial_association")) {
+    const ids = new Set(dientes.map(d => d.id));
+    for (const a of r.spatial_associations) {
+      if (a.source === "dentadetect" && a.tooth_instance_id !== null && ids.has(a.tooth_instance_id)) relacion.set(a.finding_id, a.tooth_instance_id);
+    }
+  } else if (ambosOk) limitaciones.push("No se pudo relacionar cada hallazgo con un diente.");
+
+  const hallazgos: HallazgoLocalizado[] = modelos.detect !== "ok" ? [] : r.detections.slice(0, MAX_DETECCIONES).flatMap(d => {
+    const c = cajaEnImagen(d.bbox, imagen.ancho, imagen.alto);
+    if (!c || !Object.hasOwn(PREMIUM_VISION_CATEGORY_LABELS, d.class_name)) { descartados += 1; return []; }
+    const categoria = d.class_name as PremiumVisionCategory;
+    const diente = relacion.get(String(d.instance_id)) ?? relacion.get(`det_${d.instance_id}`) ?? null;
+    return [{ id: d.instance_id, categoria, etiqueta: PREMIUM_VISION_CATEGORY_LABELS[categoria], caja: c, confianza: d.score, dienteRelacionado: diente }];
+  });
+  if (descartados) limitaciones.push("Se descartaron hallazgos con categorías o coordenadas no reconocidas.");
+  if (modelos.detect === "ok" && r.detections.length > MAX_DETECCIONES) limitaciones.push(`Solo se muestran ${MAX_DETECCIONES} hallazgos localizados.`);
+
+  const incompletos = (Object.values(modelos) as EstadoModelo[]).some(e => e === "fallo" || e === "no_disponible" || e === "requiere_segmentacion");
+  if (filtroSuperado && incompletos) limitaciones.push("Algunos modelos no respondieron o no están disponibles; se muestran los que funcionaron.");
 
   return {
     schema_version: MULTIMODELO_SCHEMA,
     ejecucion: r.run_id,
-    estado: errorRemoto ? "error" : rechazada ? "calidad_rechazada" : parcial ? "parcial" : "completo",
+    estado: !verificada ? "error" : rechazada ? "calidad_rechazada" : incompletos || descartados > 0 || calidad.estado === "incierta" ? "parcial" : "completo",
     imagen,
+    modelos,
     calidad,
     dientes,
     hallazgos,
@@ -309,12 +399,12 @@ export function proyectarAnalisis(
       asignados: dientes.filter(d => d.fdiPropuesto).length,
       ambiguos: dientes.filter(d => d.ambiguo).length,
       sinAsignar: dientes.filter(d => !d.fdiPropuesto).length,
-      denticion: mostrar && modulos.fdi ? r.fdi_summary.dentition_detected : null,
+      denticion: modelos.fdi === "ok" ? r.fdi_summary.dentition_detected : null,
     },
     profundidadDisponible: false,
-    modulosOmitidos: [...omitidos].sort(),
+    excluidos: ["lesionseg", "depth"],
     versiones: r.model_versions
-      .filter(m => m.enabled && m.module !== "dentalesionseg")
+      .filter(m => m.enabled && !["dentalesionseg", "dentadepth", "dentagrowth"].includes(m.module))
       .map(m => ({ modulo: m.module, ejecucion: m.run_id, sha256: m.sha256_prefix, checkpoint: m.checkpoint_name })),
     limitaciones: limitaciones.slice(0, 12),
     revision: "pendiente_revision_profesional",
@@ -322,27 +412,23 @@ export function proyectarAnalisis(
 }
 
 /**
- * Adaptador DentaDetect → contrato Premium existente (`dentaia.premium-vision-result.v1`).
- * Permite reutilizar el historial DI-214 y las observaciones del odontograma DI-213 sin tablas nuevas.
- * El checkpoint remoto comparte prefijo SHA-256 y nombre con el RF-DETR Premium auditado (DI-211).
+ * Adaptador DentaDetect → contrato Premium existente (`dentaia.premium-vision-result.v1`) para DI-213/DI-214.
+ * Devuelve null si DentaDetect no produjo un resultado utilizable: no se fabrican evaluaciones.
  */
-export function aResultadoPremium(a: AnalisisMultimodelo, version: string | null): PremiumVisionResult {
+export function aResultadoPremium(a: AnalisisMultimodelo, version: string | null): PremiumVisionResult | null {
   const mapa = Object.keys(PREMIUM_VISION_CATEGORY_LABELS) as PremiumVisionCategory[];
-  const evaluado = a.estado === "completo" || a.estado === "parcial";
-  const limitaciones = a.limitaciones.slice(0, 20);
+  const referencia = { width: Math.round(a.imagen.ancho), height: Math.round(a.imagen.alto) };
   const base = {
     schema_version: PREMIUM_VISION_SCHEMA_VERSION,
     provider: { id: PREMIUM_VISION_PROVIDER_ID, availability: "available" as const },
     model: { identifier: "dentaia-kids-ml/dentadetect", version, architecture: "RF-DETR Small" as const, weights_format: "pytorch" as const, input_width: 512 as const, input_height: 512 as const },
   };
-  const referencia = { width: Math.round(a.imagen.ancho), height: Math.round(a.imagen.alto) };
-  if (!evaluado) {
-    return { ...base, evaluation: {
-      status: a.estado === "error" ? "processing_error" : "not_evaluable", reference_image: referencia,
-      image_quality: { status: "not_evaluated", issues: a.calidad.motivos }, detections: [], limitations: limitaciones,
-      error_code: a.estado === "error" ? "KIDS_ML_ERROR" : null,
-    } };
+  const limitaciones = a.limitaciones.slice(0, 20);
+  if (a.estado === "calidad_rechazada") {
+    return { ...base, evaluation: { status: "not_evaluable", reference_image: referencia,
+      image_quality: { status: "not_evaluated", issues: a.calidad.motivos }, detections: [], limitations: limitaciones, error_code: null } };
   }
+  if (a.modelos.detect !== "ok") return null;
   const detections = a.hallazgos.map(h => ({
     category: { original_label: h.categoria, label_es: PREMIUM_VISION_CATEGORY_LABELS[h.categoria], coco_category_id: mapa.indexOf(h.categoria) + 1, inference_class_index: mapa.indexOf(h.categoria) },
     confidence: h.confianza,

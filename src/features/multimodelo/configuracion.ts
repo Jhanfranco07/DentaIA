@@ -5,8 +5,7 @@ import { MODULOS_MULTIMODELO, type ModulosActivos } from "./contrato.ts";
  * - `DENTAIA_MULTIMODEL_ENABLED=true` activa la función.
  * - En producción se exige además `DENTAIA_MULTIMODEL_PRODUCTION_ENABLED=true`.
  * - Cada modelo tiene su propio interruptor `DENTAIA_MULTIMODEL_<MODULO>=true`.
- * - Si el servicio remoto reporta LesionSeg activo, se rechaza la llamada. Solo fuera de producción
- *   `DENTAIA_MULTIMODEL_ALLOW_REMOTE_LESIONSEG=true` permite continuar (sus salidas se descartan igual).
+ * - LesionSeg nunca se ejecuta para DentaIA: no existe interruptor para permitirlo (ver proveedor.ts).
  */
 export type ConfiguracionMultimodelo =
   | {
@@ -15,7 +14,6 @@ export type ConfiguracionMultimodelo =
     clave: string;
     modulos: ModulosActivos;
     produccion: boolean;
-    toleraLesionSegRemoto: boolean;
   }
   | { habilitado: false; motivo: "disabled" | "production_disabled" | "credentials_missing" | "target_invalid" | "no_modules" };
 
@@ -58,6 +56,5 @@ export function configuracionMultimodelo(env: NodeJS.ProcessEnv): ConfiguracionM
     clave,
     modulos,
     produccion,
-    toleraLesionSegRemoto: !produccion && env.DENTAIA_MULTIMODEL_ALLOW_REMOTE_LESIONSEG === "true",
   };
 }

@@ -61,9 +61,9 @@ describe("interruptores denegados por defecto", () => {
     expect(configuracionMultimodelo(env({ DENTAIA_MULTIMODEL_QUALITY: undefined }))).toMatchObject({ motivo: "no_modules" });
   });
 
-  it("la tolerancia a LesionSeg remoto nunca aplica en producción", () => {
-    expect(configuracionMultimodelo(env({ DENTAIA_MULTIMODEL_ALLOW_REMOTE_LESIONSEG: "true" }))).toMatchObject({ toleraLesionSegRemoto: true });
-    expect(configuracionMultimodelo(env({ VERCEL_ENV: "production", DENTAIA_MULTIMODEL_PRODUCTION_ENABLED: "true", DENTAIA_MULTIMODEL_ALLOW_REMOTE_LESIONSEG: "true" })))
-      .toMatchObject({ toleraLesionSegRemoto: false });
+  it("no existe ningún interruptor que permita ejecutar LesionSeg", () => {
+    const cfg = configuracionMultimodelo(env({ DENTAIA_MULTIMODEL_ALLOW_REMOTE_LESIONSEG: "true", DENTAIA_MULTIMODEL_LESIONSEG: "true" }));
+    expect(cfg.habilitado).toBe(true);
+    expect(JSON.stringify(cfg)).not.toMatch(/lesion/i);
   });
 });

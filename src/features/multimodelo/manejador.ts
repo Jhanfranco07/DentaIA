@@ -42,7 +42,7 @@ const MENSAJES: Record<string, string> = {
   PROVIDER_TIMEOUT: "El servicio de modelos tardó demasiado. Reintenta en un minuto.",
   PROVIDER_REJECTED: "El servicio de modelos rechazó la solicitud.",
   PROVIDER_INVALID_RESPONSE: "El servicio de modelos devolvió un resultado incompatible y se descartó.",
-  SERVICE_NOT_APPROVED: "El servicio de modelos no cumple la configuración aprobada (LesionSeg activo). El análisis queda bloqueado.",
+  SERVICE_NOT_APPROVED: "El servicio de modelos todavía no permite excluir DentaLesionSeg, cuya licencia está pendiente. El análisis queda en pausa hasta que se actualice.",
 };
 
 const ESTADO_FALLO: Record<string, number> = {
@@ -128,6 +128,9 @@ export async function solicitarAnalisis(request: Request, deps: DependenciasMult
     const codigo = resultado.fallo === "REMOTE_LESIONSEG_ENABLED" ? "SERVICE_NOT_APPROVED" : resultado.fallo;
     return fallo(codigo, ESTADO_FALLO[codigo] ?? 502);
   }
-  const analisis: AnalisisMultimodelo = proyectarAnalisis(resultado.respuesta, { ancho: info.ancho, alto: info.alto }, cfg.modulos);
+  const analisis: AnalisisMultimodelo = {
+    ...proyectarAnalisis(resultado.respuesta, { ancho: info.ancho, alto: info.alto }, cfg.modulos),
+    garantiaLesionSeg: resultado.politica,
+  };
   return json({ analisis });
 }

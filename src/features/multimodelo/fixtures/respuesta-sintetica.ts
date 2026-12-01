@@ -28,11 +28,13 @@ export function respuestaSintetica(cambios: Partial<RespuestaKidsMl> = {}, lesio
       { instance_id: 0, bbox: [120, 150, 180, 210], score: 0.81, class_id: 1, class_name: "caries" },
       { instance_id: 1, bbox: [220, 120, 290, 200], score: 0.66, class_id: 4, class_name: "tooth_discolation" },
     ],
-    lesion_findings: [{ finding_id: "les_0", source: "dentalesionseg", lesion_class: "caries", bbox: [10, 10, 50, 50], score: 0.9, area_px: 1600, review_status: "pending_professional_review" }],
+    // Solo un servidor con LesionSeg activo y sin selección devuelve lesiones (comportamiento actual de Railway).
+    lesion_findings: lesionRemota ? [{ finding_id: "les_0", source: "dentalesionseg", lesion_class: "caries", bbox: [10, 10, 50, 50], score: 0.9, area_px: 1600, review_status: "pending_professional_review" }] : [],
     spatial_associations: [
       { finding_id: "det_0", label: "caries", source: "dentadetect", tooth_instance_id: 0, association_type: "contained" },
-      { finding_id: "les_0", label: "caries", source: "dentalesionseg", tooth_instance_id: 1, association_type: "overlap" },
+      ...(lesionRemota ? [{ finding_id: "les_0", label: "caries", source: "dentalesionseg", tooth_instance_id: 1, association_type: "overlap" }] : []),
     ],
+    processing_time_ms: { dentaquality_rules: 20, dentaquality_nn: 250, dentatoothseg: 1400, dentadetect: 950, ...(lesionRemota ? { dentalesionseg: 530 } : {}), spatial_association: 0, dentafdi: 0.1, total: 3150 },
     fdi_summary: { total_assigned: 2, total_ambiguous: 1, total_null: 1, dentition_detected: "permanent" },
     depth_available: false,
     partial_result: false,

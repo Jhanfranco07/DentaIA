@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { MULTIMODELO_SCHEMA, type AnalisisMultimodelo as Analisis, type Caja } from "./contrato";
 import { CABECERA_CONSENTIMIENTO, CONSENTIMIENTO_MULTIMODELO } from "./constantes";
-import { dienteDe, porcentaje, separarHallazgos, textoFdi, TITULO_CALIDAD, TITULO_ESTADO } from "./presentacion";
+import { dienteDe, modelosSinResultado, NOMBRE_MODELO, porcentaje, separarHallazgos, TEXTO_ESTADO_MODELO, textoFdi, TITULO_CALIDAD, TITULO_ESTADO } from "./presentacion";
 import type { PremiumVisionCategory } from "../premium-vision/contract";
 import styles from "./multimodelo.module.css";
 
@@ -103,7 +103,7 @@ export default function AnalisisMultimodelo({ archivo, vista, cubiertasPorSmile 
   if (disp.kind === "aviso") return <aside className={styles.aviso} role="status">{disp.texto}</aside>;
 
   const a = fase.kind === "resultado" ? fase.analisis : null;
-  const mostrarCapas = a && (a.estado === "completo" || a.estado === "parcial");
+  const mostrarCapas = a && (a.estado === "completo" || a.estado === "parcial") && (a.modelos.toothseg === "ok" || a.modelos.detect === "ok");
 
   return (
     <section className={styles.tarjeta} aria-labelledby="mm-titulo">
@@ -135,14 +135,17 @@ export default function AnalisisMultimodelo({ archivo, vista, cubiertasPorSmile 
             <strong>{TITULO_CALIDAD[a.calidad.estado]}</strong>
             <small>Confianza {porcentaje(a.calidad.confianza)}</small>
           </div>
-          <div><span>Dientes segmentados</span><strong>{a.dientes.length}</strong><small>{a.fdi.ambiguos ? `${a.fdi.ambiguos} con número ambiguo` : "Números FDI solo como candidatos"}</small></div>
-          <div><span>Zonas localizadas</span><strong>{a.hallazgos.length}</strong><small>{separados?.coincidentes.length ? `${separados.coincidentes.length} ${separados.coincidentes.length === 1 ? "coincide" : "coinciden"} con el análisis básico` : "Para revisar con tu odontólogo"}</small></div>
+          <div data-modelo={a.modelos.toothseg}><span>Dientes segmentados</span><strong>{a.modelos.toothseg === "ok" ? a.dientes.length : "—"}</strong>
+            <small>{a.modelos.toothseg !== "ok" ? TEXTO_ESTADO_MODELO[a.modelos.toothseg] : a.modelos.fdi !== "ok" ? `Números FDI: ${TEXTO_ESTADO_MODELO[a.modelos.fdi].toLowerCase()}` : a.fdi.ambiguos ? `${a.fdi.ambiguos} con número ambiguo` : "Números FDI solo como candidatos"}</small></div>
+          <div data-modelo={a.modelos.detect}><span>Zonas localizadas</span><strong>{a.modelos.detect === "ok" ? a.hallazgos.length : "—"}</strong>
+            <small>{a.modelos.detect !== "ok" ? TEXTO_ESTADO_MODELO[a.modelos.detect] : separados?.coincidentes.length ? `${separados.coincidentes.length} ${separados.coincidentes.length === 1 ? "coincide" : "coinciden"} con el análisis básico` : "Para revisar con tu odontólogo"}</small></div>
         </div>
 
         {a.estado !== "completo" && <p className={a.estado === "parcial" ? styles.nota : styles.error} role="status">
           <strong>{TITULO_ESTADO[a.estado]}.</strong>{" "}
           {a.estado === "calidad_rechazada" ? `${a.calidad.motivos.join(" ") || "La imagen no es adecuada."} Toma otra foto con buena luz, de frente y enfocada.`
-            : a.estado === "parcial" ? "Algunos modelos no respondieron o se descartaron datos no válidos." : "Inténtalo de nuevo más tarde."}
+            : a.estado === "parcial" ? `Se muestran los modelos que funcionaron. ${modelosSinResultado(a).join(". ") || "Se descartaron datos no válidos o la calidad es dudosa"}.`
+              : "No se pudo verificar la calidad de la foto. Inténtalo de nuevo más tarde."}
         </p>}
 
         {mostrarCapas && <div className={styles.visor}>
@@ -165,12 +168,13 @@ export default function AnalisisMultimodelo({ archivo, vista, cubiertasPorSmile 
           <div className={styles.lateral}>
             <fieldset className={styles.capas}>
               <legend>Mostrar</legend>
-              <label><input type="checkbox" checked={capas.dientes} onChange={e => setCapas(c => ({ ...c, dientes: e.target.checked }))} /><i className={styles.muestraDiente} /> Dientes</label>
-              <label><input type="checkbox" checked={capas.hallazgos} onChange={e => setCapas(c => ({ ...c, hallazgos: e.target.checked }))} /><i className={styles.muestraHallazgo} /> Zonas localizadas</label>
+              {a.modelos.toothseg === "ok" && <label><input type="checkbox" checked={capas.dientes} onChange={e => setCapas(c => ({ ...c, dientes: e.target.checked }))} /><i className={styles.muestraDiente} /> Dientes</label>}
+              {a.modelos.detect === "ok" && <label><input type="checkbox" checked={capas.hallazgos} onChange={e => setCapas(c => ({ ...c, hallazgos: e.target.checked }))} /><i className={styles.muestraHallazgo} /> Zonas localizadas</label>}
             </fieldset>
 
             <h3>Zonas localizadas</h3>
-            {a.hallazgos.length === 0 ? <p className={styles.vacio}>Los modelos no marcaron zonas por encima de su umbral. Esto no descarta alteraciones.</p>
+            {a.modelos.detect !== "ok" ? <p className={styles.vacio}>{NOMBRE_MODELO.detect}: {TEXTO_ESTADO_MODELO[a.modelos.detect].toLowerCase()}. El resto del análisis sigue disponible.</p>
+              : a.hallazgos.length === 0 ? <p className={styles.vacio}>Los modelos no marcaron zonas por encima de su umbral. Esto no descarta alteraciones.</p>
               : <ol className={styles.lista}>
                 {a.hallazgos.map((h, i) => {
                   const diente = dienteDe(a, h.dienteRelacionado);
@@ -201,7 +205,10 @@ export default function AnalisisMultimodelo({ archivo, vista, cubiertasPorSmile 
         <details className={styles.detalle}>
           <summary>Limitaciones y trazabilidad</summary>
           <ul>{a.limitaciones.map(l => <li key={l}>{l}</li>)}</ul>
-          {a.modulosOmitidos.length > 0 && <p>Módulos no usados en este análisis: {a.modulosOmitidos.join(", ")}.</p>}
+          <dl className={styles.versiones}>
+            {(Object.keys(a.modelos) as Array<keyof typeof a.modelos>).map(m => <div key={m}><dt>{NOMBRE_MODELO[m]}</dt><dd>{TEXTO_ESTADO_MODELO[a.modelos[m]]}</dd></div>)}
+          </dl>
+          <p>DentaLesionSeg no se ejecuta para DentaIA mientras su licencia esté pendiente{a.garantiaLesionSeg === "con_seleccion" ? " (excluido en cada solicitud y verificado en la respuesta)" : a.garantiaLesionSeg === "sin_lesionseg" ? " (desactivado en el servicio y verificado en la respuesta)" : ""}. DentaDepth tampoco se usa.</p>
           <dl className={styles.versiones}>
             {a.versiones.map(v => <div key={v.modulo}><dt>{v.modulo}</dt><dd>{[v.ejecucion, v.checkpoint, v.sha256 && `sha256 ${v.sha256}`].filter(Boolean).join(" · ") || "reglas"}</dd></div>)}
           </dl>
