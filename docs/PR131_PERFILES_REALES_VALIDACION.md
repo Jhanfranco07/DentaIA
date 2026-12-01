@@ -42,7 +42,7 @@ Playwright debe ejecutarse en una copia sin `.env`, como exige el aislamiento ex
 
 Validación local: TypeScript y build Next.js aprobados; 572 pruebas Node unitarias, 17 de integración, 16 de contrato y 4 de regresión aprobadas; 282 Vitest de la suite existente y 4 del endpoint nuevo aprobadas. En navegador se aprobaron las 24 pruebas existentes con un trabajador y la prueba administrativa nueva en ejecución focalizada. La primera ejecución paralela tuvo tiempos límite; no se considera una validación aprobada. Se conservaron las aserciones y se corrigieron selectores de la prueba nueva; su presupuesto de 60 segundos incluye cuatro escrituras, recargas y vistas responsive.
 
-No aplicar la migración ni integrar a `main` mientras falten respaldo nuevo verificable, pruebas de navegador aprobadas, todos los controles del commit actual y validación remota con cuentas autorizadas.
+La autorización actualizada del usuario permite aplicar esta migración sin generar un respaldo nuevo y deja a su cargo las pruebas con cuentas de Production, incluido odontograma/3D con concesión válida. No se restablecen contraseñas ni factores. Antes de aplicar o integrar se mantienen obligatorios la compatibilidad, conservación de datos, reversión disponible y todos los controles DevSecOps del commit actual aprobados.
 
 Proyecto Vercel verificado: `dent-ai`, `prj_MY7IdSqxVvT67t3k0BvnboofM86Q`, equipo `team_5nYXQlt51FxW9aWah59ujwYP`; dominio `dent-ai-five.vercel.app`. Verificar nuevamente el destino Supabase antes de cualquier escritura y registrar versión/hash de migración.
 
@@ -51,10 +51,10 @@ La reversión operativa preserva datos y auditoría:
 1. Deshabilitar el opt-in de Production y desplegar esa configuración.
 2. Desactivar los perfiles reales afectados mediante el RPC autenticado `desactivar`, con superusuario/MFA reciente y una solicitud única por operación.
 3. Si corresponde, regresar al despliegue previo de Vercel. Mantener las correcciones de seguridad en la base; no reinstalar `CHECK(is_demo)` mientras existan perfiles reales, no borrar profesionales ni auditoría y no borrar el registro de migración.
-4. Una restauración completa requiere un respaldo PostgreSQL cifrado nuevo y una restauración de prueba en una base aislada. Los respaldos antiguos de noviembre no sustituyen esa comprobación.
+4. Una restauración completa de datos requiere un respaldo verificado; la autorización para este despliegue acepta expresamente no generar uno nuevo. Por ello, la reversión prevista conserva datos y esquema, deshabilita escrituras y vuelve al despliegue anterior; no promete restaurar datos al instante previo a la migración.
 
 ## Obstáculos remotos detectados
 
-La CLI no pudo crear un respaldo remoto nuevo; falta la conexión que usaba `.env.backup.local`. Las credenciales del almacén DPAPI de cuentas sintéticas devolvieron `invalid_credentials` en Auth. No se restablecieron contraseñas ni factores, no se enviaron correos y no se publicaron credenciales ficticias. El script `qa-pr131-produccion.mjs --baseline` deja un informe sin secretos en `reports/`; exige el proyecto correcto y no realiza mutaciones de negocio.
+La CLI inicial no pudo crear un respaldo remoto nuevo. El usuario proporcionó después la ubicación de la conexión PostgreSQL y autorizó continuar sin generar otro respaldo. Las credenciales del almacén DPAPI de cuentas sintéticas devolvieron `invalid_credentials` en Auth. No se restablecieron contraseñas ni factores, no se enviaron correos y no se publicaron credenciales ficticias. El script `qa-pr131-produccion.mjs --baseline` deja un informe sin secretos en `reports/`; exige el proyecto correcto y no realiza mutaciones de negocio.
 
-Hasta resolver estos accesos, quedan pendientes las pruebas reales completas administrador/paciente/odontólogo, la concesión válida para odontograma/visor 3D en Production, la aplicación remota, el merge y la verificación del SHA exacto desplegado. Los controles verdes anteriores del PR corresponden a `384463a` y no acreditan las modificaciones nuevas.
+Las pruebas reales completas administrador/paciente/odontólogo y la concesión válida para odontograma/visor 3D en Production quedan expresamente a cargo del usuario. La aplicación remota, el merge y la comprobación del SHA desplegado se realizan únicamente después de aprobar el pipeline del último commit; los controles verdes anteriores de `384463a` no acreditan estas modificaciones.
