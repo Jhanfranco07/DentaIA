@@ -9,6 +9,11 @@ test("Basic conserva Smile amarillo y no habilita funciones Premium futuras", ()
   assert.equal(featureEnabled("premium", "premium_visual_evaluation"), false);
 });
 
+test("el análisis multimodelo exige Premium; los interruptores de entorno lo mantienen apagado por defecto", () => {
+  assert.equal(featureEnabled("basic", "premium_multimodel_analysis"), false);
+  assert.equal(featureEnabled("premium", "premium_multimodel_analysis"), true);
+});
+
 test("solo una suscripcion activa y vigente habilita Premium", () => {
   const now = new Date("2026-11-16T12:00:00.000Z");
   assert.equal(effectivePlan(null, now), "basic");
