@@ -6,12 +6,12 @@ const result = readFileSync(new URL("./ResultadosVisuales.tsx", import.meta.url)
 const page = readFileSync(new URL("./AnalisisDental.tsx", import.meta.url), "utf8");
 const practices = readFileSync(new URL("../../app/paciente/buenas-practicas/page.tsx", import.meta.url), "utf8");
 
-test("dos análisis se muestran en tarjetas estructuradas y con textos clínicamente prudentes", () => {
-  assert.match(page, /<ResultadosVisuales result=\{resultado\} oral=\{oral\}/);
+test("el resultado muestra solo el análisis de color, con textos clínicamente prudentes", () => {
+  assert.match(page, /<ResultadosVisuales result=\{resultado\} image=\{vista\}/);
   assert.match(result, /Color de tus dientes/);
-  assert.match(result, /Posición y posibles ausencias dentales/);
-  assert.match(result, /oral\?\.status === "evaluated"/);
-  assert.match(result, /no necesariamente a dientes distintos/);
+  assert.doesNotMatch(result, /Posición y posibles ausencias dentales|Oral Disease Union/);
+  assert.doesNotMatch(result, /oral/);
+  assert.doesNotMatch(page, /oral_analysis: \{|setOral|oral=\{/);
   assert.match(result, /no constituye diagnóstico/);
 });
 

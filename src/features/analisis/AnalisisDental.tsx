@@ -7,7 +7,7 @@ import PreparacionFotografia from "./PreparacionFotografia";
 import { useFotografiaPreparacion } from "./FotografiaPreparacionContexto";
 import { cambioCamaraConfirmado, mensajeErrorCamara, mensajeValidacionFotografia, restriccionesCamara, validarFotografia, type OrientacionCamara } from "./fotografia";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { countReviewRegions, isSmileAnalysisResponse, isSmileExplanation, type SmileExplanation, type SmileResult, type OralBasicAnalysis } from "./smile-contract";
+import { countReviewRegions, isSmileAnalysisResponse, isSmileExplanation, type SmileExplanation, type SmileResult } from "./smile-contract";
 import styles from "./analisis-dental.module.css";
 import ResultadosVisuales from "./ResultadosVisuales";
 import CamaraDental from "./guia/CamaraDental";
@@ -80,7 +80,6 @@ export default function AnalisisDental() {
   const [error, setError] = useState("");
   const [resultado, setResultado] = useState<SmileResult | null>(null);
   const [overlay, setOverlay] = useState("");
-  const [oral, setOral] = useState<OralBasicAnalysis | null>(null);
   const [explicacion, setExplicacion] = useState<SmileExplanation | null>(null);
   const [explicando, setExplicando] = useState(false);
   const [camara, setCamara] = useState<SesionCamara | null>(null);
@@ -147,7 +146,7 @@ export default function AnalisisDental() {
       establecerFotografia(seleccion);
       setArchivo(seleccion);
       setConsentimiento(false);
-      setResultado(null); setOverlay(""); setOral(null); setExplicacion(null);
+      setResultado(null); setOverlay(""); setExplicacion(null);
     } catch {
       if (origenCamara === undefined || origenCamara === solicitudCamara.current) {
         setError("El archivo no se pudo abrir como una imagen válida.");
@@ -258,7 +257,7 @@ export default function AnalisisDental() {
 
   function nuevaFoto() {
     detenerCamara(); limpiarFotografia(); setArchivo(null); setConsentimiento(false); setError("");
-    explicacionAbortada.current?.abort(); explicacionSolicitada.current = null; setResultado(null); setOverlay(""); setOral(null); setExplicacion(null); setFase("carga");
+    explicacionAbortada.current?.abort(); explicacionSolicitada.current = null; setResultado(null); setOverlay(""); setExplicacion(null); setFase("carga");
   }
 
   async function analizar() {
@@ -274,13 +273,14 @@ export default function AnalisisDental() {
       const payload: unknown = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload && typeof payload === "object" && "detail" in payload ? String(payload.detail) : "El servicio de análisis no está disponible.");
       if (!isSmileAnalysisResponse(payload)) throw new Error("El servicio devolvió un resultado Smile inesperado.");
-      setResultado(payload.result); setOverlay(payload.overlay_url ?? ""); setOral(payload.oral_analysis ?? null); setFase("resultado"); void explicar(payload.result, payload.oral_analysis);
+      // El análisis de posición (oral_analysis) se ignora: se retiró de la interfaz.
+      setResultado(payload.result); setOverlay(payload.overlay_url ?? ""); setFase("resultado"); void explicar(payload.result);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo analizar la fotografía."); }
   }
 
-  async function explicar(result = resultado, oralResult: OralBasicAnalysis | null = oral) {
+  async function explicar(result = resultado) {
     if (!result || explicando) return;
-    const key = JSON.stringify({ result, oralResult });
+    const key = JSON.stringify({ result });
     if (explicacionSolicitada.current === key) return;
     explicacionSolicitada.current = key;
     explicacionAbortada.current?.abort();
@@ -290,7 +290,7 @@ export default function AnalisisDental() {
     try {
       const { data, error: sessionError } = await getSupabaseBrowserClient().auth.getSession();
       if (sessionError || !data.session?.access_token) throw new Error("Inicia sesión con una cuenta autorizada para usar esta demostración.");
-      const response = await fetch("/api/desarrollo/dentaia-smile/explain", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` }, body: JSON.stringify({ ...result, ...(oralResult ? { oral_analysis: { status: oralResult.status, model: oralResult.model, detections: oralResult.detections.map(d => ({ class: d.class, confidence: d.confidence })) } } : {}) }), cache: "no-store", signal: controller.signal });
+      const response = await fetch("/api/desarrollo/dentaia-smile/explain", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` }, body: JSON.stringify(result), cache: "no-store", signal: controller.signal });
       const payload: unknown = await response.json().catch(() => null);
       if (!response.ok || !isSmileExplanation(payload)) throw new Error("No se pudo generar la explicación opcional.");
       setExplicacion(payload);
@@ -338,9 +338,9 @@ export default function AnalisisDental() {
     </div>}
 
     {fase === "resultado" && resultado && <div className={styles.vistaFlujo} aria-live="polite">
-      <ResultadosVisuales result={resultado} oral={oral} image={vista} smileOverlay={overlay} explanation={explicacion} explaining={explicando} onNewPhoto={nuevaFoto} />
+      <ResultadosVisuales result={resultado} image={vista} smileOverlay={overlay} explanation={explicacion} explaining={explicando} onNewPhoto={nuevaFoto} />
       <AnalisisMultimodelo archivo={archivo} vista={vista}
-        cubiertasPorSmile={categoriasCubiertasPorSmile({ tonoEvaluado: resultado.status !== "not_evaluable", ausenciasEvaluadas: oral?.status === "evaluated" })} />
+        cubiertasPorSmile={categoriasCubiertasPorSmile({ tonoEvaluado: resultado.status !== "not_evaluable", ausenciasEvaluadas: false })} />
       <p className={styles.soloLectores}>Esta fotografía ofrece una observación educativa que no constituye diagnóstico y no confirma una condición dental.</p>
     </div>}
 
