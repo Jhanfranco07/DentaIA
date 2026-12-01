@@ -13,6 +13,8 @@ import { TemaBoton } from "@/components/Tema";
 import PortalShell from "@/components/PortalShell";
 import { NAVEGACION_PACIENTE, NAVEGACION_ODONTOLOGO, NAVEGACION_ADMIN } from "@/components/navegacion-portal";
 import { Icono } from "@/components/Identidad";
+import EncabezadoPortal from "@/components/EncabezadoPortal";
+import CarnetPaciente from "./CarnetPaciente";
 import { retornoSolicitud } from "@/lib/navegacion";
 import { destinoEntradaPaciente } from "./destino-cuenta";
 import { provisionarRolPaciente } from "./provisionar-rol-paciente";
@@ -174,10 +176,14 @@ export default function Cuenta({ modoInicial = false, perfilSolicitado = false }
     ...(roles.includes("superusuario") && roles.includes("odontologo") ? [{ href: "/profesional", titulo: "Espacio profesional" }] : []),
     ...(roles.includes("paciente") && (roles.includes("odontologo") || roles.includes("superusuario")) ? [{ href: "/panel", titulo: "Espacio del paciente" }] : []),
   ];
-  const contenido = <section className={`${styles.pagina} ${usuario ? styles.paginaAutenticada : ""} ${continuar?.startsWith("/premium") ? styles.paginaPremium : ""}`} aria-labelledby="cuenta-titulo">
-    {usuario ? <header className={styles.cabeceraPerfil}>
+  const vistaPaciente = Boolean(usuario) && roles.includes("paciente") && !roles.includes("odontologo") && !roles.includes("superusuario");
+  const contenido = <section className={`${styles.pagina} ${usuario ? styles.paginaAutenticada : ""} ${vistaPaciente ? styles.paginaPaciente : ""} ${continuar?.startsWith("/premium") ? styles.paginaPremium : ""}`} aria-labelledby="cuenta-titulo">
+    {usuario && vistaPaciente ? <EncabezadoPortal etiqueta="Perfil de cuenta" icono="persona" titulo={<span id="cuenta-titulo">Mi cuenta</span>}
+      descripcion="Administra tu nombre, la apariencia de tus espacios privados y los accesos de tu cuenta. Los permisos se verifican siempre en el servidor."
+      ilustracion={<CarnetPaciente nombre={etiquetaUsuario} correo={usuario.email ?? "Correo no disponible"} desde={usuario.created_at} />} />
+    : usuario ? <header className={styles.cabeceraPerfil}>
       <span className={styles.avatarCuenta} aria-hidden="true">{etiquetaUsuario.slice(0, 1).toLocaleUpperCase("es")}</span>
-      <div><span className={styles.etiqueta}>PERFIL DE CUENTA</span><h1 id="cuenta-titulo">Mi cuenta</h1><p>{etiquetaUsuario}<span aria-hidden="true"> · </span>{usuario.email ?? "Correo no disponible"}</p></div>
+      <div><span className={styles.etiqueta}>Perfil de cuenta</span><h1 id="cuenta-titulo">Mi cuenta</h1><p>{etiquetaUsuario}<span aria-hidden="true"> · </span>{usuario.email ?? "Correo no disponible"}</p></div>
       <span className={styles.rolCuenta}>{roles.includes("superusuario") ? "Superadministrador" : roles.includes("odontologo") ? "Odontólogo" : roles.includes("paciente") ? "Paciente" : "Sin rol activo"}</span>
     </header> : <header className={styles.cabecera}><h1 id="cuenta-titulo">{continuar?.startsWith("/premium") ? "Tu Premium comienza aquí" : "Accede a DentaIA"}</h1><p>{continuar?.startsWith("/premium") ? "¿Ya tienes una cuenta? Inicia sesión. Si eres nuevo, regístrate y confirma tu correo; conservaremos tu elección." : "Inicia sesión o crea tu cuenta para continuar."}</p></header>}
     <div className={`${styles.panel} ${usuario ? styles.panelAutenticado : styles.panelPublico}`}>
@@ -191,6 +197,10 @@ export default function Cuenta({ modoInicial = false, perfilSolicitado = false }
             {roles.includes("paciente") && <PerfilPaciente key={usuario.id} usuario={usuario} bloqueado={ocupado} />}
             <section className={styles.apariencia} aria-labelledby="cuenta-apariencia">
               <div><h2 id="cuenta-apariencia">Apariencia</h2><p>Elige el tema de tu cuenta y tus espacios privados en este navegador.</p></div>
+              {vistaPaciente && <span className={styles.previasTema} aria-hidden="true">
+                <span className={styles.previaClaro}><i /><b /><b /></span>
+                <span className={styles.previaOscuro}><i /><b /><b /></span>
+              </span>}
               <TemaBoton />
             </section>
             {roles.length === 0 && <p role="alert" className={styles.error}>Esta cuenta no tiene un rol DentaIA activo.</p>}
@@ -215,6 +225,17 @@ export default function Cuenta({ modoInicial = false, perfilSolicitado = false }
           </>}
         </>}
       </div>
+      {vistaPaciente && <aside className={styles.accesosCuenta} aria-labelledby="accesos-cuenta-titulo">
+        <h2 id="accesos-cuenta-titulo">Accesos de tu cuenta</h2>
+        {([
+          ["/premium", "destello", "Mi plan Premium", "Consulta tu plan y suscripción."],
+          ["/fotografias", "privacidad", "Permiso de fotografías", "Da o revoca el almacenamiento."],
+          ["/resultados", "usuarios", "Resultados compartidos", "Decide qué ve tu odontólogo."],
+        ] as const).map(([href, icono, titulo, texto]) => <Link key={href} href={href} className={styles.accesoCuenta}>
+          <span><Icono nombre={icono} size={20} /></span><span><strong>{titulo}</strong><small>{texto}</small></span><Icono nombre="flecha" size={17} />
+        </Link>)}
+        <p className={styles.seguridadCuenta}><Icono nombre="escudo" size={18} /><span>Si usas un equipo compartido, pulsa «Salir» en la barra superior al terminar.</span></p>
+      </aside>}
     </div>
   </section>;
   // Nunca mostrar el formulario público durante la verificación inicial de Auth.

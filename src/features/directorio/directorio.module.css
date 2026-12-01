@@ -464,3 +464,25 @@
 @media (1121px <= width < 1240px) {
   .pagina[data-vista="publica"] .filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ── Rediseño "Porcelana menta": directorio dentro del portal paciente ────────── */
+:global([data-area="Paciente"][data-tema="claro"]) .pagina[data-vista="paciente"]{--tinta:#12302c;max-width:none}
+:global([data-area="Paciente"]) .heroPremium{border:1px solid var(--h-borde);border-radius:28px;color:var(--h-texto);background:var(--h-fondo);box-shadow:var(--h-sombra)}
+:global([data-area="Paciente"][data-tema="claro"]) .heroPremium::before,:global([data-area="Paciente"][data-tema="claro"]) .heroPremium::after{opacity:.35}
+:global([data-area="Paciente"]) .heroPremiumEyebrow{display:inline-flex;align-items:center;gap:8px;width:max-content;padding:5px 12px 5px 9px;border:1px solid var(--h-vidrio-borde);border-radius:999px;background:var(--h-vidrio);color:var(--h-acento);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+:global([data-area="Paciente"]) .heroPremium h1{font-size:clamp(34px,3.4vw,52px);font-weight:700;letter-spacing:-.035em;line-height:1.02}
+:global([data-area="Paciente"]) .heroPremium h1,:global([data-area="Paciente"]) .heroPremium h1 span{color:var(--h-texto);background:none;-webkit-text-fill-color:currentColor}
+:global([data-area="Paciente"]) .heroPremium p{color:var(--h-suave)}
+:global([data-area="Paciente"]) .heroPremiumNota{color:var(--h-suave)}
+:global([data-area="Paciente"]) .heroPremiumCTA{background:var(--h-boton);color:var(--h-boton-texto);box-shadow:0 12px 24px -12px color-mix(in srgb,var(--h-boton) 70%,transparent);transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s,background .2s}
+:global([data-area="Paciente"]) .heroPremiumCTA:hover{transform:translateY(-2px);background:var(--h-boton-hover)}
+:global([data-area="Paciente"]) .heroPremiumDatos{border:1px solid var(--h-vidrio-borde);background:var(--h-vidrio);color:var(--h-texto);backdrop-filter:blur(8px);box-shadow:0 14px 30px -20px #12302c40}
+:global([data-area="Paciente"]) .heroPremiumDatos :is(strong,.heroPremiumDatosTitulo){color:var(--h-texto)}
+:global([data-area="Paciente"]) .heroPremiumDatos small{color:var(--h-suave)}
+:global([data-area="Paciente"]) .heroPremiumMiniIcono{background:color-mix(in srgb,var(--h-trazo) 14%,transparent);color:var(--h-acento)}
+:global([data-area="Paciente"][data-tema="claro"]) .pagina[data-vista="paciente"] .enlace{background:#0f766e;color:#fff;box-shadow:0 10px 22px -12px #0f766eaa}
+:global([data-area="Paciente"][data-tema="claro"]) .pagina[data-vista="paciente"] .enlace:hover{background:#0b625b}
+:global([data-area="Paciente"][data-tema="claro"]) .accesosEspecialidades .accesoActivo{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:none}
+:global([data-area="Paciente"][data-tema="claro"]) .tarjeta.seleccionada{border-color:#0f8f7f;box-shadow:0 0 0 3px #0f8f7f26}
+:global([data-area="Paciente"]) .etiqueta,:global([data-area="Paciente"]) .ficticio{letter-spacing:0;text-transform:none}
+@media(prefers-reduced-motion:reduce){:global([data-area="Paciente"]) .heroPremiumCTA{transition:none}}

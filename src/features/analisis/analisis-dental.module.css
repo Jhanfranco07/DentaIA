@@ -266,3 +266,51 @@
 @media (max-width: 750px) {
   .camaraPanel { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Portal paciente · lenguaje visual común (EncabezadoPortal): hero claro, misma escala tipográfica
+   y sin fondo propio del módulo, que generaba un recuadro desplazado dentro del portal. */
+:global([data-area="Paciente"]) .modulo{min-height:0;padding:0;background:transparent}
+:global([data-area="Paciente"]) .preparacionInicio{max-width:1280px}
+:global([data-area="Paciente"]) .preparacionInicio .banner{
+  min-height:220px;padding:clamp(24px,3.2vw,40px) clamp(22px,3.6vw,48px);
+  border:1px solid #cfe0f5;border-radius:24px;color:#132c4c;box-shadow:none;isolation:isolate;
+  background:radial-gradient(ellipse at 84% 50%,#abdbf8aa 0%,transparent 45%),linear-gradient(120deg,#d8f0ff 0%,#f1f8ff 48%,#e6e7ff 100%);
+}
+:global([data-area="Paciente"]) .preparacionInicio .banner:after{z-index:-1;inset:auto -12% -260px 34%;right:auto;bottom:auto;width:auto;height:380px;border:0;border-radius:50%;background:linear-gradient(35deg,#a9dcff55,#b3a8ff60 75%,#8ad8ee50);transform:rotate(-13deg)}
+:global([data-area="Paciente"]) .preparacionInicio .banner .heroEtiqueta{margin-bottom:10px;padding:0;border:0;background:none;color:#087e8b;font-size:13px;font-weight:750;letter-spacing:0}
+:global([data-area="Paciente"]) .preparacionInicio .banner .heroEtiqueta svg{display:none}
+:global([data-area="Paciente"]) .preparacionInicio .banner .heroEtiqueta::before{content:"";width:9px;height:9px;border-radius:50%;background:#10b79c;box-shadow:0 0 0 4px #10b79c22}
+:global([data-area="Paciente"]) .preparacionInicio .banner h1{max-width:640px;margin:0 0 8px;color:#132c4c;font-size:clamp(30px,3.4vw,44px);font-weight:750;line-height:1.08;letter-spacing:-.045em}
+:global([data-area="Paciente"]) .preparacionInicio .banner p{max-width:60ch;color:#58708b;font-size:15px;line-height:1.6}
+:global([data-area="Paciente"]) .heroIndicadores{margin-top:16px;gap:8px}
+:global([data-area="Paciente"]) .heroIndicadores span{min-height:36px;padding:7px 12px;border:1px solid #ffffffb0;border-radius:999px;background:#ffffffa8;color:#132c4c;font-size:13px}
+:global([data-area="Paciente"]) .heroIndicadores span svg{color:#087e8b}
+:global([data-area="Paciente"]) .preparacionInicio .mascota{width:200px;height:170px;filter:drop-shadow(0 15px 18px #2677b333)}
+:global([data-area="Paciente"]) .preparacionInicio .mascota>span{width:120px;height:120px;border:6px solid #ffffffd0;border-radius:36px;background:linear-gradient(150deg,#fff,#e4f1ff);color:#087e8b}
+:global([data-area="Paciente"]) .preparacionInicio .mascota>span svg{width:56px;height:56px}
+:global([data-area="Paciente"]) .preparacionInicio .mascota i,:global([data-area="Paciente"]) .preparacionInicio .mascota b{color:#8a6cf0;font-size:24px}
+:global([data-area="Paciente"][data-tema="oscuro"]) .preparacionInicio .banner{border-color:#6e5c98;color:#f6f1ff;background:radial-gradient(ellipse at 85% 50%,#513b8f99,transparent 45%),linear-gradient(115deg,#21193e,#34305c 75%,#403469)}
+:global([data-area="Paciente"][data-tema="oscuro"]) .preparacionInicio .banner:after{background:linear-gradient(40deg,#47377b77,#7853a866)}
+:global([data-area="Paciente"][data-tema="oscuro"]) .preparacionInicio .banner h1{color:#f6f1ff}
+:global([data-area="Paciente"][data-tema="oscuro"]) .preparacionInicio .banner p{color:#cdc3e3}
+:global([data-area="Paciente"][data-tema="oscuro"]) .preparacionInicio .banner .heroEtiqueta{color:#b9a2ff}
+:global([data-area="Paciente"][data-tema="oscuro"]) .heroIndicadores span{background:#ffffff14;border-color:#ffffff30;color:#f6f1ff}
+:global([data-area="Paciente"][data-tema="oscuro"]) .preparacionInicio .mascota>span{background:linear-gradient(150deg,#3c3166,#2b2448);border-color:#ffffff30;color:#b9a2ff}
+@media(max-width:620px){
+  :global([data-area="Paciente"]) .preparacionInicio .banner{padding:22px 18px;border-radius:20px}
+  :global([data-area="Paciente"]) .preparacionInicio .banner h1{font-size:30px}
+  :global([data-area="Paciente"]) .preparacionInicio .mascota{display:none}
+}
+/* Botones primarios del flujo con el color de marca del portal (el violeta queda para Premium e IA). */
+:global([data-area="Paciente"]) .modulo .primarioGrande,
+:global([data-area="Paciente"]) .preparacionInicio .primarioGrande,
+:global([data-area="Paciente"]) .modulo .primario{background:linear-gradient(120deg,#0a8f9b,#066470);box-shadow:0 10px 24px rgba(8,126,139,.26)}
+:global([data-area="Paciente"]) .modulo .primarioGrande:hover,
+:global([data-area="Paciente"]) .modulo .primario:hover:not(:disabled){background:#066470}
+:global([data-area="Paciente"]) .preparacionInicio .primarioGrande{min-height:54px;font-size:17px}
+:global([data-area="Paciente"]) .modulo .secundario{border-color:#cfe0ee;color:#132c4c}
+:global([data-area="Paciente"][data-tema="oscuro"]) .modulo .primarioGrande,
+:global([data-area="Paciente"][data-tema="oscuro"]) .modulo .primario{background:linear-gradient(120deg,#8b6ae6,#6d4fd0);box-shadow:0 10px 24px rgba(5,3,18,.4)}
+
+/* Portal oscuro: el módulo no dibuja una caja propia detrás de las tarjetas. */
+:global(html) :global([data-area="Paciente"][data-tema="oscuro"]) .modulo{background:transparent}

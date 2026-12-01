@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { PLAN_PREMIUM_MENSUAL } from "@/lib/stripe/plan";
 import styles from "./premium.module.css";
+import Tarjeta3D from "@/components/Tarjeta3D";
+import { Icono } from "@/components/Identidad";
 import PortalShell from "@/components/PortalShell";
 import PublicShell from "@/components/PublicShell";
 import { NAVEGACION_PACIENTE } from "@/components/navegacion-portal";
@@ -136,31 +138,43 @@ export default function PremiumPage() {
     ? new Date(suscripcion.current_period_end).toLocaleDateString("es-PE") : null;
   const precio = (PLAN_PREMIUM_MENSUAL.amount / 100).toFixed(2);
 
+  const etapa = !correo ? 1 : vigente ? 3 : 2;
   const contenido = (
     <div className={styles.pagina}>
       <section className={styles.hero} aria-labelledby="premium-titulo">
-        <div>
-          <span className={styles.eyebrow}>✦ DentaIA Premium · Experiencia de prueba</span>
+        <div className={styles.heroTexto}>
+          <span className={styles.eyebrow}><Icono nombre="destello" size={15} /> DentaIA Premium · experiencia de prueba</span>
           <h1 id="premium-titulo">Más posibilidades para tu sonrisa.</h1>
           <p>Conoce tu plan, consulta el estado de tu cuenta y continúa de forma segura a Stripe Sandbox. Las funcionalidades avanzadas siguen en desarrollo.</p>
+          <div className={styles.precio}>
+            <strong>S/ {precio}</strong>
+            <span><b>por mes · importe simulado</b>Sin cargos reales en Stripe Sandbox</span>
+          </div>
         </div>
-        <div className={styles.precio}>
-          <span>PLAN PREMIUM MENSUAL</span>
-          <strong>S/ {precio}</strong>
-          <small>por mes · importe simulado</small>
-          <span>Sin cargos reales en Stripe Sandbox</span>
-        </div>
+        <Tarjeta3D className={styles.membresia}>
+          <span className={styles.membresiaCabecera}><span className={styles.membresiaLogo}><Icono nombre="diente" size={20} /></span>DentaIA<em>{vigente ? "Premium activo" : cargando ? "Verificando" : correo ? "Plan Basic" : "Sin sesión"}</em></span>
+          <span className={styles.membresiaChip} />
+          <span className={styles.membresiaPlan}>Premium mensual</span>
+          <span className={styles.membresiaPie}><span>{correo ?? "Tu cuenta DentaIA"}</span><strong>S/ {precio}</strong></span>
+          <span className={styles.membresiaDiente}><Icono nombre="diente" size={150} /></span>
+        </Tarjeta3D>
       </section>
 
       <div className={styles.estadoCuenta} role="status">
+        <span className={styles.estadoAvatar} aria-hidden="true"><Icono nombre="persona" size={20} /></span>
         <div><strong>{cargando ? "Comprobando tu cuenta…" : correo ? "Tu cuenta DentaIA" : "Aún no has iniciado sesión"}</strong>
           <span>{correo ?? "Puedes ingresar con una cuenta existente o registrarte."}</span></div>
-        <span className={styles.etiqueta}>{cargando ? "Verificando" : vigente ? "Premium activo" : correo ? "Plan Basic" : "Sin sesión"}</span>
+        <span className={styles.etiqueta} data-activo={vigente || undefined}>{cargando ? "Verificando" : vigente ? "Premium activo" : correo ? "Plan Basic" : "Sin sesión"}</span>
       </div>
 
       <div className={styles.columnas}>
         <section className={styles.panel} aria-labelledby="plan-titulo">
           <h2 id="plan-titulo">{vigente ? "Tu suscripción Premium" : "Completa tu experiencia Premium"}</h2>
+          <ol className={styles.recorrido} aria-label="Pasos para activar Premium">
+            {["Tu cuenta", "Pago de prueba en Stripe", "Confirmación del plan"].map((paso, i) => <li key={paso} data-estado={i + 1 < etapa || (etapa === 3 && i === 2) ? "hecho" : i + 1 === etapa ? "actual" : undefined} aria-current={i + 1 === etapa ? "step" : undefined}>
+              <span>{i + 1 < etapa || (etapa === 3 && i === 2) ? <Icono nombre="check" size={15} /> : i + 1}</span>{paso}
+            </li>)}
+          </ol>
           {vigente ? (
             <p className={styles.destacado}>¡Tu plan Premium está activo!</p>
           ) : <p>Tu elección está lista. Si ya tienes cuenta, no necesitas registrarte nuevamente. La activación se confirmará únicamente mediante el webhook firmado de Stripe.</p>}
@@ -176,7 +190,7 @@ export default function PremiumPage() {
             )}
             {!cargando && correo && estado && !existente && !vigente && (
               <button className={styles.primario} type="button" disabled={procesando} onClick={() => void contratar()}>
-                {procesando ? "Conectando con Stripe…" : "Continuar a Stripe Sandbox →"}
+                {procesando ? "Conectando con Stripe…" : "Continuar a Stripe Sandbox"}
               </button>
             )}
             {!cargando && existente && !suscripcion?.cancel_at_period_end && ["active", "trialing", "past_due"].includes(suscripcion?.status ?? "") && (
@@ -187,18 +201,36 @@ export default function PremiumPage() {
           </div>
           {mensaje && <p role="status" className={styles.ok}>{mensaje}</p>}
           {error && <p role="alert" className={styles.error}>{error}</p>}
-          <div className={styles.nota}>🔒 Pago exclusivamente de prueba. Utiliza la tarjeta de Stripe <strong>4242 4242 4242 4242</strong>, una fecha futura y un CVC de prueba. Nunca ingreses una tarjeta real aquí.</div>
+          <div className={styles.prueba}>
+            <div className={styles.tarjetaPrueba} aria-hidden="true">
+              <span className={styles.tarjetaPruebaChip} />
+              <span className={styles.tarjetaPruebaNumero}>4242 4242 4242 4242</span>
+              <span className={styles.tarjetaPruebaPie}><span>Tarjeta de prueba</span><span>12/34 · 123</span></span>
+            </div>
+            <p><Icono nombre="privacidad" size={16} /> <span>Pago exclusivamente de prueba. Utiliza la tarjeta de Stripe <strong>4242 4242 4242 4242</strong>, una fecha futura y un CVC de prueba. Nunca ingreses una tarjeta real aquí.</span></p>
+          </div>
         </section>
 
         <aside className={styles.lateral} aria-labelledby="beneficios-titulo">
           <h2 id="beneficios-titulo">¿Qué incluye?</h2>
           <p>Información clara sobre las capacidades actuales y previstas.</p>
-          <ul className={styles.lista}>
-            <li><span>✓</span>Funciones de la experiencia Gratis.</li>
-            <li><span>✓</span>Plan y suscripción consultables desde tu cuenta.</li>
-            <li><span>↗</span>Evaluaciones adicionales — en desarrollo.</li>
-            <li><span>↗</span>Seguimiento ampliado — en desarrollo.</li>
-          </ul>
+          <div className={styles.planes}>
+            <div className={styles.plan} data-actual={!vigente || undefined}>
+              <span className={styles.planNombre}>Basic {!vigente && correo && <small>Tu plan</small>}</span>
+              <ul>
+                {["Análisis orientativo de tu sonrisa", "Rutinas y avisos de Denti", "Solicitudes a odontólogos", "Guías de buenas prácticas"].map(t => <li key={t}><Icono nombre="check" size={14} />{t}</li>)}
+              </ul>
+            </div>
+            <div className={`${styles.plan} ${styles.planPremium}`} data-actual={vigente || undefined}>
+              <span className={styles.planNombre}><Icono nombre="destello" size={15} /> Premium {vigente && <small>Tu plan</small>}</span>
+              <ul>
+                <li><Icono nombre="check" size={14} />Funciones de la experiencia Gratis.</li>
+                <li><Icono nombre="check" size={14} />Plan y suscripción consultables desde tu cuenta.</li>
+                <li data-pronto><Icono nombre="reloj" size={14} />Evaluaciones adicionales <em>En desarrollo</em></li>
+                <li data-pronto><Icono nombre="reloj" size={14} />Seguimiento ampliado <em>En desarrollo</em></li>
+              </ul>
+            </div>
+          </div>
           <div className={styles.ayuda}>El pago de demostración no equivale a una atención clínica ni habilita funciones todavía no implementadas. <Link href="/panel">Volver al panel</Link></div>
         </aside>
       </div>

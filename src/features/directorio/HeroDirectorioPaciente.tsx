@@ -5,7 +5,7 @@ import styles from "./directorio.module.css";
 export default function HeroDirectorioPaciente() {
   return <header className={styles.heroPremium}>
     <div className={styles.heroPremiumCopy}>
-      <span className={styles.heroPremiumEyebrow}><Icono nombre="diente" size={17}/> ODONTÓLOGOS</span>
+      <span className={styles.heroPremiumEyebrow}><Icono nombre="diente" size={17}/> Odontólogos</span>
       <h1>Encuentra orientación <span>odontológica</span></h1>
       <p>Busca por nombre, especialidad o distrito y explora ubicaciones de referencia en Lima.</p>
       <div className={styles.heroPremiumAcciones}>

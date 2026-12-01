@@ -79,3 +79,58 @@
 .apariencia { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; margin-block: 16px; padding: 16px 0; border-block: 1px solid var(--line); }
 .apariencia h2 { margin: 0 0 4px; }
 .apariencia p { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* ═══ Mi perfil del paciente · "Porcelana menta": carnet 3D, tarjetas separadas y accesos de cuenta ═══ */
+.paginaPaciente{--cp-acento:#0f8f7f;--cp-acento-texto:#0b7466;--cp-boton:#0f766e;--cp-tinta:#12302c;--cp-suave:#526a66;--cp-superficie:#fff;--cp-fondo:#f3faf7;--cp-borde:#12302c14;
+  width:100%;max-width:none!important;gap:22px;color:var(--cp-tinta)}
+:global([data-tema="oscuro"]) .paginaPaciente{--cp-acento:#c9b6ff;--cp-acento-texto:#d8caff;--cp-boton:#c9b6ff;--cp-tinta:#f4eeff;--cp-suave:#d6cce8;--cp-superficie:#2c2448;--cp-fondo:#352c55;--cp-borde:#ffffff1a}
+.paginaPaciente .panelAutenticado{max-width:none;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:22px;align-items:start;overflow:visible;border:0;background:transparent!important;box-shadow:none}
+.paginaPaciente .contenido{padding:clamp(22px,3vw,32px);border:1px solid var(--cp-borde);border-radius:28px;background:var(--cp-superficie);box-shadow:0 22px 44px -32px #12302c55}
+.paginaPaciente .contenido h2{font-family:var(--fuente-titular),sans-serif;font-size:24px;letter-spacing:-.02em;color:var(--cp-tinta)}
+.paginaPaciente .estado{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--cp-fondo);color:var(--cp-acento-texto);font-size:13px;font-weight:650}
+.paginaPaciente .datos{gap:12px}
+.paginaPaciente .datos>div{position:relative;padding:16px 18px 16px 62px;border:1px solid var(--cp-borde);border-radius:18px;background:var(--cp-fondo)!important}
+.paginaPaciente .datos>div:before{content:"";position:absolute;left:16px;top:50%;width:34px;height:34px;border-radius:11px;transform:translateY(-50%);background:var(--cp-superficie) center/18px no-repeat;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f8f7f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m4 7 8 6 8-6'/%3E%3C/svg%3E")}
+.paginaPaciente .datos>div+div:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f8f7f' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E")}
+.paginaPaciente .datos dt{color:var(--cp-suave);font-size:13px;letter-spacing:0;text-transform:none}
+.paginaPaciente .datos dd{color:var(--cp-tinta);font-size:15px;font-weight:650}
+.paginaPaciente .formulario label{color:var(--cp-tinta);font-weight:650}
+.paginaPaciente .formulario input{min-height:50px;border:1px solid var(--cp-borde);border-radius:14px;background:var(--cp-fondo);color:var(--cp-tinta);font-size:15px;transition:border-color .25s,box-shadow .25s,background .25s}
+.paginaPaciente .formulario input:focus{border-color:var(--cp-acento);background:var(--cp-superficie);box-shadow:0 0 0 4px color-mix(in srgb,var(--cp-acento) 18%,transparent);outline:0}
+.paginaPaciente .boton{min-height:50px;border:0;border-radius:15px;background:var(--cp-boton)!important;color:#fff;font-size:15px;font-weight:650;box-shadow:0 16px 28px -16px #0f766e;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+:global([data-tema="oscuro"]) .paginaPaciente .boton{color:#241c40}
+.paginaPaciente .boton:hover:not(:disabled){transform:translateY(-2px)}
+.paginaPaciente :is(.error,.aviso){border-radius:16px}
+.paginaPaciente .nota{color:var(--cp-suave);font-size:14px}
+
+/* Apariencia con vista previa de temas */
+.paginaPaciente .apariencia{gap:16px 20px;margin-block:22px 8px;padding:18px;border:1px solid var(--cp-borde);border-radius:20px;background:var(--cp-fondo)}
+.paginaPaciente .apariencia>div{flex:1;min-width:200px}
+.paginaPaciente .apariencia h2{font-size:19px}
+.previasTema{display:flex;gap:8px}
+.previasTema>span{display:grid;grid-template-columns:12px 1fr;grid-template-rows:auto auto;gap:4px;width:64px;height:46px;padding:6px;border-radius:12px;border:2px solid transparent;transition:border-color .3s,transform .3s}
+.previasTema i{grid-row:1/3;border-radius:4px}
+.previasTema b{height:8px;border-radius:4px}
+.previaClaro{background:#fff;box-shadow:0 0 0 1px #12302c1f}
+.previaClaro i{background:#dff5ef}.previaClaro b{background:#e6efed}.previaClaro b+b{width:60%;background:#14a38f}
+.previaOscuro{background:#2a2246;box-shadow:0 0 0 1px #ffffff1f}
+.previaOscuro i{background:#3a3060}.previaOscuro b{background:#43386b}.previaOscuro b+b{width:60%;background:#c9b6ff}
+:global(html:not([data-tema="oscuro"])) .previaClaro,:global(html[data-tema="oscuro"]) .previaOscuro{border-color:var(--cp-acento);transform:translateY(-2px)}
+
+/* Accesos de cuenta */
+.accesosCuenta{position:sticky;top:96px;display:grid;gap:10px;padding:22px;border:1px solid var(--cp-borde);border-radius:28px;background:var(--cp-superficie);box-shadow:0 22px 44px -32px #12302c55}
+.accesosCuenta h2{margin:0 0 4px;font-family:var(--fuente-titular),sans-serif;font-size:20px;color:var(--cp-tinta)}
+.accesoCuenta{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px;border:1px solid var(--cp-borde);border-radius:16px;background:var(--cp-fondo);color:var(--cp-tinta);text-decoration:none;transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s,background .25s}
+.accesoCuenta:hover{transform:translateX(4px);border-color:color-mix(in srgb,var(--cp-acento) 40%,transparent);background:var(--cp-superficie)}
+.accesoCuenta>span:first-child{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--cp-superficie);color:var(--cp-acento)}
+.accesoCuenta>span:nth-child(2){display:grid;gap:1px}
+.accesoCuenta strong{font-size:15px}
+.accesoCuenta small{color:var(--cp-suave);font-size:13px}
+.accesoCuenta>svg{color:var(--cp-suave);transition:transform .25s}
+.accesoCuenta:hover>svg{transform:translateX(3px);color:var(--cp-acento)}
+.accesoCuenta:focus-visible{outline:3px solid var(--cp-acento);outline-offset:3px}
+.seguridadCuenta{display:flex;gap:10px;margin:6px 0 0;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--cp-acento) 9%,var(--cp-superficie));color:var(--cp-tinta);font-size:14px;line-height:1.5}
+.seguridadCuenta svg{flex:none;margin-top:2px;color:var(--cp-acento)}
+@media(max-width:1100px){.paginaPaciente .panelAutenticado{grid-template-columns:1fr}.accesosCuenta{position:static}}
+@media(prefers-reduced-motion:reduce){.accesoCuenta,.accesoCuenta>svg,.previasTema>span,.paginaPaciente .boton{transition:none}}

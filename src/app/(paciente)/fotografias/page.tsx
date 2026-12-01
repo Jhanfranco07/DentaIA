@@ -9,6 +9,8 @@ import {
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import styles from "./page.module.css";
 import Link from "next/link";
+import EncabezadoPortal, { accionesEncabezado } from "@/components/EncabezadoPortal";
+import { Icono, type NombreIcono } from "@/components/Identidad";
 import { mensajeFotografia } from "@/features/fotografias/mensajes";
 import { eliminarFotografia, ErrorEliminacionFoto } from "@/features/fotografias/eliminar";
 import AccesoRol from "@/features/autorizacion/AccesoRol";
@@ -48,6 +50,18 @@ type Preview = {
 
 type Paso = 1 | 2 | 3 | 4 | 5;
 const PASOS = ["Consentimiento", "Preparación", "Elegir imagen", "Revisión", "Confirmación"] as const;
+const ICONOS_PASOS: NombreIcono[] = ["privacidad", "destello", "imagen", "buscar", "check"];
+
+/** Pila de fotografías en 3D que se abre en abanico; el candado recuerda que la galería es privada. */
+function PilaFotos({ total }: { total: number }) {
+  return <div className={styles.pila} aria-hidden="true">
+    {[0, 1, 2].map(i => <span key={i} className={styles.polaroid} style={{ "--i": i } as React.CSSProperties}>
+      <span className={styles.polaroidImagen}><svg viewBox="0 0 80 52"><path d="M10 26C26 12 54 12 70 26 54 42 26 42 10 26Z" fill="#eaa198" /><path d="M18 26c14-6 30-6 44 0-14 9-30 9-44 0Z" fill="#6b2f33" /><path d="M22 24h36v5H22z" fill="#fffdf8" /></svg></span>
+    </span>)}
+    <span className={styles.candadoPila}><Icono nombre="privacidad" size={20} /></span>
+    <span className={styles.contadorPila}>{total} {total === 1 ? "foto" : "fotos"}</span>
+  </div>;
+}
 
 function formatBytes(bytes: number) {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
@@ -659,14 +673,10 @@ function PhotosPageContent() {
 
   return (
     <section className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>TU ESPACIO PRIVADO</p>
-        <h1>Mis fotografías dentales</h1>
-        <p>
-          Guarda y consulta tus imágenes de prueba. Tú decides cuándo dar o revocar el permiso de almacenamiento. Aquí no se analizan fotografías ni se realizan diagnósticos.
-        </p>
-      <Link href="/analisis" className={styles.secondaryButton}>Preparar análisis dental</Link>
-      </header>
+      <EncabezadoPortal etiqueta="Tu espacio privado" titulo="Mis fotografías dentales"
+        descripcion="Guarda y consulta tus imágenes de prueba. Tú decides cuándo dar o revocar el permiso de almacenamiento. Aquí no se analizan fotografías ni se realizan diagnósticos."
+        acciones={<Link href="/analisis" className={accionesEncabezado.secundaria}>Preparar análisis dental</Link>}
+        ilustracion={<PilaFotos total={photos.length} />} />
 
       {error && (
         <div className={styles.error} role="alert">
@@ -681,243 +691,151 @@ function PhotosPageContent() {
         </div>
       )}
 
-      <nav className={styles.progress} aria-label="Progreso para guardar una fotografía">
-        <ol>{PASOS.map((nombre, indice) => <li key={nombre} aria-current={paso === indice + 1 ? "step" : undefined} className={paso > indice + 1 ? styles.completed : undefined}><span>{indice + 1}</span>{nombre}</li>)}</ol>
-        <p className={styles.progressCurrent}>Paso {paso} de 5 · {PASOS[paso - 1]}</p>
-      </nav>
+      <div className={styles.distribucion}>
+        <div className={styles.flujo}>
+          <nav className={styles.progress} aria-label="Progreso para guardar una fotografía" style={{ "--avance": `${((paso - 1) / (PASOS.length - 1)) * 100}%` } as React.CSSProperties}>
+            <ol>{PASOS.map((nombre, indice) => <li key={nombre} aria-current={paso === indice + 1 ? "step" : undefined} className={paso > indice + 1 ? styles.completed : undefined}>
+              <span>{paso > indice + 1 ? <Icono nombre="check" size={15} /> : <Icono nombre={ICONOS_PASOS[indice]} size={16} />}</span>{nombre}</li>)}</ol>
+            <p className={styles.progressCurrent}>Paso {paso} de 5 · {PASOS[paso - 1]}</p>
+          </nav>
 
-      {consentId && paso !== 1 && <div className={styles.consentSummary} role="status"><strong>Permiso activo para guardar imágenes</strong><button type="button" className={styles.textButton} onClick={() => setPaso(1)}>Administrar permiso</button></div>}
+          {consentId && paso !== 1 && <div className={styles.consentSummary} role="status"><span className={styles.candado}><Icono nombre="privacidad" size={16} /></span><strong>Permiso activo para guardar imágenes</strong><button type="button" className={styles.textButton} onClick={() => setPaso(1)}>Administrar permiso</button></div>}
 
-      {paso === 1 && <section className={styles.card}>
-        <h2>Tu permiso para guardar imágenes</h2>
+          {paso === 1 && <section className={styles.card} key="paso-1">
+            <h2>Tu permiso para guardar imágenes</h2>
+            <p>Al aceptar, las imágenes de prueba que subas se guardarán de forma privada y asociadas a tu cuenta. Puedes revocar el permiso para nuevas cargas y eliminar tus fotografías anteriores.</p>
 
-        <p>
-          Al aceptar, las imágenes de prueba que subas se guardarán de forma privada y asociadas a tu cuenta. Puedes revocar el permiso para nuevas cargas y eliminar tus fotografías anteriores.
-        </p>
+            <ul className={styles.politica}>
+              <li><span><Icono nombre="imagen" size={20} /></span><strong>Destino</strong>Tu galería privada en DentaIA.</li>
+              <li><span><Icono nombre="reporte" size={20} /></span><strong>Finalidad</strong>Demostración académica del manejo de fotografías.</li>
+              <li><span><Icono nombre="cerrar" size={20} /></span><strong>Eliminación</strong>Podrás eliminar las fotografías guardadas en tu galería.</li>
+              <li><span><Icono nombre="escudo" size={20} /></span><strong>IA</strong>Las fotografías no se analizarán ni utilizarán para entrenar modelos.</li>
+            </ul>
 
-        <ul>
-          <li>
-            <strong>Destino:</strong> tu galería privada en DentaIA.
-          </li>
-          <li>
-            <strong>Finalidad:</strong> demostración académica del manejo de
-            fotografías.
-          </li>
-          <li>
-            <strong>Eliminación:</strong> podrás eliminar las fotografías
-            guardadas en tu galería.
-          </li>
-          <li>
-            <strong>IA:</strong> las fotografías no se analizarán ni utilizarán
-            para entrenar modelos.
-          </li>
-        </ul>
+            <label className={styles.checkbox}>
+              <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} disabled={Boolean(consentId) || busy} />
+              <span className={styles.interruptor} aria-hidden="true"><i /></span>
+              <span>Acepto expresamente el almacenamiento privado de fotografías de prueba bajo esta política.</span>
+            </label>
 
-        <label className={styles.checkbox}>
-          <input
-            type="checkbox"
-            checked={accepted}
-            onChange={(event) => setAccepted(event.target.checked)}
-            disabled={Boolean(consentId) || busy}
-          />
-          <span>
-            Acepto expresamente el almacenamiento privado de fotografías de
-            prueba bajo esta política.
-          </span>
-        </label>
-
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.button}
-            disabled={!accepted || Boolean(consentId) || busy}
-            onClick={giveConsent}
-          >
-            {busy ? "Procesando..." : "Dar consentimiento"}
-          </button>
-
-          {consentId && (
-            <button
-              type="button"
-              className={styles.dangerButton}
-              disabled={busy}
-              onClick={revokeConsent}
-            >
-              Revocar consentimiento
-            </button>
-          )}
-        </div>
-
-        {consentId && (
-          <p className={styles.status}>
-            Permiso de almacenamiento activo
-          </p>
-        )}
-        {consentId && <button type="button" className={styles.button} onClick={() => setPaso(2)}>Continuar a preparación</button>}
-      </section>}
-
-      {paso === 2 && <section className={styles.card}>
-        <p className={styles.stepLabel}>Paso 2 de 5</p>
-        <h2>Prepara una imagen clara</h2>
-        <p>Usa únicamente una imagen de prueba. Busca luz uniforme, mantén el dispositivo estable y revisa que la zona de interés quede enfocada.</p>
-        <div className={styles.guidance}>
-          <div><h3>Sonrisa frontal</h3><p>Coloca la cámara frente al rostro y muestra la sonrisa completa. Esta vista sirve para preparar la imagen; no permite diagnosticar caries.</p></div>
-          <div><h3>Imagen intraoral</h3><p>Acerca la cámara a la zona que deseas mostrar sin perder nitidez. Evita reflejos fuertes y vuelve a tomarla si sale borrosa.</p></div>
-        </div>
-        <p className={styles.privacyNote}>La imagen permanece en tu dispositivo hasta que la revises y pulses «Subir fotografía». Aquí no se realiza análisis automatizado.</p>
-        <button type="button" className={styles.button} onClick={() => setPaso(3)}>Continuar a elegir imagen</button>
-      </section>}
-
-      {(paso === 3 || paso === 4) && <section className={styles.card}>
-        <p className={styles.stepLabel}>Paso {paso} de 5</p>
-        <h2>{paso === 3 ? "Elige una fotografía" : "Revisa antes de guardar"}</h2>
-
-        {paso === 3 && <><p>
-          Elige una imagen de prueba en formato JPG, PNG o WebP de hasta 8 MB. No subas fotografías de pacientes reales en esta demostración.
-        </p>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          aria-label="Seleccionar fotografía de prueba"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={handleFileChange}
-          disabled={!consentId || busy}
-        />
-
-        <div className={styles.actions}>
-          <button type="button" className={styles.button} disabled={!consentId || busy} onClick={() => cameraInputRef.current?.click()}>
-            Tomar fotografía
-          </button>
-          <input ref={cameraInputRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="Tomar fotografía con la cámara trasera" onChange={handleFileChange} disabled={!consentId || busy} style={{ display: "none" }} />
-        </div>
-        <p>En celulares compatibles se abrirá la cámara trasera. Si está denegada o no disponible, selecciona una imagen guardada en el dispositivo.</p>
-        <button type="button" className={styles.textButton} onClick={() => setPaso(2)}>Volver a preparación</button></>}
-
-        {paso === 4 && localPreview && selectedFile && (
-          <div className={styles.previewBox}>
-            <img
-              src={localPreview}
-              alt="Fotografía seleccionada antes de guardarla"
-              className={styles.preview}
-            />
-
-            <div>
-              <p>
-                <strong>{selectedFile.name}</strong>
-              </p>
-              <p>
-                {selectedFile.type} · {formatBytes(selectedFile.size)}
-              </p>
+            <div className={styles.actions}>
+              <button type="button" className={styles.button} disabled={!accepted || Boolean(consentId) || busy} onClick={giveConsent}>
+                {busy ? "Procesando..." : "Dar consentimiento"}
+              </button>
+              {consentId && <button type="button" className={styles.dangerButton} disabled={busy} onClick={revokeConsent}>Revocar consentimiento</button>}
+              {consentId && <button type="button" className={styles.button} onClick={() => setPaso(2)}>Continuar a preparación <Icono nombre="flecha" size={17} /></button>}
             </div>
-          </div>
-        )}
+            {consentId && <p className={styles.status}><Icono nombre="check" size={15} /> Permiso de almacenamiento activo</p>}
+          </section>}
 
-        {paso === 4 && <div className={styles.actions}><button type="button" className={styles.secondaryButton} onClick={descartarSeleccion} disabled={busy}>Descartar o reemplazar</button><button
-          type="button"
-          className={styles.button}
-          disabled={!consentId || !selectedFile || busy}
-          onClick={uploadPhoto}
-        >
-          {busy ? "Subiendo..." : "Subir fotografía"}
-        </button></div>}
-      </section>}
+          {paso === 2 && <section className={styles.card} key="paso-2">
+            <p className={styles.stepLabel}>Paso 2 de 5</p>
+            <h2>Prepara una imagen clara</h2>
+            <p>Usa únicamente una imagen de prueba. Busca luz uniforme, mantén el dispositivo estable y revisa que la zona de interés quede enfocada.</p>
+            <div className={styles.guidance}>
+              <div><span className={styles.guiaDibujo} aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="26" r="16" /><path d="M24 30c5 5 11 5 16 0" /><path d="M14 58c3-10 10-14 18-14s15 4 18 14" /></svg></span>
+                <h3>Sonrisa frontal</h3><p>Coloca la cámara frente al rostro y muestra la sonrisa completa. Esta vista sirve para preparar la imagen; no permite diagnosticar caries.</p></div>
+              <div><span className={styles.guiaDibujo} aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 30c12-14 36-14 48 0-12 16-36 16-48 0Z" /><path d="M18 28h28M22 28v6M28 28v7M34 28v7M40 28v6" /><circle cx="50" cy="14" r="6" /><path d="m54 18 6 6" /></svg></span>
+                <h3>Imagen intraoral</h3><p>Acerca la cámara a la zona que deseas mostrar sin perder nitidez. Evita reflejos fuertes y vuelve a tomarla si sale borrosa.</p></div>
+            </div>
+            <p className={styles.privacyNote}><Icono nombre="privacidad" size={16} /> La imagen permanece en tu dispositivo hasta que la revises y pulses «Subir fotografía». Aquí no se realiza análisis automatizado.</p>
+            <div className={styles.actions}><button type="button" className={styles.button} onClick={() => setPaso(3)}>Continuar a elegir imagen <Icono nombre="flecha" size={17} /></button></div>
+          </section>}
 
-      {paso === 5 && <section className={styles.card}>
-        <p className={styles.stepLabel}>Paso 5 de 5</p>
-        <h2>Fotografía guardada</h2>
-        <p>La imagen se almacenó en tu galería privada. Puedes verla o eliminarla desde «Mis fotografías». No se ha realizado análisis ni diagnóstico.</p>
-        <button type="button" className={styles.button} onClick={() => setPaso(2)}>Guardar otra fotografía</button>
-      </section>}
+          {(paso === 3 || paso === 4) && <section className={styles.card} key="paso-3">
+            <p className={styles.stepLabel}>Paso {paso} de 5</p>
+            <h2>{paso === 3 ? "Elige una fotografía" : "Revisa antes de guardar"}</h2>
 
-      <section className={styles.card}>
-        <div className={styles.sectionHeader}>
-          <div>
-            <h2>Mis fotografías</h2>
-            <p>
-              Aquí encontrarás las imágenes que guardaste con tu cuenta. Puedes abrirlas o eliminarlas cuando lo necesites.
-            </p>
-          </div>
+            {paso === 3 && <>
+              <p>Elige una imagen de prueba en formato JPG, PNG o WebP de hasta 8 MB. No subas fotografías de pacientes reales en esta demostración.</p>
+              <div className={styles.zonaCarga}>
+                <span className={styles.zonaIcono} aria-hidden="true"><Icono nombre="subir" size={30} /></span>
+                <strong>Selecciona la imagen desde tu dispositivo</strong>
+                <span>JPG, PNG o WebP · máximo 8 MB</span>
+                <input ref={fileInputRef} type="file" aria-label="Seleccionar fotografía de prueba" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange} disabled={!consentId || busy} />
+                <div className={styles.actions}>
+                  <button type="button" className={styles.button} disabled={!consentId || busy} onClick={() => cameraInputRef.current?.click()}>
+                    <Icono nombre="camara" size={18} /> Tomar fotografía
+                  </button>
+                  <input ref={cameraInputRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="Tomar fotografía con la cámara trasera" onChange={handleFileChange} disabled={!consentId || busy} style={{ display: "none" }} />
+                </div>
+              </div>
+              <p className={styles.ayuda}>En celulares compatibles se abrirá la cámara trasera. Si está denegada o no disponible, selecciona una imagen guardada en el dispositivo.</p>
+              <button type="button" className={styles.textButton} onClick={() => setPaso(2)}>Volver a preparación</button>
+            </>}
 
-          <span className={styles.counter}>{photos.length}</span>
+            {paso === 4 && localPreview && selectedFile && (
+              <div className={styles.previewBox}>
+                <img src={localPreview} alt="Fotografía seleccionada antes de guardarla" className={styles.preview} />
+                <div>
+                  <p><strong>{selectedFile.name}</strong></p>
+                  <p>{selectedFile.type} · {formatBytes(selectedFile.size)}</p>
+                  <p className={styles.ayuda}>Comprueba que se vea nítida y con luz pareja antes de guardarla.</p>
+                </div>
+              </div>
+            )}
+
+            {paso === 4 && <div className={styles.actions}>
+              <button type="button" className={styles.secondaryButton} onClick={descartarSeleccion} disabled={busy}>Descartar o reemplazar</button>
+              <button type="button" className={styles.button} disabled={!consentId || !selectedFile || busy} onClick={uploadPhoto}>
+                {busy ? "Subiendo..." : "Subir fotografía"}
+              </button>
+            </div>}
+          </section>}
+
+          {paso === 5 && <section className={`${styles.card} ${styles.exito}`} key="paso-5">
+            <span className={styles.checkGrande} aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="m15 27 7 7 15-16" /></svg></span>
+            <p className={styles.stepLabel}>Paso 5 de 5</p>
+            <h2>Fotografía guardada</h2>
+            <p>La imagen se almacenó en tu galería privada. Puedes verla o eliminarla desde «Mis fotografías». No se ha realizado análisis ni diagnóstico.</p>
+            <div className={styles.actions}><button type="button" className={styles.button} onClick={() => setPaso(2)}>Guardar otra fotografía</button></div>
+          </section>}
         </div>
 
-        {photos.length === 0 ? (
-          <p>Aún no hay fotografías guardadas. Cuando subas una imagen de prueba con tu permiso, aparecerá aquí.</p>
-        ) : (
-          <div className={styles.photoGrid}>
-            {photos.map((photo) => {
-              const preview = previews.find(
-                (item) => item.photoId === photo.id
-              );
-
-              return (
-                <article className={styles.photoCard} key={photo.id}>
-                  {preview ? (
-                    <img
-                      src={preview.url}
-                      alt={`Vista previa de ${photo.original_filename}`}
-                      className={styles.photo}
-                    />
-                  ) : (
-                    <div className={styles.placeholder}>
-                      Imagen privada
-                    </div>
-                  )}
-
-                  <div className={styles.photoInfo}>
-                    <strong>{photo.original_filename}</strong>
-
-                    <span>
-                      {photo.mime_type} · {formatBytes(photo.size_bytes)}
-                    </span>
-
-                    <div className={styles.actions}>
-                      {preview ? (
-                        <button
-                          type="button"
-                          className={styles.secondaryButton}
-                          onClick={() => removePreview(photo.id)}
-                        >
-                          Ocultar
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className={styles.secondaryButton}
-                          disabled={busy}
-                          onClick={() => downloadPhoto(photo)}
-                        >
-                          Ver fotografía
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        className={styles.secondaryButton}
-                        disabled={busy || !consentId}
-                        title={!consentId ? "Hace falta un consentimiento de almacenamiento vigente." : undefined}
-                        onClick={() => void prepararAnalisis(photo)}
-                      >
-                        Preparar análisis
-                      </button>
-
-                      <button
-                        type="button"
-                        className={styles.dangerButton}
-                        disabled={busy}
-                        onClick={() => deletePhoto(photo)}
-                      >
-                        Eliminar
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+        <section className={`${styles.card} ${styles.galeria}`}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <h2>Mis fotografías</h2>
+              <p>Aquí encontrarás las imágenes que guardaste con tu cuenta. Puedes abrirlas o eliminarlas cuando lo necesites.</p>
+            </div>
+            <span className={styles.counter}>{photos.length}</span>
           </div>
-        )}
-      </section>
+
+          {photos.length === 0 ? (
+            <div className={styles.vacio}>
+              <span className={styles.vacioMarcos} aria-hidden="true"><i /><i /><i /></span>
+              <p>Aún no hay fotografías guardadas. Cuando subas una imagen de prueba con tu permiso, aparecerá aquí.</p>
+            </div>
+          ) : (
+            <div className={styles.photoGrid}>
+              {photos.map((photo, indice) => {
+                const preview = previews.find((item) => item.photoId === photo.id);
+                return (
+                  <article className={styles.photoCard} key={photo.id} style={{ "--giro": `${indice % 2 ? 1.5 : -1.5}deg` } as React.CSSProperties}>
+                    <div className={styles.marcoFoto}>
+                      {preview ? <img src={preview.url} alt={`Vista previa de ${photo.original_filename}`} className={styles.photo} />
+                        : <div className={styles.placeholder}><Icono nombre="privacidad" size={26} /><span>Imagen privada</span></div>}
+                    </div>
+                    <div className={styles.photoInfo}>
+                      <strong>{photo.original_filename}</strong>
+                      <span>{photo.mime_type} · {formatBytes(photo.size_bytes)}</span>
+                      <div className={styles.actions}>
+                        {preview ? (
+                          <button type="button" className={styles.secondaryButton} onClick={() => removePreview(photo.id)}>Ocultar</button>
+                        ) : (
+                          <button type="button" className={styles.secondaryButton} disabled={busy} onClick={() => downloadPhoto(photo)}>Ver fotografía</button>
+                        )}
+                        <button type="button" className={styles.secondaryButton} disabled={busy || !consentId} title={!consentId ? "Hace falta un consentimiento de almacenamiento vigente." : undefined} onClick={() => void prepararAnalisis(photo)}>Preparar análisis</button>
+                        <button type="button" className={styles.dangerButton} disabled={busy} onClick={() => deletePhoto(photo)}>Eliminar</button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
     </section>
   );
 }

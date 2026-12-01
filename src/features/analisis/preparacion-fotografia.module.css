@@ -1,0 +1,196 @@
+/*
+ * Preparar fotografía · "Porcelana menta".
+ * Visor de encuadre animado en el encabezado, lista de preparación interactiva con medidor,
+ * galería "así sí / evita" con ejemplos simulados y recorrido de tres pasos.
+ */
+.preparacion{
+  --pf-texto:var(--ink,#12302c);--pf-suave:var(--muted,#526a66);--pf-acento:#0f8f7f;--pf-acento-texto:#0b7466;--pf-boton:#0f766e;
+  --pf-superficie:#fff;--pf-borde:#12302c12;--pf-suave-fondo:#f3faf7;--pf-alerta:#c2554d;--pf-alerta-fondo:#fdf0ee;
+  --pf-curva:cubic-bezier(.2,.7,.2,1);
+  display:grid;gap:22px;color:var(--pf-texto);
+}
+:global([data-tema="oscuro"]) .preparacion{
+  --pf-acento:#c9b6ff;--pf-acento-texto:#d8caff;--pf-boton:#c9b6ff;--pf-superficie:#2b2448;--pf-borde:#ffffff1a;--pf-suave-fondo:#332a55;--pf-alerta:#ffb3ad;--pf-alerta-fondo:#47283a;
+}
+.preparacion h2{margin:0;color:var(--pf-texto);font-size:clamp(22px,2vw,28px);font-weight:700;line-height:1.15;letter-spacing:-.025em}
+.preparacion p{margin:0}
+
+/* ── Visor de encuadre (encabezado) ─────────────────────────────────────── */
+.visor{position:relative;display:grid;place-items:center;width:100%;max-width:330px;padding:8px 30px}
+.telefono{position:relative;width:min(220px,100%);aspect-ratio:9/12.5;padding:12px;border-radius:34px;background:linear-gradient(160deg,#1d3a36,#12302c);
+  box-shadow:inset 0 0 0 2px #ffffff1a,0 30px 50px -24px #12302c80,0 0 0 8px #ffffffa0;transform:rotate(-4deg);animation:telefonoEntra .9s var(--pf-curva) .1s both}
+:global([data-tema="oscuro"]) .telefono{box-shadow:inset 0 0 0 2px #ffffff1a,0 30px 50px -24px #000,0 0 0 8px #ffffff14}
+.camaraFrontal{position:absolute;top:18px;left:50%;z-index:3;width:44px;height:8px;border-radius:9px;background:#0b1f1c;transform:translateX(-50%)}
+.pantalla{position:relative;height:100%;overflow:hidden;border-radius:24px;background:radial-gradient(120% 80% at 50% 30%,#fff6ee,#f6dccd 70%,#eec8b6)}
+.sonrisaVisor{position:absolute;top:50%;left:50%;width:84%;transform:translate(-50%,-46%)}
+.guiaOvalo{position:absolute;top:50%;left:50%;width:88%;height:44%;border:2px dashed #ffffffe0;border-radius:50%;transform:translate(-50%,-50%);animation:aparecer .6s ease .9s both}
+.esquina{position:absolute;width:22px;height:22px;border:3px solid #14b39b;animation:enfocar .7s var(--pf-curva) .5s both}
+.esquinaA{top:14%;left:9%;border-right:0;border-bottom:0;border-top-left-radius:8px}
+.esquinaB{top:14%;right:9%;border-left:0;border-bottom:0;border-top-right-radius:8px}
+.esquinaC{bottom:14%;left:9%;border-right:0;border-top:0;border-bottom-left-radius:8px}
+.esquinaD{bottom:14%;right:9%;border-left:0;border-top:0;border-bottom-right-radius:8px}
+.escaneo{position:absolute;left:6%;right:6%;top:18%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#14b39b,transparent);box-shadow:0 0 14px #14b39b;opacity:0;animation:escanear 1.6s ease-in-out .9s both}
+.nivel{position:absolute;bottom:7%;left:50%;width:56px;height:6px;border-radius:6px;background:#ffffff80;transform:translateX(-50%)}
+.nivel i{position:absolute;top:-2px;left:50%;width:10px;height:10px;border-radius:50%;background:#14b39b;box-shadow:0 0 0 3px #fff;transform:translateX(-50%);animation:nivelar 1.4s var(--pf-curva) .6s both}
+.obturador{position:absolute;bottom:-26px;left:50%;width:0;height:0}
+.confirmacion,.chipLuz{position:absolute;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap;box-shadow:0 14px 28px -14px #12302c66}
+.confirmacion{right:0;bottom:16%;background:#0f766e;color:#fff;animation:chipEntra .5s var(--pf-curva) 2.3s both}
+.chipLuz{top:14%;left:0;border:1px solid #12302c14;background:#fffffff0;color:#12302c;animation:chipEntra .5s var(--pf-curva) 1.7s both}
+.chipLuz svg{color:#e0a23a}
+@keyframes telefonoEntra{from{opacity:0;transform:rotate(-10deg) translateY(18px)}}
+@keyframes enfocar{from{opacity:0;transform:scale(1.6)}}
+@keyframes escanear{0%{opacity:0;top:18%}15%{opacity:1}85%{opacity:1}100%{opacity:0;top:80%}}
+@keyframes nivelar{0%{left:20%}60%{left:62%}100%{left:50%}}
+@keyframes chipEntra{from{opacity:0;transform:translateY(8px) scale(.94)}}
+@keyframes aparecer{from{opacity:0}}
+
+/* ── Lista de preparación ───────────────────────────────────────────────── */
+.lista,.comparacion,.recorrido{padding:clamp(22px,2.6vw,34px);border:1px solid var(--pf-borde);border-radius:26px;background:var(--pf-superficie);box-shadow:var(--shadow-card)}
+.listaCabecera{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px}
+.listaCabecera p{max-width:62ch;margin-top:6px;color:var(--pf-suave);font-size:15px;line-height:1.55}
+.medidor{display:flex;align-items:center;gap:12px;flex:none;padding:8px 16px 8px 8px;border:1px solid var(--pf-borde);border-radius:999px;background:var(--pf-suave-fondo);transition:background .3s,border-color .3s}
+.medidor svg{width:44px;height:44px;transform:rotate(-90deg)}
+.medidorPista{fill:none;stroke:color-mix(in srgb,var(--pf-acento) 18%,transparent);stroke-width:4}
+.medidorValor{fill:none;stroke:var(--pf-acento);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;transition:stroke-dashoffset .5s var(--pf-curva)}
+.medidor span{display:grid;line-height:1.2;color:var(--pf-suave);font-size:13px}
+.medidor strong{color:var(--pf-texto);font-family:var(--fuente-titular),sans-serif;font-size:17px}
+.medidor[data-completo=true]{border-color:color-mix(in srgb,var(--pf-acento) 45%,transparent);background:color-mix(in srgb,var(--pf-acento) 12%,var(--pf-superficie))}
+
+.requisitos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.requisito{position:relative;display:grid;align-content:start;gap:16px;width:100%;height:100%;min-height:190px;padding:20px;border:1px solid var(--pf-borde);border-radius:20px;background:var(--pf-suave-fondo);
+  color:var(--pf-texto);font:inherit;text-align:left;cursor:pointer;transition:transform .25s var(--pf-curva),border-color .25s,background .25s,box-shadow .25s}
+.requisito:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--pf-acento) 40%,transparent);box-shadow:var(--shadow)}
+.requisito:active{transform:translateY(0) scale(.98)}
+.requisito[aria-pressed=true]{border-color:var(--pf-acento);background:color-mix(in srgb,var(--pf-acento) 9%,var(--pf-superficie));box-shadow:0 0 0 3px color-mix(in srgb,var(--pf-acento) 16%,transparent)}
+.dibujo{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--pf-superficie);color:var(--pf-acento);box-shadow:0 8px 18px -12px #12302c55;transition:transform .35s var(--pf-curva)}
+.dibujo svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tachado{stroke:var(--pf-alerta)}
+.requisito[aria-pressed=true] .dibujo{transform:rotate(-6deg) scale(1.05)}
+.requisitoTexto{display:grid;gap:5px}
+.requisitoTexto strong{font-size:16px;font-weight:700}
+.requisitoTexto small{color:var(--pf-suave);font-size:14px;line-height:1.45}
+.casilla{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:26px;height:26px;border:2px solid color-mix(in srgb,var(--pf-texto) 22%,transparent);border-radius:9px;color:transparent;transition:background .2s,border-color .2s,color .2s,transform .3s var(--pf-curva)}
+.requisito[aria-pressed=true] .casilla{border-color:var(--pf-acento);background:var(--pf-acento);color:#fff;transform:scale(1.08)}
+:global([data-tema="oscuro"]) .requisito[aria-pressed=true] .casilla{color:#1b1238}
+
+/* ── Simulador 3D: así sí / evita ───────────────────────────────────────── */
+.comparacion{display:grid;gap:20px}
+.comparacionCabecera p{max-width:70ch;margin-top:6px;color:var(--pf-suave);font-size:15px;line-height:1.55}
+.simulador{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"escena modos" "calidad modos";gap:16px clamp(20px,3vw,40px);align-items:start}
+.escenario{grid-area:escena;position:relative;padding:18px 18px 34px;perspective:1100px}
+.marco3d{--rx:0deg;--ry:0deg;--gx:50%;--gy:30%;position:relative;display:grid;place-items:center;aspect-ratio:16/10;border-radius:26px;transform-style:preserve-3d;
+  transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .4s;
+  box-shadow:0 40px 60px -34px #12302c66,0 0 0 3px #14b39b;animation:flotar 6s ease-in-out infinite}
+.marco3d[data-correcto=false]{box-shadow:0 40px 60px -34px #12302c66,0 0 0 3px color-mix(in srgb,var(--pf-alerta) 75%,transparent)}
+.marco3d>span{position:absolute;inset:0;border-radius:inherit}
+.capaFondo{background:radial-gradient(120% 90% at 50% 30%,#fff7f0,#f4d9c9 75%);transform:translateZ(0);transition:background .5s}
+.capaSonrisa{display:grid;place-items:center;transform:translateZ(48px);transition:transform .6s cubic-bezier(.2,.7,.2,1),filter .5s}
+.capaSonrisa .sonrisaEjemplo{width:74%;filter:drop-shadow(0 18px 18px #6b2f3333);transition:filter .5s}
+.capaSombra{background:linear-gradient(100deg,transparent 15%,#2b1b16d9 80%);opacity:0;transform:translateZ(60px);transition:opacity .5s;pointer-events:none}
+.capaDestellos{display:flex!important;align-items:flex-start;justify-content:space-around;padding-top:9%;color:#fff;font-size:22px;opacity:0;transform:translateZ(80px);transition:opacity .4s;text-shadow:0 0 12px #ff8fd0}
+.reflejo{background:radial-gradient(circle at var(--gx) var(--gy),#ffffff8c,transparent 45%);mix-blend-mode:soft-light;transform:translateZ(90px);pointer-events:none}
+.flash{background:#fff;opacity:0;transform:translateZ(95px);animation:destello .45s ease-out;pointer-events:none}
+.veredicto{inset:auto auto 14px 14px!important;display:inline-flex;align-items:center;gap:6px;width:max-content;height:max-content;padding:7px 13px;border-radius:999px!important;
+  background:#0f766e;color:#fff;font-size:14px;font-weight:650;transform:translateZ(110px);box-shadow:0 12px 22px -10px #12302c88;transition:background .3s}
+.veredicto[data-correcto=false]{background:var(--pf-alerta)}
+.sombraSuelo{position:absolute;left:14%;right:14%;bottom:6px;height:22px;border-radius:50%;background:radial-gradient(#12302c40,transparent 70%);filter:blur(6px);animation:sombraFlota 6s ease-in-out infinite}
+
+/* Efectos de cada caso (el mismo marco, transiciones suaves entre ellos) */
+.modoSombra .capaSombra,.miniatura.modoSombra::after{opacity:1}
+.miniatura.modoSombra::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,#2b1b16cc 75%)}
+.marco3d.modoLateral .capaSonrisa{transform:translateZ(48px) rotateY(52deg) scaleX(.82) translateX(8%)}
+.miniatura.modoLateral .sonrisaMini{transform:perspective(160px) rotateY(48deg) scaleX(.86) translateX(10px)}
+.marco3d.modoBorroso .capaSonrisa{filter:blur(6px);animation:temblor .18s linear infinite}
+.miniatura.modoBorroso .sonrisaMini{filter:blur(3px);transform:translateX(3px)}
+.marco3d.modoFiltro .capaFondo,.miniatura.modoFiltro{background:radial-gradient(120% 90% at 50% 30%,#ffe5f4,#f5b5d8 75%)}
+.marco3d.modoFiltro .sonrisaEjemplo,.miniatura.modoFiltro .sonrisaMini{filter:saturate(2.2) hue-rotate(-28deg) brightness(1.12)}
+.marco3d.modoFiltro .capaDestellos{opacity:1}
+
+/* Medidor de calidad */
+.calidad{grid-area:calidad;display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:14px 18px;border:1px solid var(--pf-borde);border-radius:18px;background:var(--pf-suave-fondo)}
+.calidad>span:first-child{color:var(--pf-suave);font-size:14px}
+.calidad strong{font-family:var(--fuente-titular),sans-serif;font-size:17px;color:#0b7466;transition:color .3s}
+.calidad strong[data-correcto=false]{color:var(--pf-alerta)}
+.calidadPista{grid-column:1/-1;height:10px;overflow:hidden;border-radius:10px;background:color-mix(in srgb,var(--pf-texto) 9%,transparent)}
+.calidadPista i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#14b39b,#7be3cd);transition:width .7s cubic-bezier(.2,.7,.2,1),background .4s}
+.calidadPista i[data-correcto=false]{background:linear-gradient(90deg,var(--pf-alerta),#eba08f)}
+
+/* Lista de casos */
+.modos{grid-area:modos;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.modo{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:start;gap:14px;width:100%;padding:10px;border:1px solid var(--pf-borde);border-radius:18px;background:var(--pf-suave-fondo);
+  color:var(--pf-texto);font:inherit;text-align:left;cursor:pointer;transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s,background .25s,box-shadow .25s}
+.modo:hover{transform:translateX(4px);border-color:color-mix(in srgb,var(--pf-alerta) 40%,transparent)}
+.modo[data-correcto=true]:hover{border-color:color-mix(in srgb,var(--pf-acento) 45%,transparent)}
+.modo[aria-pressed=true]{border-color:var(--pf-alerta);background:var(--pf-superficie);box-shadow:0 14px 28px -18px #12302c55}
+.modo[data-correcto=true][aria-pressed=true]{border-color:var(--pf-acento)}
+.miniatura{position:relative;display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:radial-gradient(120% 90% at 50% 30%,#fff7f0,#f4d9c9 75%);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.modo[aria-pressed=true] .miniatura{transform:perspective(300px) rotateY(-10deg) scale(1.03)}
+.sonrisaMini{width:84%}
+.modoTexto{display:grid;gap:3px;padding-top:4px;min-width:0}
+.modoTexto strong{display:flex;align-items:center;gap:6px;font-size:15px}
+.modoTexto strong>span{color:var(--pf-alerta)}
+.modoTexto strong>svg{color:var(--pf-acento)}
+.modoTexto small{color:var(--pf-suave);font-size:14px}
+/* "Cómo corregirlo" se despliega al elegir el caso */
+.correccion{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.7,.2,1)}
+.correccion>span{overflow:hidden;display:flex;gap:6px;color:var(--pf-acento-texto);font-size:14px;font-weight:550;line-height:1.45}
+.correccion svg{flex:none;margin-top:3px}
+.modo[aria-pressed=true] .correccion{grid-template-rows:1fr}
+.modo[aria-pressed=true] .correccion>span{padding-top:6px}
+.notaIlustracion{color:var(--pf-suave);font-size:13px}
+
+@keyframes flotar{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes sombraFlota{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.9);opacity:.7}}
+@keyframes destello{from{opacity:.55}to{opacity:0}}
+@keyframes temblor{0%{translate:0 0}25%{translate:2px 1px}50%{translate:-1px -1px}75%{translate:1px -2px}100%{translate:0 0}}
+@media(max-width:1180px){.simulador{grid-template-columns:1fr;grid-template-areas:"escena" "calidad" "modos"}}
+@media(max-width:760px){.modo{grid-template-columns:88px minmax(0,1fr)}.escenario{padding:8px 4px 26px}}
+@media(prefers-reduced-motion:reduce){
+  .marco3d,.sombraSuelo,.flash,.marco3d.modoBorroso .capaSonrisa{animation:none}
+  .marco3d,.capaSonrisa,.capaSombra,.calidadPista i,.modo,.miniatura,.correccion{transition:none}
+}
+
+/* ── Recorrido de tres pasos ────────────────────────────────────────────── */
+.recorrido ol{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0 0;padding:0;list-style:none;counter-reset:paso}
+.recorrido ol::before{content:"";position:absolute;top:21px;left:44px;right:calc(33.33% - 20px);height:2px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--pf-acento) 45%,transparent) 0 6px,transparent 6px 12px)}
+.recorrido li{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 12px}
+.pasoNumero{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--pf-boton);color:#fff;font-family:var(--fuente-titular),sans-serif;font-size:17px;font-weight:700;box-shadow:0 0 0 6px var(--pf-superficie)}
+:global([data-tema="oscuro"]) .pasoNumero{color:#1b1238}
+.pasoIcono{justify-self:start;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--pf-suave-fondo);color:var(--pf-acento)}
+.recorrido li strong{grid-column:1/-1;margin-top:10px;font-size:16px}
+.recorrido li p{grid-column:1/-1;color:var(--pf-suave);font-size:14px;line-height:1.5}
+
+/* ── Cierre ─────────────────────────────────────────────────────────────── */
+.cierre{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 18px 18px 24px;border:1px solid var(--pf-borde);border-radius:22px;background:color-mix(in srgb,var(--pf-superficie) 70%,transparent);backdrop-filter:blur(10px)}
+.cierre p{display:flex;gap:10px;max-width:70ch;color:var(--pf-suave);font-size:14px;line-height:1.5}
+.cierre p svg{flex:none;margin-top:2px;color:var(--pf-acento)}
+.comenzar{display:inline-flex;align-items:center;gap:10px;flex:none;min-height:54px;padding:14px 26px;border:0;border-radius:16px;background:var(--pf-boton);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;
+  box-shadow:0 16px 30px -14px color-mix(in srgb,var(--pf-boton) 80%,transparent);transition:transform .25s var(--pf-curva),box-shadow .25s,background .25s}
+:global([data-tema="oscuro"]) .comenzar{color:#1b1238}
+.comenzar:hover{transform:translateY(-2px);box-shadow:0 22px 36px -16px color-mix(in srgb,var(--pf-boton) 90%,transparent)}
+.comenzar:active{transform:translateY(0) scale(.98)}
+.comenzar svg{transition:transform .25s var(--pf-curva)}
+.comenzar:hover svg{transform:translateX(3px)}
+.cierre[data-completo=true] .comenzar{animation:latido 1.2s var(--pf-curva) 1}
+@keyframes latido{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pf-boton) 50%,transparent)}100%{box-shadow:0 0 0 16px transparent}}
+.preparacion :is(button):focus-visible{outline:3px solid var(--pf-acento)!important;outline-offset:3px!important}
+
+@media(max-width:1180px){.requisitos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .visor{display:none}
+  .listaCabecera{flex-direction:column;align-items:flex-start}
+  .requisito{min-height:0;grid-template-columns:auto 1fr;align-items:center;gap:14px;padding:16px 50px 16px 16px}
+  .dibujo{width:52px;height:52px}
+  .recorrido ol{grid-template-columns:1fr}
+  .recorrido ol::before{top:22px;bottom:22px;left:21px;right:auto;width:2px;height:auto;background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--pf-acento) 45%,transparent) 0 6px,transparent 6px 12px)}
+  .recorrido li strong,.recorrido li p{grid-column:2}
+  .cierre{flex-direction:column;align-items:stretch;padding:18px}
+  .comenzar{justify-content:center}
+}
+@media(max-width:480px){.requisitos{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+  .telefono,.guiaOvalo,.esquina,.escaneo,.nivel i,.confirmacion,.chipLuz,.cierre[data-completo=true] .comenzar{animation:none}
+  .escaneo{display:none}
+  .requisito,.dibujo,.casilla,.medidorValor,.comenzar,.comenzar svg{transition:none}
+}
+@media(max-width:760px){.preparacion header h1{padding-right:0}}

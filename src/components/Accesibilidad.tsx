@@ -8,6 +8,7 @@ import {
 } from "@/lib/accesibilidad/preferencias";
 import styles from "./accesibilidad.module.css";
 
+export const EVENTO_ABRIR_ACCESIBILIDAD = "dentaia:abrir-accesibilidad";
 const Contexto = createContext({ preferencias: PREFERENCIAS_INICIALES });
 export function useAccesibilidad() { return useContext(Contexto); }
 
@@ -92,11 +93,23 @@ export default function Accesibilidad({ children }: { children: ReactNode }) {
   }, [preferencias.guia, preferencias.mascara]);
 
   useEffect(() => { setAbierto(false); }, [ruta]);
+  // Los portales privados abren el panel desde su barra superior, en lugar del botón flotante.
+  const origen = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const abrir = () => { origen.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setAbierto(true); };
+    window.addEventListener(EVENTO_ABRIR_ACCESIBILIDAD, abrir);
+    return () => window.removeEventListener(EVENTO_ABRIR_ACCESIBILIDAD, abrir);
+  }, []);
   useEffect(() => {
     if (abierto && !panel.current?.open) panel.current?.showModal();
     if (!abierto && panel.current?.open) panel.current.close();
   }, [abierto]);
-  const cerrar = useCallback(() => { setAbierto(false); lanzador.current?.focus({ preventScroll: true }); }, []);
+  const cerrar = useCallback(() => {
+    setAbierto(false);
+    const destino = origen.current?.isConnected ? origen.current : lanzador.current;
+    origen.current = null;
+    destino?.focus({ preventScroll: true });
+  }, []);
   const alternar = (clave: Ajuste) => setPreferencias(p => ({ ...p, [clave]: !p[clave] }));
   const moverGuia = (delta: number) => {
     altura.current = Math.max(25, Math.min(window.innerHeight - 25, altura.current + delta));

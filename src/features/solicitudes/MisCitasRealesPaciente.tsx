@@ -51,7 +51,7 @@ export default function MisCitasRealesPaciente() {
     setCancelando(null);
   }
   return <section className={styles.panel} aria-labelledby="citas-reales-titulo">
-    <header><div><span className={styles.etiqueta}>AGENDA REAL</span>
+    <header><div><span className={styles.etiqueta}>Agenda real</span>
       <h2 id="citas-reales-titulo">Mis citas odontológicas</h2>
       <p>Consulta el estado de las solicitudes a profesionales reales. Una solicitud no equivale a una cita confirmada.</p></div>
       <button type="button" disabled={cargando||!!cancelando} onClick={()=>setRevision(v=>v+1)}>Actualizar</button>

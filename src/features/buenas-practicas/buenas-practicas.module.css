@@ -144,3 +144,33 @@
 :global([data-area="Paciente"][data-tema="oscuro"]) .pagina :is(button,a,input):focus-visible{
   outline-color:#d0bdff;
 }
+
+/* El hero es oscuro: la etiqueta necesita un tono claro para mantener el contraste. */
+.heroEtiqueta{color:#d9f1ff;letter-spacing:.08em}
+.heroEtiqueta svg{color:#9fe6f2}
+
+/* Modo oscuro: los textos de apoyo y títulos internos no son tarjetas; sin franjas de fondo. */
+:global([data-area="Paciente"][data-tema="oscuro"]) :is(.controlCarrusel,.extraTitulo,.tipPie)[class]{background:transparent;border-color:transparent;box-shadow:none}
+:global([data-area="Paciente"][data-tema="oscuro"]) .controlCarrusel>span{color:#cdc3e3}
+
+/* ── Rediseño "Porcelana menta": acentos y héroe claro para el portal paciente ── */
+:global([data-area="Paciente"][data-tema="claro"]) .pagina{--violeta:#0f8f7f;--tinta:#12302c}
+:global([data-area="Paciente"]) .pagina{max-width:none}
+:global([data-area="Paciente"]) .hero{border:1px solid var(--h-borde);border-radius:28px;color:var(--h-texto);background:var(--h-fondo);box-shadow:var(--h-sombra)}
+:global([data-area="Paciente"][data-tema="claro"]) .heroBrillo{opacity:.5}
+:global([data-area="Paciente"]) .heroEtiqueta{display:inline-flex;align-items:center;gap:8px;width:max-content;padding:5px 12px 5px 9px;border:1px solid var(--h-vidrio-borde);border-radius:999px;background:var(--h-vidrio);color:var(--h-acento);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+:global([data-area="Paciente"]) .hero h1{font-size:clamp(34px,3.6vw,54px);font-weight:700;letter-spacing:-.035em;line-height:1.02}
+:global([data-area="Paciente"]) .hero h1,:global([data-area="Paciente"]) .hero h1 span{color:var(--h-texto);background:none;-webkit-text-fill-color:currentColor}
+:global([data-area="Paciente"]) .hero p{color:var(--h-suave)}
+:global([data-area="Paciente"]) .botonPrincipal{background:var(--h-boton);color:var(--h-boton-texto);box-shadow:0 12px 24px -12px color-mix(in srgb,var(--h-boton) 70%,transparent);transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s,background .2s}
+:global([data-area="Paciente"]) .botonPrincipal:hover{transform:translateY(-2px);background:var(--h-boton-hover)}
+:global([data-area="Paciente"]) .botonDuracion{border:1px solid var(--h-vidrio-borde);background:var(--h-vidrio);color:var(--h-texto)}
+:global([data-area="Paciente"]) .tarjetaProgreso{--anillo:var(--h-trazo);--anillo-fondo:color-mix(in srgb,var(--h-trazo) 16%,transparent);border:1px solid var(--h-vidrio-borde);background:var(--h-vidrio);color:var(--h-texto);backdrop-filter:blur(8px);box-shadow:0 14px 30px -20px #12302c40}
+:global([data-area="Paciente"]) .tarjetaProgreso :is(strong,b){color:var(--h-texto)}
+:global([data-area="Paciente"]) .tarjetaProgreso span{color:var(--h-suave)}
+:global([data-area="Paciente"]) .progresoAnillo>div{background:#fff;color:var(--h-acento);font-family:var(--fuente-titular),sans-serif}
+:global([data-area="Paciente"][data-tema="oscuro"]) .progresoAnillo>div{background:#2b2448}
+:global([data-area="Paciente"][data-tema="claro"]) .raya{background:linear-gradient(90deg,#0f8f7f,#7be3cd)}
+:global([data-area="Paciente"][data-tema="claro"]) .filtroActivo{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 8px 18px -10px #0f766eaa}
+:global([data-area="Paciente"][data-tema="claro"]) .play{background:#0f766e;box-shadow:0 8px 18px -8px #0f766eaa}
+@media(prefers-reduced-motion:reduce){:global([data-area="Paciente"]) .botonPrincipal{transition:none}}

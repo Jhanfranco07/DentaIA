@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "X-Frame-Options", value: "DENY" },
-        { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(self)" },
+        { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(self)" },
       ],
     }, {
       source: "/mediapipe/1.2.3/runtime/guia.worker.js",

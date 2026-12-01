@@ -8,6 +8,7 @@ import { useSesion } from "@/features/cuenta/useSesion";
 import { validarSolicitud } from "./validaciones";
 import styles from "./solicitudes.module.css";
 import Link from "next/link";
+import { Icono } from "@/components/Identidad";
 import { enlaceSolicitud } from "@/lib/navegacion";
 
 type Odontologo = Pick<
@@ -180,12 +181,19 @@ export default function FormularioSolicitud({ odontologoInicial = "" }: { odonto
   }
 
   return (
-    <section className={styles.tarjeta}>
+    <section className={`${styles.tarjeta} ${styles.tarjetaFormulario}`}>
+      <span className={styles.formularioIcono} aria-hidden="true"><Icono nombre="calendario" size={24} /></span>
       <h2 className={styles.tituloSeccion}>{odontologos.find(d => d.id === odontologoId)?.is_demo === false ? "Solicitar cita odontológica" : "Nueva solicitud de cita"}</h2>
 
       <p className={styles.subtitulo}>
         Selecciona un profesional y una fecha preferida. En perfiles reales, la cita queda pendiente hasta que el odontólogo la confirme.
       </p>
+
+      <ol className={styles.pasosSolicitud} aria-label="Cómo funciona una solicitud">
+        <li><span>1</span>Elige un profesional</li>
+        <li><span>2</span>Propón fecha y hora</li>
+        <li><span>3</span>Espera su respuesta</li>
+      </ol>
 
       <form className={styles.formulario} onSubmit={registrarSolicitud}>
         <div className={styles.grid}>

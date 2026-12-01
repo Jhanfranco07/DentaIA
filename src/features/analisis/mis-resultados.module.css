@@ -1,16 +1,69 @@
-.pagina{display:grid;gap:20px;max-width:1120px;margin:0 auto}.encabezado{padding:clamp(23px,4vw,36px);border:1px solid #17495b;border-radius:19px;background:radial-gradient(ellipse at 100% 0,#24687a 0,transparent 45%),linear-gradient(120deg,#102a43,#155264);color:#fff;box-shadow:0 14px 32px #102a4318}.etiqueta{display:inline-flex;align-items:center;gap:8px;color:#a9ded9;font-size:10px;font-weight:800;letter-spacing:.14em}.encabezado h1{margin:11px 0 8px;color:#fff;font-size:clamp(28px,4vw,38px)}.encabezado p{max-width:68ch;margin:0;color:#d4e7ec;font-size:13px;line-height:1.7}.vacio{display:grid;justify-items:center;gap:12px;padding:clamp(25px,6vw,54px) 22px;text-align:center;border:1px dashed #bdd1da;border-radius:18px;background:#fff;box-shadow:var(--shadow-card)}.icono{display:grid;place-items:center;width:62px;height:62px;border-radius:19px;background:#eaf2ff;color:#275fa4}.estado{color:#08747d;font-size:9px;font-weight:850;letter-spacing:.12em}.vacio h2{margin:0;font-size:clamp(20px,3vw,26px);letter-spacing:-.03em}.vacio p{max-width:62ch;margin:0;color:#607586;font-size:13px;line-height:1.7}.acciones{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:7px}.primario,.secundario{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 15px;border:1px solid transparent;border-radius:10px;font-size:12px;font-weight:750;text-decoration:none}.primario{background:#087f8c;color:#fff}.primario:hover{background:#06636e}.secundario{border-color:#d4e0e6;background:#fff;color:#304c61}.secundario:hover{background:#f1f8f8;border-color:#b4d7d6;color:#075f68}@media(max-width:540px){.pagina{gap:14px}.encabezado{padding:23px 19px}.acciones{display:grid;width:100%}.acciones>*{width:100%}}
+/* Mis resultados · "Porcelana menta": tarjeta de ejemplo 3D, pasos ilustrados e historial con columna lateral. */
+.pagina{
+  --mr-texto:var(--ink,#12302c);--mr-suave:var(--muted,#526a66);--mr-acento:#0f8f7f;--mr-acento-texto:#0b7466;--mr-boton:#0f766e;
+  --mr-superficie:#fff;--mr-suave-fondo:#f3faf7;--mr-borde:#12302c12;--mr-curva:cubic-bezier(.2,.7,.2,1);
+  display:grid;gap:22px;color:var(--mr-texto);
+}
+:global([data-tema="oscuro"]) .pagina{--mr-acento:#c9b6ff;--mr-acento-texto:#d8caff;--mr-boton:#c9b6ff;--mr-superficie:#2b2448;--mr-suave-fondo:#332a55;--mr-borde:#ffffff1a}
 
-/* Aplicación del tema del paciente a superficies existentes. */
+/* ── Tarjeta de ejemplo en 3D ──────────────────────────────────────────── */
+.ejemplo{position:relative;width:min(300px,100%);padding:14px 20px 26px;perspective:900px}
+.ejemploTarjeta{display:grid;gap:14px;padding:16px;border:1px solid #12302c12;border-radius:22px;background:#fffffff2;box-shadow:0 30px 50px -28px #12302c70;
+  transform:rotateY(-16deg) rotateX(8deg);transform-style:preserve-3d;animation:tarjetaEntra 1s var(--mr-curva) .1s both,flotar 6s ease-in-out 1.1s infinite}
+:global([data-tema="oscuro"]) .ejemploTarjeta{background:#2b2448f2;border-color:#ffffff1a}
+.ejemploCabecera{display:flex;align-items:center;gap:6px;color:#0b7466;font-size:13px;font-weight:650}
+.medidores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.medidor{--valor:0;--i:0;position:relative;display:grid;justify-items:center;gap:2px;padding:10px 6px;border-radius:16px;background:#f3faf7}
+:global([data-tema="oscuro"]) .medidor{background:#332a55}
+.medidor svg{width:64px;height:64px;transform:rotate(-90deg)}
+.medidor circle{fill:none;stroke-width:5}
+.medidor circle:first-child{stroke:#14a38f22}
+.medidor circle:last-child{stroke:#14a38f;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--valor));animation:llenar 1.4s var(--mr-curva) calc(.6s + var(--i) * .2s) both}
+.medidor strong{position:absolute;top:31px;font-family:var(--fuente-titular),sans-serif;font-size:15px;color:#12302c}
+:global([data-tema="oscuro"]) .medidor strong{color:#f6f1ff}
+.medidor small{color:#526a66;font-size:12px;font-weight:600}
+.barras{display:grid;gap:6px}
+.barras i{display:block;height:8px;border-radius:8px;background:linear-gradient(90deg,#14a38f55,#14a38f14);transform-origin:left;animation:barra .9s var(--mr-curva) both}
+.barras i:nth-child(1){width:90%;animation-delay:.9s}.barras i:nth-child(2){width:70%;animation-delay:1s}.barras i:nth-child(3){width:46%;animation-delay:1.1s}
+.ejemploChip{position:absolute;right:0;bottom:8px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--h-boton,#0f766e);color:var(--h-boton-texto,#fff);font-size:13px;font-weight:650;box-shadow:0 14px 26px -12px #12302c80;animation:aparecer .5s var(--mr-curva) 1.3s both}
+@keyframes tarjetaEntra{from{opacity:0;transform:rotateY(-40deg) rotateX(18deg) translateY(30px)}}
+@keyframes flotar{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes llenar{from{stroke-dashoffset:100}}
+@keyframes barra{from{transform:scaleX(0)}}
+@keyframes aparecer{from{opacity:0;transform:translateY(8px) scale(.92)}}
 
-:global([data-area="Paciente"][data-tema="oscuro"]) .encabezado{background:linear-gradient(120deg,#291a52,#543089);border-color:#7652a4}
-:global([data-area="Paciente"][data-tema="claro"]) .encabezado{background:linear-gradient(120deg,#124671,#168bc2);border-color:#56b6d5}
-:global([data-area="Paciente"][data-tema="oscuro"]) .vacio{background:#2b2346;border-color:#675786;color:#f5edff}
-:global([data-area="Paciente"][data-tema="oscuro"]) .vacio p{color:#cec4e4}
-:global([data-area="Paciente"][data-tema="oscuro"]) .secundario{background:#3d335b;color:#f4edff;border-color:#745d96}
-:global([data-area="Paciente"][data-tema="oscuro"]) .icono{background:#44316e;color:#dbc9ff}
-:global([data-area="Paciente"][data-tema="oscuro"]) .primario{background:#7049d9}
+/* ── Cómo funciona ─────────────────────────────────────────────────────── */
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none;perspective:1000px}
+.pasos li{--i:0;position:relative;display:grid;align-content:start;gap:8px;padding:22px;border:1px solid var(--mr-borde);border-radius:24px;background:var(--mr-superficie);box-shadow:var(--shadow-card);
+  transition:transform .35s var(--mr-curva),box-shadow .35s,border-color .35s}
+.pasos li:hover{transform:translateY(-4px) rotateX(5deg);border-color:color-mix(in srgb,var(--mr-acento) 40%,transparent);box-shadow:var(--shadow)}
+.pasoIcono{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:linear-gradient(140deg,color-mix(in srgb,var(--mr-acento) 16%,var(--mr-superficie)),var(--mr-suave-fondo));color:var(--mr-acento)}
+.pasoNumero{position:absolute;top:18px;right:20px;color:color-mix(in srgb,var(--mr-acento) 30%,transparent);font-family:var(--fuente-titular),sans-serif;font-size:40px;font-weight:800;line-height:1}
+.pasos strong{margin-top:6px;font-size:17px}
+.pasos p{margin:0;color:var(--mr-suave);font-size:14px;line-height:1.55}
 
+/* ── Historial + columna lateral ───────────────────────────────────────── */
+.distribucion{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:22px;align-items:start}
+.historial{min-width:0}
+.lateral{position:sticky;top:96px;display:grid;gap:10px;padding:22px;border:1px solid var(--mr-borde);border-radius:24px;background:var(--mr-superficie);box-shadow:var(--shadow-card)}
+.lateral h2{margin:0 0 4px;font-size:20px}
+.accion{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px;border:1px solid var(--mr-borde);border-radius:16px;background:var(--mr-suave-fondo);color:var(--mr-texto);text-decoration:none;
+  transition:transform .25s var(--mr-curva),border-color .25s,background .25s}
+.accion:hover{transform:translateX(4px);border-color:color-mix(in srgb,var(--mr-acento) 40%,transparent);background:var(--mr-superficie)}
+.accion>span:first-child{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mr-superficie);color:var(--mr-acento)}
+.accion>span:nth-child(2){display:grid;gap:1px}
+.accion strong{font-size:15px}
+.accion small{color:var(--mr-suave);font-size:13px}
+.accion>svg{color:var(--mr-suave);transition:transform .25s var(--mr-curva)}
+.accion:hover>svg{transform:translateX(3px);color:var(--mr-acento)}
+.consejo{display:flex;gap:10px;margin-top:6px;padding:14px;border-radius:16px;background:color-mix(in srgb,#e0a23a 12%,var(--mr-superficie));color:var(--mr-texto)}
+.consejo svg{flex:none;margin-top:2px;color:#c58a1e}
+.consejo p{margin:0;font-size:14px;line-height:1.5}
+.pagina a:focus-visible{outline:3px solid var(--mr-acento)!important;outline-offset:3px!important}
 
-/* Tema global: superficies y textos de este módulo. */
-:global(html[data-tema="oscuro"]) .secundario{background:#392e59;border-color:#78649e;color:#f5efff}
-:global(html[data-tema="oscuro"]) .estado{color:#d0bdff}
+@media(max-width:1100px){.distribucion{grid-template-columns:1fr}.lateral{position:static}}
+@media(max-width:760px){.pasos{grid-template-columns:1fr}.ejemplo{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .ejemploTarjeta,.medidor circle:last-child,.barras i,.ejemploChip{animation:none}
+  .pasos li,.accion,.accion>svg{transition:none}
+}

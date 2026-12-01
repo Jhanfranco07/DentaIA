@@ -1,5 +1,6 @@
 "use client";
 
+import EncabezadoPortal from "@/components/EncabezadoPortal";
 import Link from "next/link";
 import { guardarPreferenciaAvisos, leerPreferenciaAvisos, leerHorarioAvisos, guardarHorarioAvisos, normalizarHorario, type HorarioAvisos } from "./configuracionAvisos";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -18,6 +19,39 @@ const MOMENTOS = [
   { clave: "daytime", titulo: "Durante el día" },
   { clave: "evening", titulo: "Por la noche" },
 ] as const;
+
+type ClaveMomento = typeof MOMENTOS[number]["clave"];
+
+/** Ícono dibujado para cada momento del día (sustituye los símbolos de texto). */
+function IconoMomento({ clave }: { clave: ClaveMomento }) {
+  return <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {clave === "morning" ? <><circle cx="12" cy="12" r="4.2" /><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" /></>
+      : clave === "daytime" ? <><circle cx="12" cy="12" r="8.6" /><path d="M12 7.2V12l3.2 2" /></>
+      : <path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1Z" />}
+  </svg>;
+}
+
+type AvanceMomento = { clave: ClaveMomento; titulo: string; hechas: number; total: number };
+
+/** Reloj del día en 3D: tres arcos (mañana, día, noche) que se llenan con lo registrado hoy. */
+function RelojDia({ momentos, porcentaje, disponible }: { momentos: AvanceMomento[]; porcentaje: number; disponible: boolean }) {
+  return <div className={styles.reloj} aria-hidden="true">
+    <div className={styles.relojDisco}>
+      <svg viewBox="0 0 120 120" className={styles.relojArcos}>
+        {momentos.map((m, i) => {
+          const lleno = m.total ? (m.hechas / m.total) * 92 : 0;
+          return <g key={m.clave} style={{ "--i": i } as React.CSSProperties}>
+            <circle cx="60" cy="60" r="48" pathLength={300} strokeDasharray="92 208" strokeDashoffset={-(i * 100 + 4)} className={styles.arcoFondo} />
+            <circle cx="60" cy="60" r="48" pathLength={300} strokeDasharray={`${lleno} ${300 - lleno}`} strokeDashoffset={-(i * 100 + 4)} className={styles.arcoLleno} />
+          </g>;
+        })}
+      </svg>
+      <span className={styles.relojCentro}><strong>{disponible ? porcentaje + "%" : "—"}</strong><small>hoy</small></span>
+      {momentos.map((m, i) => <span key={m.clave} className={styles.relojMomento} data-pos={i} data-hecho={m.total > 0 && m.hechas === m.total}><IconoMomento clave={m.clave} /></span>)}
+    </div>
+    <span className={styles.relojSombra} />
+  </div>;
+}
 
 export default function RutinasPaciente() {
   const { usuario } = useSesion();
@@ -78,6 +112,10 @@ export default function RutinasPaciente() {
   const diasCompletos = historial.filter(d => d.progreso && d.progreso.total > 0 && d.progreso.completadas === d.progreso.total).length;
   const progresoHoy = esHoy ? progreso.porcentaje : 0;
   const diasConRegistros = historial.length;
+  const avanceMomentos: AvanceMomento[] = MOMENTOS.map(m => {
+    const actividades = (dia?.actividades ?? []).filter(a => a.time_of_day === m.clave);
+    return { clave: m.clave, titulo: m.titulo, total: actividades.length, hechas: actividades.filter(a => dia?.completadas.includes(a.id)).length };
+  });
 
   async function alternar(actividadId: string, completada: boolean) {
     if (!usuario || !dia?.plan || !esHoy || guardando) return;
@@ -92,20 +130,9 @@ export default function RutinasPaciente() {
   }
 
   return <section className={styles.pagina} aria-labelledby="rutinas-titulo">
-    <header className={styles.encabezado}>
-      <div className={styles.heroTexto}>
-        <span className={styles.etiqueta}><Icono nombre="diente" size={21} /> MI CUIDADO DENTAL</span>
-        <h1 id="rutinas-titulo">Mis rutinas</h1>
-        <p>Registra tus hábitos, sigue tu progreso y accede a guías educativas personalizadas.</p>
-        <p>Las propuestas se activan solo después de tu aceptación y no reemplazan un tratamiento odontológico.</p>
-      </div>
-      <div className={styles.heroIlustracion} aria-hidden="true">
-        <span className={styles.heroDestello}>✧</span>
-        <span className={styles.dienteDecorativo}><Icono nombre="diente" size={106} /></span>
-        <span className={styles.escudoDecorativo}><Icono nombre="escudo" size={54}/></span>
-        <span className={styles.heroDestelloDos}>✦</span>
-      </div>
-    </header>
+    <EncabezadoPortal etiqueta="Mi cuidado dental" icono="escudo" titulo={<span id="rutinas-titulo">Mis rutinas</span>}
+      descripcion="Registra tus hábitos, sigue tu progreso y accede a guías educativas personalizadas. Las propuestas se activan solo después de tu aceptación y no reemplazan un tratamiento odontológico."
+      ilustracion={<RelojDia momentos={avanceMomentos} porcentaje={progresoHoy} disponible={!cargando && esHoy && !!dia?.plan} />} />
 
     <div className={styles.resumen} aria-label="Resumen de actividades">
       <div className={styles.resumenAvance}>
@@ -126,7 +153,7 @@ export default function RutinasPaciente() {
       <div className={styles.principal}>
         <section className={styles.tarjeta} aria-labelledby="rutina-dia-titulo">
           <div className={styles.tituloFila}>
-            <div className={styles.tituloPlan}><span className={styles.planIcono}><Icono nombre="escudo" size={25}/></span><div><span className={styles.sobrelinea}>{dia?.origen === "personalizado" ? "PLAN EDUCATIVO ACEPTADO" : "HÁBITOS PREVENTIVOS"}</span><h2 id="rutina-dia-titulo">{dia?.plan?.title ?? "Rutina del día"}</h2></div></div>
+            <div className={styles.tituloPlan}><span className={styles.planIcono}><Icono nombre="escudo" size={25}/></span><div><span className={styles.sobrelinea}>{dia?.origen === "personalizado" ? "Plan educativo aceptado" : "Hábitos preventivos"}</span><h2 id="rutina-dia-titulo">{dia?.plan?.title ?? "Rutina del día"}</h2></div></div>
             <div className={styles.fechaAcciones}>
             {!esHoy && <button type="button" className={styles.volverHoy} onClick={() => setFecha(hoy)}>Volver a hoy</button>}
             <label className={styles.selectorFecha}>Fecha
@@ -142,7 +169,7 @@ export default function RutinasPaciente() {
                 <div className={styles.barra} role="progressbar" aria-valuemin={0} aria-valuemax={Math.max(progreso.total, 1)} aria-valuenow={progreso.completadas} aria-valuetext={`${progreso.porcentaje}% completado`}><span style={{ width: `${progreso.porcentaje}%` }} /></div>
               </div>
               {esHoy && <div className={styles.siguiente}>
-                <div className={styles.siguienteContenido}><span className={styles.siguienteIcono}><Icono nombre="destello" size={26}/></span><div><span className={styles.sobrelinea}>SIGUIENTE PASO</span>
+                <div className={styles.siguienteContenido}><span className={styles.siguienteIcono}><Icono nombre="destello" size={26}/></span><div><span className={styles.sobrelinea}>Siguiente paso</span>
                   <strong>{siguiente ? siguiente.title : "¡Rutina completada!"}</strong>
                   <p>{siguiente ? "Te quedan " + pendientes.length + " actividades por registrar. Márcalas solo después de realizarlas." : "Todas las actividades de hoy están registradas."}</p>
                 </div></div>
@@ -152,13 +179,14 @@ export default function RutinasPaciente() {
               {MOMENTOS.map(momento => {
                 const actividades = dia.actividades.filter(actividad => actividad.time_of_day === momento.clave);
                 if (!actividades.length) return null;
-                return <section className={styles.grupo} key={momento.clave} aria-labelledby={`grupo-${momento.clave}`}>
-                  <div className={styles.grupoEncabezado}><h3 id={`grupo-${momento.clave}`}><span className={styles.momentoIcono}>{momento.clave==="morning" ? "☀" : momento.clave==="daytime" ? "◷" : "☾"}</span>{momento.titulo}</h3><span className={styles.contadorGrupo}>{actividades.filter(actividad=>dia.completadas.includes(actividad.id)).length} de {actividades.length} completadas</span></div>
+                return <section className={styles.grupo} data-momento={momento.clave} key={momento.clave} aria-labelledby={`grupo-${momento.clave}`}>
+                  <div className={styles.grupoEncabezado}><h3 id={`grupo-${momento.clave}`}><span className={styles.momentoIcono}><IconoMomento clave={momento.clave} /></span>{momento.titulo}</h3><span className={styles.contadorGrupo}>{actividades.filter(actividad=>dia.completadas.includes(actividad.id)).length} de {actividades.length} completadas</span></div>
                   <ul>{actividades.map(actividad => {
                     const marcada = dia.completadas.includes(actividad.id);
                     return <li key={actividad.id} className={marcada ? styles.actividadHecha : styles.actividad}>
                       <label><input type="checkbox" checked={marcada} disabled={!esHoy || !!guardando || cargando}
                         onChange={evento => void alternar(actividad.id, evento.target.checked)} aria-label={`${marcada ? "Desmarcar" : "Marcar"}: ${actividad.title}`} />
+                        <span className={styles.casilla} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
                         <span className={styles.actividadTexto}><strong>{actividad.title}</strong><span>{actividad.description}</span></span>
                       </label>
                       {guiaPorActividad(actividad.activity_key) && <Link className={styles.enlaceGuia} href={"/buenas-practicas?guia=" + guiaPorActividad(actividad.activity_key)}>Consultar guía ↗</Link>}
@@ -171,13 +199,14 @@ export default function RutinasPaciente() {
         </section>
         <SeguimientoRutinasPaciente />
         <section className={styles.ajustesAvisos} aria-labelledby="avisos-rutina-titulo">
+          <span className={styles.avisosIcono} aria-hidden="true"><Icono nombre="destello" size={22} /></span>
           <div><h2 id="avisos-rutina-titulo">Avisos de Denti</h2>
             <p>Permite que Denti te salude y recuerde tus actividades cuando utilices DentaIA. No enviamos notificaciones fuera de la aplicación.</p>
           </div>
           <label><input type="checkbox" checked={avisosHabilitados} onChange={evento => {
             setAvisosHabilitados(evento.target.checked);
             if (usuario?.id) guardarPreferenciaAvisos(usuario.id, evento.target.checked);
-          }} /> Activar avisos flotantes</label>
+          }} /><span className={styles.interruptor} aria-hidden="true"><i /></span> Activar avisos flotantes</label>
           {avisosHabilitados && <div className={styles.horariosAvisos}>
             <p>Configura desde qué hora Denti puede mostrarte recordatorios. Solo aparecen cuando usas DentaIA.</p>
             {([["manana", "Mañana"], ["tarde", "Tarde"], ["noche", "Noche"]] as const).map(([momento, titulo]) => <label key={momento}>{titulo}

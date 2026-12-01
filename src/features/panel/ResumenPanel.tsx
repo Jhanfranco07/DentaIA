@@ -82,7 +82,9 @@ export default function ResumenPanel() {
   }
 
   if (estado.tipo === "cargando") {
-    return <EstadoPanel tipo="cargando" titulo="Cargando tu resumen…" />;
+    return <div className={styles.metricas} role="status" aria-label="Cargando tu resumen…">
+      {[0, 1, 2].map(n => <div key={n} className={`${styles.indicador} ${styles.indicadorCargando}`}><span className={styles.indicadorIcono} /><div><i /><i /></div></div>)}
+    </div>;
   }
 
   if (estado.tipo === "error") {
@@ -99,11 +101,23 @@ export default function ResumenPanel() {
 
   const { fotos, solicitudes, pendientes } = estado.datos;
   return (
-    <section aria-label="Indicadores de tu actividad" className={styles.resumen}>
+    <section aria-label="Indicadores de tu actividad" className={styles.metricasSeccion}>
       <div className={styles.metricas} aria-label="Resumen de tu cuenta">
-        <div className={styles.indicador}><span className={styles.indicadorIcono}><Icono nombre="camara" size={26} /></span><div><span>Fotografías guardadas</span><strong>{fotos}</strong></div></div>
-        <div className={styles.indicador}><span className={styles.indicadorIcono}><Icono nombre="calendario" size={26} /></span><div><span>Solicitudes registradas</span><strong>{solicitudes}</strong></div></div>
-        <div className={styles.indicador}><span className={styles.indicadorIcono}><Icono nombre="reloj" size={26} /></span><div><span>Solicitudes pendientes</span><strong>{pendientes}</strong></div></div>
+        <Link href="/fotografias" className={styles.indicador}>
+          <span className={styles.indicadorIcono}><Icono nombre="camara" size={24} /></span>
+          <div><span>Fotografías guardadas</span><strong>{fotos}</strong><small>{fotos ? "Ver mis fotografías" : "Aún no guardas fotos"}</small></div>
+          <span className={styles.indicadorFlecha} aria-hidden="true"><Icono nombre="flecha" size={16} /></span>
+        </Link>
+        <Link href="/solicitudes" className={styles.indicador}>
+          <span className={styles.indicadorIcono}><Icono nombre="calendario" size={24} /></span>
+          <div><span>Solicitudes registradas</span><strong>{solicitudes}</strong><small>{solicitudes ? "Ver historial" : "Explora odontólogos para empezar"}</small></div>
+          <span className={styles.indicadorFlecha} aria-hidden="true"><Icono nombre="flecha" size={16} /></span>
+        </Link>
+        <Link href="/solicitudes" className={styles.indicador} data-atencion={pendientes > 0}>
+          <span className={styles.indicadorIcono}><Icono nombre="reloj" size={24} /></span>
+          <div><span>Solicitudes pendientes</span><strong>{pendientes}</strong><small>{pendientes ? "Esperan respuesta" : "Todo al día"}</small></div>
+          <span className={styles.indicadorFlecha} aria-hidden="true"><Icono nombre="flecha" size={16} /></span>
+        </Link>
       </div>
     </section>
   );

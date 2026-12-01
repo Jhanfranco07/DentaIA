@@ -1,0 +1,22 @@
+/*
+ * Escena de cada sección del portal paciente.
+ * - Unifica el ancho útil en todas las páginas (antes cada una usaba 1024–1370px y quedaba
+ *   una columna angosta en pantallas anchas).
+ * - Entrada escalonada al navegar. Se usa fill-mode "backwards" para que, al terminar,
+ *   no quede ningún transform activo que rompa elementos position:fixed (cámara, diálogos).
+ */
+.escena{--portal-ancho:1560px;width:100%;min-width:0}
+.escena>*{width:100%;max-width:var(--portal-ancho)!important;margin-inline:auto!important;animation:escenaEntra .52s cubic-bezier(.2,.7,.2,1) backwards}
+.escena>*>*{animation:escenaPieza .62s cubic-bezier(.2,.7,.2,1) backwards}
+.escena>*>*:nth-child(1){animation-delay:.04s}
+.escena>*>*:nth-child(2){animation-delay:.11s}
+.escena>*>*:nth-child(3){animation-delay:.18s}
+.escena>*>*:nth-child(4){animation-delay:.25s}
+.escena>*>*:nth-child(5){animation-delay:.32s}
+.escena>*>*:nth-child(n+6){animation-delay:.38s}
+
+@keyframes escenaEntra{from{opacity:0}}
+@keyframes escenaPieza{from{opacity:0;transform:translateY(14px)}}
+
+@media(prefers-reduced-motion:reduce){.escena>*,.escena>*>*{animation:none}}
+:global(html[data-a11y-movimiento="true"]) .escena>*,:global(html[data-a11y-movimiento="true"]) .escena>*>*{animation:none}

@@ -56,7 +56,7 @@ export default function HistorialVisual({ fecha, hoy, registros, catalogo, histo
     .format(fechaLocal(fechasSemana[3]));
   const proximaSemana = moverDias(primerDia, 7);
   return <aside className={styles.historial} aria-labelledby="historial-titulo">
-    <span className={styles.sobrelinea}><Icono nombre="reporte" size={16} /> SEGUIMIENTO PERSONAL</span>
+    <span className={styles.sobrelinea}><Icono nombre="reporte" size={16} /> Seguimiento personal</span>
     <h2 id="historial-titulo">Historial</h2>
     <p>Consulta y revisa tus actividades recientes.</p>
     <div className={styles.miniCalendario}>

@@ -3,32 +3,25 @@ import FormularioSolicitud from "@/features/solicitudes/FormularioSolicitud";
 import MisSolicitudes from "@/features/solicitudes/MisSolicitudes";
 import styles from "@/features/solicitudes/solicitudes.module.css";
 import AccesoRol from "@/features/autorizacion/AccesoRol";
+import EncabezadoPortal, { accionesEncabezado } from "@/components/EncabezadoPortal";
+import AgendaIlustracion from "@/features/solicitudes/AgendaIlustracion";
 
 export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ odontologo?: string }> }) {
   const { odontologo } = await searchParams;
   return <AccesoRol rolesRequeridos={["paciente"]} modulo="las solicitudes del paciente">
     <section className={styles.contenedor}>
-      <header className={styles.encabezado}>
-        <p className={styles.etiquetaSuperior}>
-          SOLICITUDES ODONTOLÓGICAS
-        </p>
+      <EncabezadoPortal etiqueta="Solicitudes odontológicas" titulo="Gestiona tus solicitudes" icono="calendario"
+        descripcion="Selecciona un profesional, registra una solicitud de demostración y consulta su estado. Los perfiles son ficticios y no se confirman citas clínicas reales."
+        ilustracion={<AgendaIlustracion />}
+        acciones={<a href="#nueva-solicitud" className={accionesEncabezado.primaria}>Nueva solicitud</a>} />
 
-        <h1 className={styles.titulo}>
-          Gestiona tus solicitudes de orientación
-        </h1>
-
-        <p className={styles.descripcion}>
-          Selecciona un profesional, registra una solicitud
-          de demostración y consulta su estado.
-          Los perfiles son ficticios y no se confirman
-          citas clínicas reales.
-        </p>
-      </header>
-
-      <div className={styles.accionesPagina}><a href="#nueva-solicitud" className={styles.enlaceNuevaSolicitud}>+ Nueva solicitud</a></div>
-      {odontologo && <div id="nueva-solicitud"><FormularioSolicitud odontologoInicial={odontologo} /></div>}
-      <MisSolicitudes />
-      {!odontologo && <div id="nueva-solicitud"><FormularioSolicitud /></div>}
+      <div className={styles.distribucionSolicitudes}>
+        <div className={styles.columnaSolicitudes}><MisSolicitudes /></div>
+        <aside className={styles.columnaFormulario} id="nueva-solicitud" aria-label="Nueva solicitud">
+          {odontologo && <FormularioSolicitud odontologoInicial={odontologo} />}
+          {!odontologo && <FormularioSolicitud />}
+        </aside>
+      </div>
     </section>
   </AccesoRol>;
 }

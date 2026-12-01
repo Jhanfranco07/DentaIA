@@ -42,7 +42,7 @@ export default function ResultadosVisuales({ result, oral, image, smileOverlay, 
   return <div className={styles.dashboard}>
     <header className={styles.intro}>
       <div>
-        <span className={styles.eyebrow}>TU EVALUACIÓN VISUAL</span>
+        <span className={styles.eyebrow}>Tu evaluación visual</span>
         <h1>Resultado de tu sonrisa</h1>
         <p>Dos observaciones independientes, explicadas de forma sencilla.</p>
         <button type="button" onClick={() => compartirOrientacion(result, oral)} style={{ marginTop: 14, borderRadius: 12, padding: "12px 16px", border: "1px solid #087e86", background: "#e7f7f7", color: "#006c74", fontWeight: 700, cursor: "pointer" }}>✦ Consultar al asistente sobre estas observaciones</button>
@@ -53,7 +53,7 @@ export default function ResultadosVisuales({ result, oral, image, smileOverlay, 
     <section className={styles.analysisCard} aria-labelledby="resultado-color-titulo">
       <div className={styles.cardHeading}>
         <span className={styles.number}>01</span>
-        <div><p className={styles.kicker}>TONALIDAD DENTAL</p><h2 id="resultado-color-titulo">Color de tus dientes</h2></div>
+        <div><p className={styles.kicker}>Tonalidad dental</p><h2 id="resultado-color-titulo">Color de tus dientes</h2></div>
         <span className={styles.modelLabel}>Smile V17</span>
       </div>
       <div className={styles.contentGrid}>
@@ -63,7 +63,7 @@ export default function ResultadosVisuales({ result, oral, image, smileOverlay, 
         </figure>
         <div className={styles.findings}>
           <span className={styles.findingsIcon} aria-hidden="true">✦</span>
-          <p className={styles.findingsEyebrow}>RESULTADO PRINCIPAL</p>
+          <p className={styles.findingsEyebrow}>Resultado principal</p>
           <h3>{colorHeading}</h3>
           <p className={styles.description}>{result.status === "not_evaluable" ? "La iluminación o la fotografía no permiten revisar la tonalidad con suficiente claridad." : "Se observan diferencias de color visibles en esta imagen. Las regiones detectadas no equivalen necesariamente a dientes afectados."}</p>
           <div className={styles.stats}>
@@ -83,7 +83,7 @@ export default function ResultadosVisuales({ result, oral, image, smileOverlay, 
     <section className={styles.analysisCard} aria-labelledby="resultado-posicion-titulo">
       <div className={styles.cardHeading}>
         <span className={styles.number}>02</span>
-        <div><p className={styles.kicker}>ESTRUCTURA VISIBLE</p><h2 id="resultado-posicion-titulo">Posición y posibles ausencias dentales</h2></div>
+        <div><p className={styles.kicker}>Estructura visible</p><h2 id="resultado-posicion-titulo">Posición y posibles ausencias dentales</h2></div>
         <span className={styles.modelLabel}>Oral Disease Union</span>
       </div>
       <div className={styles.contentGrid}>
@@ -93,7 +93,7 @@ export default function ResultadosVisuales({ result, oral, image, smileOverlay, 
         </figure>
         <div className={styles.findings}>
           <span className={styles.findingsIcon} aria-hidden="true">◎</span>
-          <p className={styles.findingsEyebrow}>OBSERVACIÓN DE POSICIÓN</p>
+          <p className={styles.findingsEyebrow}>Observación de posición</p>
           {oral?.status === "evaluated" ? <>
             <h3>{missing || crowding ? "Encontramos zonas para revisar" : "Sin zonas señaladas por el detector"}</h3>
             <div className={styles.findingList}>
@@ -112,7 +112,7 @@ export default function ResultadosVisuales({ result, oral, image, smileOverlay, 
     </section>
 
     <section className={styles.explanationCard} aria-labelledby="orientacion-titulo" aria-live="polite">
-      <div className={styles.explanationHeader}><div><span className={styles.eyebrow}>INTERPRETACIÓN EDUCATIVA</span><h2 id="orientacion-titulo">Entiende tus resultados</h2></div><span className={styles.modelLabel}>{explanation?.source === "openai" ? "Explicación con IA" : "Orientación"}</span></div>
+      <div className={styles.explanationHeader}><div><span className={styles.eyebrow}>Interpretación educativa</span><h2 id="orientacion-titulo">Entiende tus resultados</h2></div><span className={styles.modelLabel}>{explanation?.source === "openai" ? "Explicación con IA" : "Orientación"}</span></div>
       <p>{explanation?.summary ?? (explaining ? "Estamos preparando una explicación con los datos del análisis…" : "Tu fotografía se ha analizado; consulta las observaciones anteriores.")}</p>
       {explanation?.recommendation && <p>{explanation.recommendation}</p>}
       <div className={styles.educationActions}>

@@ -130,3 +130,19 @@ describe("POST /api/asistente/chat — integración simulada sin secretos", () =
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe("POST /api/asistente/chat — firma para voz natural", () => {
+  it("firma la respuesta solo si ElevenLabs está configurado y nunca con observaciones de fotos", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "");
+    vi.stubGlobal("fetch", vi.fn());
+    const sinVoz = await (await POST(request(body("¿Cómo me cepillo?")))).json();
+    expect(sinVoz.firmaVoz).toBeUndefined();
+    vi.stubEnv("ELEVENLABS_API_KEY", "synthetic-elevenlabs-test-key");
+    const conVoz = await (await POST(request(body("¿Cómo me cepillo?")))).json();
+    expect(conVoz.firmaVoz).toMatch(/^\d{13}\.[A-Za-z0-9_-]{43}$/);
+    const conFoto = await (await POST(request({ pregunta: "¿Qué significa mi resultado?", historial: [], observacion: {
+      evaluable: true, variacionesColor: 1, posiblesAusencias: 0, posiblesApiñamientos: 0,
+    } }))).json();
+    expect(conFoto.firmaVoz).toBeUndefined();
+  });
+});

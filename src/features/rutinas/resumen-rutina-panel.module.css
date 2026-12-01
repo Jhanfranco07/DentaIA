@@ -1,0 +1,39 @@
+.tarjeta{
+  --r-superficie:#fff;--r-borde:#dbe6f2;--r-texto:#14304a;--r-suave:#56708a;
+  --r-acento:#087e8b;--r-acento-suave:#e5f5f4;--r-pista:#e3eef0;
+  display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:18px;
+  padding:20px 22px;border:1px solid var(--r-borde);border-radius:20px;background:var(--r-superficie);color:var(--r-texto);
+  box-shadow:0 6px 18px rgba(30,70,120,.05);
+}
+:global([data-tema="oscuro"]) .tarjeta{--r-superficie:#2b2448;--r-borde:#5a4b7c;--r-texto:#f5f0ff;--r-suave:#cfc5e4;--r-acento:#a68bff;--r-acento-suave:#3d3162;--r-pista:#40355f}
+.tarjeta[data-completa="true"]{background:linear-gradient(110deg,var(--r-acento-suave),var(--r-superficie) 60%)}
+.anillo{position:relative;display:grid;place-items:center;width:64px;height:64px}
+.anillo>svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.pista,.valor{fill:none;stroke-width:6}
+.pista{stroke:var(--r-pista)}
+.valor{stroke:var(--r-acento);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.anillo>span{position:relative;display:grid;place-items:center;color:var(--r-acento);font-size:14px;font-weight:850;letter-spacing:-.02em}
+.texto{display:grid;gap:4px;min-width:0}
+.etiqueta{color:var(--r-acento);font-size:11px;font-weight:850;letter-spacing:.09em;text-transform:uppercase}
+.texto h2{margin:0;color:var(--r-texto);font-size:19px;letter-spacing:-.03em}
+.texto p{margin:0;color:var(--r-suave);font-size:14px;line-height:1.5}
+.barra{height:7px;margin-top:8px;border-radius:99px;background:var(--r-pista);overflow:hidden}
+.barra i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--r-acento),#43b8ab);transition:width .6s ease}
+.actividades{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.actividades li{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 10px 3px 4px;border:1px solid var(--r-borde);border-radius:999px;color:var(--r-suave);font-size:12px;font-weight:650}
+.actividades li>span:first-child{display:grid;place-items:center;width:20px;height:20px;border:1.5px solid var(--r-borde);border-radius:50%;color:#fff}
+.actividades li[data-hecha="true"]{border-color:transparent;background:var(--r-acento-suave);color:var(--r-texto)}
+.actividades li[data-hecha="true"]>span:first-child{border-color:var(--r-acento);background:var(--r-acento)}
+.accion{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--r-acento);color:#fff;font-size:13px;font-weight:750;text-decoration:none;white-space:nowrap;transition:filter .15s}
+.accion:hover{filter:brightness(.92)}
+:global([data-tema="oscuro"]) .accion{color:#1b1238}
+@media(max-width:640px){
+  .tarjeta{grid-template-columns:56px minmax(0,1fr);gap:14px;padding:18px}
+  .anillo{width:56px;height:56px}
+  .anillo>svg{width:56px;height:56px}
+  .accion{grid-column:1/-1;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.valor,.barra i{transition:none}}
+
+/* Etiqueta en frase normal dentro del portal paciente */
+:global([data-area="Paciente"]) .etiqueta{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}

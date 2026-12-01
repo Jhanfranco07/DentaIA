@@ -17,6 +17,17 @@ import Link from "next/link";
 import { Icono } from "@/components/Identidad";
 import MisCitasRealesPaciente from "./MisCitasRealesPaciente";
 
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+/** Ficha de calendario con el día y el mes de la fecha preferida (formato AAAA-MM-DD). */
+function FichaFecha({ fecha, estado }: { fecha: string; estado: string }) {
+  const [, mes, dia] = (fecha ?? "").split("-");
+  const indice = Number(mes) - 1;
+  return <span className={styles.fichaFecha} data-estado={estado} aria-hidden="true">
+    <small>{MESES[indice] ?? "—"}</small><strong>{dia ? Number(dia) : "—"}</strong>
+  </span>;
+}
+
 export default function MisSolicitudes({ compacto = false }: { compacto?: boolean }) {
   const { usuario, cargando: cargandoSesion } = useSesion();
   const usuarioId = usuario?.id;
@@ -101,16 +112,16 @@ export default function MisSolicitudes({ compacto = false }: { compacto?: boolea
     {!compacto && usuarioId && <MisCitasRealesPaciente />}
     <section className={`${styles.tarjeta} ${compacto ? styles.compacto : ""}`} id="mis-solicitudes">
       <header className={styles.encabezadoSolicitudes}>
-        <div><h2 className={styles.tituloSeccion}>Mis solicitudes</h2><p className={styles.subtitulo}>Este listado contiene las solicitudes de demostración; las citas reales se consultan en la sección superior.</p></div>
-        {compacto && <Link className={styles.verTodas} href="/solicitudes">Ver todas <span aria-hidden="true">→</span></Link>}
+        <div><h2 className={styles.tituloSeccion}>Mis solicitudes</h2><p className={styles.subtitulo}>{compacto ? "Tus últimas solicitudes de orientación." : "Este listado contiene las solicitudes de demostración; las citas reales se consultan en la sección superior."}</p></div>
+        {compacto && <Link className={styles.verTodas} href="/solicitudes">Ver todas</Link>}
       </header>
 
       {!compacto && usuarioId && (
         <>
           {resultado && <div className={styles.resumenSolicitudes} aria-label="Resumen de solicitudes demostrativas">
-            <div className={styles.resumenTarjeta}><span>Total de solicitudes</span><strong>{total}</strong><small>Historial registrado</small></div>
-            <div className={styles.resumenTarjeta}><span>Solicitadas</span><strong>{resultado.solicitadas}</strong><small>Sin cita confirmada</small></div>
-            <div className={styles.resumenTarjeta}><span>Canceladas</span><strong>{resultado.canceladas}</strong><small>Solicitudes anuladas</small></div>
+            <div className={styles.resumenTarjeta} style={{ "--parte": 1 } as React.CSSProperties}><span><Icono nombre="reloj-lista" size={18} /> Total de solicitudes</span><strong>{total}</strong><small>Historial registrado</small><i className={styles.resumenBarra} /></div>
+            <div className={styles.resumenTarjeta} style={{ "--parte": total ? resultado.solicitadas / total : 0 } as React.CSSProperties}><span><Icono nombre="reloj" size={18} /> Solicitadas</span><strong>{resultado.solicitadas}</strong><small>Sin cita confirmada</small><i className={styles.resumenBarra} /></div>
+            <div className={styles.resumenTarjeta} data-tono="cancelada" style={{ "--parte": total ? resultado.canceladas / total : 0 } as React.CSSProperties}><span><Icono nombre="cerrar" size={18} /> Canceladas</span><strong>{resultado.canceladas}</strong><small>Solicitudes anuladas</small><i className={styles.resumenBarra} /></div>
           </div>}
           <div className={styles.herramientasSolicitudes}>
             <div className={styles.pestanasSolicitudes} role="group" aria-label="Filtrar solicitudes por estado">
@@ -144,7 +155,7 @@ export default function MisSolicitudes({ compacto = false }: { compacto?: boolea
 
       {!cargando && !error && (!usuarioId || (resultado && total === 0)) && (
         <div className={styles.vacio}>
-          {usuario ? <>{compacto ? "Todavía no tienes solicitudes registradas." : "Todavía no tienes solicitudes. Puedes registrar una desde el formulario."} {compacto && <Link href="/directorio">Explorar odontólogos</Link>}</> : <><p>Inicia sesión para consultar tus solicitudes personales.</p><Link href="/cuenta">Ir a Mi perfil</Link></>}
+          {usuario ? <>{compacto ? "Todavía no tienes solicitudes registradas." : "Todavía no tienes solicitudes. Puedes registrar una desde el formulario."} {compacto && <Link href="/panel/odontologos">Explorar odontólogos</Link>}</> : <><p>Inicia sesión para consultar tus solicitudes personales.</p><Link href="/cuenta">Ir a Mi perfil</Link></>}
         </div>
       )}
 
@@ -157,7 +168,7 @@ export default function MisSolicitudes({ compacto = false }: { compacto?: boolea
           {solicitudes.map((solicitud) => (
             <article key={solicitud.id} className={styles.solicitud}>
               <div className={styles.solicitudCabecera}>
-                <div className={styles.solicitudResumen}><span className={styles.iconoSolicitud}><Icono nombre={solicitud.status === "cancelled" ? "cerrar" : "reloj"} size={16} /></span><div><h3 className={styles.solicitudTitulo}>{solicitud.dentists?.name ?? "Profesional no disponible"}</h3><p>Orientación · <time dateTime={solicitud.preferred_date}>{solicitud.preferred_date}</time>{solicitud.preferred_time ? ` · ${solicitud.preferred_time}` : ""}</p></div></div>
+                <div className={styles.solicitudResumen}><FichaFecha fecha={solicitud.preferred_date} estado={solicitud.status} /><div><h3 className={styles.solicitudTitulo}>{solicitud.dentists?.name ?? "Profesional no disponible"}</h3><p>Orientación · <time dateTime={solicitud.preferred_date}>{solicitud.preferred_date}</time>{solicitud.preferred_time ? ` · ${solicitud.preferred_time}` : ""}</p></div></div>
 
                 <span
                   className={`${styles.estado} ${solicitud.status === "cancelled" ? styles.estadoCancelado : styles.estadoSolicitada}`}

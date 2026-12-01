@@ -11,6 +11,7 @@ import { Icono, Marca, type NombreIcono } from "./Identidad";
 import styles from "./portal-shell.module.css";
 import { useTema } from "./Tema";
 import AsistentePaciente from "@/features/asistente/AsistentePaciente";
+import { EVENTO_ABRIR_ACCESIBILIDAD } from "./Accesibilidad";
 
 export type EnlacePortal = { href: string; etiqueta: string; exacto?: boolean; icono?: NombreIcono; grupo?: string };
 
@@ -135,6 +136,10 @@ export default function PortalShell({ area, descripcion, enlaces, children, most
           <Icono nombre={abierto ? "cerrar" : "menu"} size={20} />
         </button>
         <div className={styles.tituloPagina}><span>{descripcion}</span><strong>{pagina?.etiqueta ?? area}</strong></div>
+        <button type="button" className={styles.botonAccesibilidad} aria-label="Abrir preferencias de accesibilidad" aria-haspopup="dialog" title="Accesibilidad"
+          onClick={() => window.dispatchEvent(new Event(EVENTO_ABRIR_ACCESIBILIDAD))}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="4" r="2" /><path d="M4 8c5 2 11 2 16 0M12 10v5m0 0-4 6m4-6 4 6" /></svg>
+        </button>
         <div className={styles.usuario}><span className={styles.avatar} aria-hidden="true">{nombreUsuario.slice(0, 1).toLocaleUpperCase("es")}</span><span className={styles.usuarioDatos}><strong>{nombreUsuario}</strong><span>{etiquetaRol(roles)}</span></span></div>
         {mostrarCuentaHeader && !enlaces.some(e => e.href === "/cuenta") && <Link href="/cuenta" className={styles.cuenta}><Icono nombre="persona" size={17} /><span>Mi cuenta</span></Link>}
         <button type="button" className={styles.salir} aria-label={saliendo ? "Cerrando sesión" : "Cerrar sesión"} onClick={() => { void cerrarSesion(); }} disabled={saliendo}>
@@ -143,7 +148,7 @@ export default function PortalShell({ area, descripcion, enlaces, children, most
       </header>
       {error && <p className={styles.error} role="alert">{error}</p>}
       <main id="contenido" tabIndex={-1} className={styles.contenido}>{children}</main>
-      {area === "Paciente" && <AsistentePaciente />}
+      {area === "Paciente" && <AsistentePaciente nombre={nombreUsuario} />}
     </div>
   </div>;
 }

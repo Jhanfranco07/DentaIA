@@ -94,7 +94,7 @@ export default function BuenasPracticas() {
     <section className={styles.hero} aria-labelledby="educacion-titulo">
       <div className={styles.heroBrillo} aria-hidden="true" />
       <div className={styles.heroCopy}>
-        <span className={styles.heroEtiqueta}><Icono nombre="diente" size={19} /> BUENAS PRÁCTICAS</span>
+        <span className={styles.heroEtiqueta}><Icono nombre="diente" size={19} /> Buenas prácticas</span>
         <h1 id="educacion-titulo">Aprende a cuidar <span>tu salud bucal</span></h1>
         <p>Conoce hábitos y consejos para mantener una sonrisa saludable. Aprende a tu ritmo, paso a paso.</p>
         <div className={styles.heroAcciones}>
@@ -110,7 +110,7 @@ export default function BuenasPracticas() {
       <div className={styles.tarjetaProgreso}>
         <strong>Tu progreso de aprendizaje</strong>
         <div className={styles.progresoLinea}>
-          <div className={styles.progresoAnillo} style={{background: `conic-gradient(#6155e9 ${porcentaje}%,#d9defc 0)`}}><div>{porcentaje}%</div></div>
+          <div className={styles.progresoAnillo} style={{background: `conic-gradient(var(--anillo,#6155e9) ${porcentaje}%,var(--anillo-fondo,#d9defc) 0)`}}><div>{porcentaje}%</div></div>
           <p><b>{revisadas.length} de {GUIAS_BUCALES.length} guías</b><span>revisadas en esta sesión</span></p>
         </div>
       </div>

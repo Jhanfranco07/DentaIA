@@ -1,37 +1,54 @@
+/* Historial de evaluaciones Premium: compartido por los portales de paciente y odontólogo. */
+.surface{
+  --h-superficie:#ffffff;--h-superficie-2:#f5f9fc;--h-borde:#dbe5f2;--h-texto:#132c4c;--h-suave:#58708b;
+  --h-acento:#087e8b;--h-acento-suave:#e4f5f4;
+  display:grid;gap:14px;padding:clamp(20px,3vw,30px);
+  border:1px solid var(--h-borde);border-radius:22px;background:var(--h-superficie);color:var(--h-texto);
+  box-shadow:0 6px 18px rgba(30,70,120,.05);overflow-wrap:anywhere;
+}
+:global([data-tema="oscuro"]) .surface{--h-superficie:#2b2448;--h-superficie-2:#322a52;--h-borde:#594b7c;--h-texto:#f6f1ff;--h-suave:#cdc3e3;--h-acento:#b9a2ff;--h-acento-suave:#3d3162}
+.surface h2,.surface h3,.surface p{margin:0}
+.surface h2{display:flex;align-items:center;gap:10px;font-size:clamp(20px,2.2vw,24px);font-weight:750;letter-spacing:-.03em}
+.surface h2::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:linear-gradient(140deg,#7b5cf0,#0c8f9a);box-shadow:0 0 0 4px #7b5cf01f}
+.surface h3{font-size:15px}
+.surface p{color:var(--h-suave);font-size:14px;line-height:1.6}
+.surface p[role="status"]{padding:16px 18px;border:1px dashed var(--h-borde);border-radius:14px;background:var(--h-superficie-2);color:var(--h-suave)}
+.surface a{color:var(--h-acento);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
-.surface {
-  display: grid;
-  gap: 1rem;
-  padding: clamp(1rem, 3vw, 1.75rem);
-  border: 1px solid var(--border, #b9cfd7);
-  border-radius: 1rem;
-  background: var(--surface, Canvas);
-  color: var(--text, CanvasText);
-  overflow-wrap: anywhere;
+.evaluations{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.evaluations:empty{display:none}
+.evaluations>li{padding:14px 16px;border:1px solid var(--h-borde);border-radius:16px;background:var(--h-superficie-2);transition:border-color .15s}
+.evaluations>li:hover{border-color:var(--h-acento)}
+.evaluations summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:700}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.check input{width:18px;height:18px;accent-color:var(--h-acento)}
+.detail,.permissions,.comparison,.share{display:grid;gap:10px;margin-block:10px}
+.consent{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--h-borde);border-radius:14px;background:var(--h-superficie)}
+.share label:not(.check){display:grid;gap:6px;font-size:13px;font-weight:700}
+.share select{min-height:44px;padding:8px 12px;border:1px solid var(--h-borde);border-radius:12px;background:var(--h-superficie);color:inherit;font:inherit}
+.button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;justify-self:start;
+  min-height:44px;padding:10px 16px;border:1px solid var(--h-borde);border-radius:12px;
+  background:var(--h-superficie);color:var(--h-texto);font:inherit;font-size:14px;font-weight:750;cursor:pointer;
+  transition:background .15s,border-color .15s;
 }
-.surface h2, .surface h3, .surface p { margin: 0; }
-.surface h3 { font-size: 1rem; }
-.surface a { text-decoration: underline; }
-.evaluations { display: grid; gap: .75rem; list-style: none; margin: 0; padding: 0; }
-.evaluations > li { border: 1px solid var(--border, #b9cfd7); border-radius: .75rem; padding: .8rem; }
-.evaluations summary { cursor: pointer; font-weight: 650; min-height: 2.75rem; align-content: center; }
-.check { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
-.detail, .permissions, .comparison, .share { display: grid; gap: .65rem; margin-block: .7rem; }
-.consent { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
-.share label:not(.check) { display: grid; gap: .3rem; }
-.share select, .button {
-  height: auto;
-  min-height: 2.75rem;
-  padding: .55rem .8rem;
-  border: 1px solid currentColor;
-  border-radius: .65rem;
-  background: var(--surface, Canvas);
-  color: inherit;
-  font: inherit;
-}
-.button { cursor: pointer; justify-self: start; }
-.button:disabled { opacity: .65; cursor: default; }
-.surface :is(button, summary, select, input):focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
-.table { overflow: auto; }
-.table table { border-collapse: collapse; width: 100%; }
-.table :is(td,th) { border-bottom: 1px solid var(--border, #b9cfd7); padding: .5rem; text-align: left; }
+.button:hover:not(:disabled){border-color:var(--h-acento);background:var(--h-acento-suave)}
+.button:disabled{opacity:.6;cursor:default}
+.share .button[type="submit"]{border-color:transparent;background:var(--h-acento);color:#fff}
+.surface :is(button,summary,select,input,a):focus-visible{outline:3px solid var(--h-acento);outline-offset:2px}
+.table{overflow:auto;border:1px solid var(--h-borde);border-radius:14px}
+.table table{border-collapse:collapse;width:100%;font-size:14px}
+.table thead{background:var(--h-superficie-2)}
+.table :is(td,th){padding:10px 12px;border-bottom:1px solid var(--h-borde);text-align:left}
+.table tr:last-child td{border-bottom:0}
+@media(prefers-reduced-motion:reduce){.evaluations>li,.button{transition:none}}
+
+/* Portal paciente "Porcelana menta": el historial se lee como línea de tiempo. */
+:global([data-area="Paciente"][data-tema="claro"]) .surface{--h-superficie:#fff;--h-superficie-2:#f3faf7;--h-borde:#12302c14;--h-texto:#12302c;--h-suave:#526a66;--h-acento:#0b7466;--h-acento-suave:#e2f6f0;border-radius:24px;box-shadow:0 1px 2px #12302c08,0 8px 22px -12px #12302c1c}
+:global([data-area="Paciente"]) .surface h2::before{background:linear-gradient(140deg,#7be3cd,#0f8f7f);box-shadow:0 0 0 4px #14b39b26}
+:global([data-area="Paciente"]) .evaluations{position:relative;padding-left:26px}
+:global([data-area="Paciente"]) .evaluations::before{content:"";position:absolute;top:8px;bottom:8px;left:8px;width:2px;border-radius:2px;background:linear-gradient(#14b39b,#14b39b22)}
+:global([data-area="Paciente"]) .evaluations>li{position:relative;transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s}
+:global([data-area="Paciente"]) .evaluations>li::before{content:"";position:absolute;top:18px;left:-24px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #14b39b;box-shadow:0 0 0 4px #14b39b1f}
+:global([data-area="Paciente"]) .evaluations>li:hover{transform:translateX(3px)}
+@media(prefers-reduced-motion:reduce){:global([data-area="Paciente"]) .evaluations>li{transition:none}}
