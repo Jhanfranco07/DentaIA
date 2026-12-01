@@ -21,6 +21,11 @@ test('DTO solicitudes no contiene datos de contacto ni ID Auth del paciente',()=
  const d=workspaceDto(raw('requests',{membershipId:id(33),professionalId:id(23),items:[{id:id(71),status:'requested',createdAt:'2026-11-03T00:00:00.123456Z',preferredDate:'2026-12-01',preferredTime:null,isDemo:true,contact_email:'NO_DEVOLVER',message:'NO_DEVOLVER',user_id:id(1)}]}),'requests');
  assert.equal(JSON.stringify(d).includes('NO_DEVOLVER'),false);assert.equal(d.data.items.length,1);
 });
+test('DTO solicitudes admite los estados de la modalidad académica y rechaza los desconocidos',()=>{
+ const fila=status=>({id:id(71),status,createdAt:'2026-11-03T00:00:00.123456Z',preferredDate:'2026-12-01',preferredTime:'10:00:00',isDemo:true});
+ for(const status of ['requested','confirmed','declined','completed','cancelled'])assert.equal(workspaceDto(raw('requests',{membershipId:id(33),professionalId:id(23),items:[fila(status)]}),'requests').data.items[0].status,status);
+ for(const status of ['accepted','',null])assert.throws(()=>workspaceDto(raw('requests',{membershipId:id(33),professionalId:id(23),items:[fila(status)]}),'requests'));
+});
 test('DTO rechaza objetos/filas sin contrato y páginas excesivas',()=>{assert.throws(()=>workspaceDto(raw('patients',{membershipId:id(33),items:Array(51).fill({patientId:id(41)})}),'patients'));assert.throws(()=>workspaceDto(raw('patient',{patientId:'otro'}),'patient'));});
 test('lista clínica vacía mantiene contexto y pagina nula',()=>assert.deepEqual(workspaceDto(raw('patients',{membershipId:id(33),items:[]}),'patients').data,{membershipId:id(33),items:[]}));
 function api(result,enabled=true,status){let calls=0;return{calls:()=>calls,api:crearApiClinica({enabled,cursorSecret:'x',cursorTtl:300,autenticar:async()=>status?{ok:false,status}:{ok:true,usuario:{id:id(1),sessionId:id(1001),exp:9999999999,roles:['paciente']},rpc:async()=>{calls++;return{data:result,error:null};}}})};}

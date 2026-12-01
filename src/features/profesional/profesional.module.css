@@ -742,7 +742,8 @@
   font-weight: 700;
 }
 
-.estadoSolicitud[data-estado="cancelled"] {
+.estadoSolicitud[data-estado="cancelled"],
+.estadoSolicitud[data-estado="declined"] {
   background: var(--canvas);
   color: var(--muted);
 }

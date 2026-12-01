@@ -66,9 +66,13 @@ export interface PerfilProfesionalClinico {
   contexts: ContextoClinico[];
 }
 
+// La modalidad académica permite confirmar, rechazar y atender las citas de práctica.
+export const ESTADOS_SOLICITUD_CLINICA = ["requested", "confirmed", "declined", "completed", "cancelled"] as const;
+export type EstadoSolicitudClinica = (typeof ESTADOS_SOLICITUD_CLINICA)[number];
+
 export interface SolicitudProfesionalClinica {
   id: string;
-  status: "requested" | "cancelled";
+  status: EstadoSolicitudClinica;
   createdAt: string;
   preferredDate: string;
   preferredTime: string | null;
@@ -412,7 +416,7 @@ export function parsearSolicitudesProfesionales(
     items: arreglo(datos.items, 50).map((item) => {
       const solicitud = objeto(item);
       if (
-        (solicitud.status !== "requested" && solicitud.status !== "cancelled") ||
+        !ESTADOS_SOLICITUD_CLINICA.includes(solicitud.status as EstadoSolicitudClinica) ||
         solicitud.isDemo !== true ||
         typeof solicitud.preferredDate !== "string" ||
         !FECHA.test(solicitud.preferredDate) ||
@@ -426,7 +430,7 @@ export function parsearSolicitudesProfesionales(
       }
       return {
         id: uuid(solicitud.id)!,
-        status: solicitud.status,
+        status: solicitud.status as EstadoSolicitudClinica,
         createdAt: fecha(solicitud.createdAt)!,
         preferredDate: solicitud.preferredDate,
         preferredTime: solicitud.preferredTime,
