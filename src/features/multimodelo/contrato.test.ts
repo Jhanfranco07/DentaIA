@@ -9,6 +9,8 @@ import { categoriasCubiertasPorSmile, modelosSinResultado, porcentaje, separarHa
 import { PNG_1X1, respuestaSintetica } from "./fixtures/respuesta-sintetica";
 import realAceptada from "./fixtures/real-sintetica-aceptada.json";
 import realRechazada from "./fixtures/real-sintetica-rechazada.json";
+// Respuesta real de Railway (2026-12-01, LesionSeg apagado) para public/demo/cuidado-encias.jpg (dominio público).
+import realRailway from "./fixtures/real-railway-sin-lesionseg.json";
 
 const TODOS: ModulosActivos = { quality: true, toothseg: true, detect: true, fdi: true, depth: false };
 const IMAGEN = { ancho: 1000, alto: 800 };
@@ -262,5 +264,71 @@ describe("presentación", () => {
     expect(porcentaje(0.9991)).toBe("99 %");
     expect(porcentaje(0.5)).toBe("50 %");
     expect(porcentaje(null)).toBe("—");
+  });
+});
+
+describe("respuesta real de Railway con LesionSeg apagado", () => {
+  const real = () => structuredClone(realRailway) as unknown as RespuestaKidsMl;
+  const IMG = { ancho: 1280, alto: 636 };
+
+  it("es válida y LesionSeg no se ejecutó: solo hay copias exactas de RF-DETR en lesion_findings", () => {
+    const r = real();
+    expect(esRespuestaKidsMl(r)).toBe(true);
+    expect(r.processing_time_ms).not.toHaveProperty("dentalesionseg");
+    expect(lesionSegHabilitado(r.model_versions)).toBe(false);
+    expect(r.lesion_findings.length).toBe(r.detections.length);
+    expect(respuestaSinLesionSeg(r, "sin_lesionseg", SOLICITADOS)).toBe(true);
+  });
+
+  it("rechaza cualquier hallazgo que no sea una copia exacta de una detección", () => {
+    const casos: Array<(h: Record<string, unknown>) => void> = [
+      h => { h.source = "dentalesionseg"; },
+      h => { h.bbox = [0, 0, 10, 10]; },
+      h => { h.score = 0.99; },
+      h => { h.lesion_class = "calculus_x"; },
+      h => { h.area_px = 1200; },
+      h => { h.mask = "AAAA"; },
+      h => { h.finding_id = "les_0"; },
+    ];
+    for (const alterar of casos) {
+      const r = real();
+      alterar(r.lesion_findings[0] as Record<string, unknown>);
+      expect(respuestaSinLesionSeg(r, "sin_lesionseg", SOLICITADOS)).toBe(false);
+    }
+    const extra = real();
+    extra.lesion_findings.push({ finding_id: "les_1", source: "dentalesionseg", lesion_class: "caries", bbox: [1, 1, 5, 5], score: 0.9, area_px: 16 });
+    expect(respuestaSinLesionSeg(extra, "sin_lesionseg", SOLICITADOS)).toBe(false);
+  });
+
+  it("rechaza asociaciones de orígenes distintos de DentaDetect y tiempos de LesionSeg", () => {
+    const r = real();
+    r.spatial_associations[0] = { ...r.spatial_associations[0], source: "dentalesionseg" };
+    expect(respuestaSinLesionSeg(r, "sin_lesionseg", SOLICITADOS)).toBe(false);
+    const t = real();
+    t.processing_time_ms = { ...t.processing_time_ms, dentalesionseg: 500 };
+    expect(respuestaSinLesionSeg(t, "sin_lesionseg", SOLICITADOS)).toBe(false);
+  });
+
+  it("proyecta los cuatro modelos, relaciona hallazgos con dientes y no confirma piezas temporales", () => {
+    const a = proyectarAnalisis(real(), IMG, TODOS);
+    expect(a.estado).toBe("completo");
+    expect(a.modelos).toEqual({ quality: "ok", toothseg: "ok", detect: "ok", fdi: "ok" });
+    expect(a.dientes.length).toBe(7);
+    expect(a.hallazgos.length).toBe(8);
+    expect(a.hallazgos.every(h => h.dienteRelacionado !== null)).toBe(true);
+    // El motor propuso 51/53/61... (temporales) con alternativa permanente: nunca se confirma.
+    expect(a.dientes.every(d => d.fdiPropuesto === null && d.ambiguo && d.candidatosFdi.length === 1)).toBe(true);
+    expect(textoFdi(a.dientes[0])).toMatch(/^Sin confirmar: posible [1-4][1-8]$/);
+    expect(a.limitaciones.some(l => l.includes("piezas temporales"))).toBe(true);
+    expect(JSON.stringify(a)).not.toMatch(/lesion_findings|dentalesionseg/);
+  });
+
+  it("alimenta el contrato Premium (DI-214) y el odontograma", () => {
+    const premium = aResultadoPremium(proyectarAnalisis(real(), IMG, TODOS), "real");
+    expect(premium).not.toBeNull();
+    assertPremiumVisionResult(premium);
+    expect(premium!.evaluation.detections.length).toBe(8);
+    const obs = observacionesPremium({ id: "a1", date: "2026-12-01", version: "real", result: premium });
+    expect(obs.map(o => o.label)).toContain("Cálculo dental");
   });
 });

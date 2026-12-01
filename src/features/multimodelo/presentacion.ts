@@ -29,7 +29,9 @@ export const porcentaje = (n: number | null) => (n === null ? "—" : `${Math.mi
 
 export function textoFdi(d: { fdiPropuesto: string | null; candidatosFdi: string[]; ambiguo: boolean }) {
   if (d.fdiPropuesto) return `Pieza candidata ${d.fdiPropuesto}`;
-  if (d.ambiguo) return `Ambigua: ${d.candidatosFdi.join(" o ")}`;
+  if (d.ambiguo && d.candidatosFdi.length === 1) return `Sin confirmar: posible ${d.candidatosFdi[0]}`;
+  if (d.ambiguo && d.candidatosFdi.length > 1) return `Ambigua: ${d.candidatosFdi.join(" o ")}`;
+  if (d.ambiguo) return "Ambigua: sin candidato permanente";
   return "Sin número propuesto";
 }
 

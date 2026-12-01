@@ -176,11 +176,29 @@ export function politicaEjecucion(m: ManifiestoModelos): "sin_lesionseg" | "con_
   return lesionSegHabilitado(m.models) ? "bloqueado" : "sin_lesionseg";
 }
 
+/** Orígenes que identifican a DentaDetect (RF-DETR) en las asociaciones y hallazgos del servicio. */
+const ORIGENES_DETECT = new Set(["rfdetr", "dentadetect"]);
+
+/**
+ * Con LesionSeg apagado, el servicio replica cada detección de RF-DETR en `lesion_findings`
+ * (`source: "rfdetr"`, `finding_id: "det_<instance_id>"`, misma caja, clase y puntuación).
+ * Solo se admite esa copia exacta. Cualquier otra entrada (por ejemplo, de LesionSeg) invalida la respuesta.
+ */
+function esCopiaDeDeteccion(v: unknown, detecciones: RespuestaKidsMl["detections"]) {
+  if (!esRegistro(v) || v.source !== "rfdetr" || typeof v.finding_id !== "string" || !Array.isArray(v.bbox)) return false;
+  if (v.area_px !== null && v.area_px !== undefined) return false;
+  if (Object.keys(v).some(k => !["finding_id", "source", "lesion_class", "bbox", "score", "area_px", "review_status"].includes(k))) return false;
+  const d = detecciones.find(x => `det_${x.instance_id}` === v.finding_id);
+  const bbox = v.bbox as unknown[];
+  return d !== undefined && v.lesion_class === d.class_name && v.score === d.score
+    && bbox.length === 4 && d.bbox.every((n, i) => bbox[i] === n);
+}
+
 /** Comprueba en la respuesta que LesionSeg no se ejecutó (y que no se ejecutó nada no solicitado, si hubo selección). */
 export function respuestaSinLesionSeg(r: RespuestaKidsMl, politica: "sin_lesionseg" | "con_seleccion", solicitados: string[]) {
-  if (r.lesion_findings.length > 0) return false;
+  if (!r.lesion_findings.every(h => esCopiaDeDeteccion(h, r.detections))) return false;
   if (r.processing_time_ms && Object.hasOwn(r.processing_time_ms, "dentalesionseg")) return false;
-  if (r.spatial_associations.some(a => a.source === "dentalesionseg")) return false;
+  if (!r.spatial_associations.every(a => ORIGENES_DETECT.has(a.source))) return false;
   if (politica === "sin_lesionseg") return !lesionSegHabilitado(r.model_versions);
   // Con selección, el servidor debe declarar lo ejecutado y no exceder lo pedido.
   if (!r.executed_modules) return false;
@@ -294,9 +312,11 @@ function fdiDiente(fdi: string | null | undefined, candidatos: string[] | undefi
   const permanentes = [...new Set((candidatos ?? []).filter(c => FDI_PERMANENTE.test(c)))].slice(0, 4);
   const propio = typeof fdi === "string" && FDI_PERMANENTE.test(fdi) ? fdi : null;
   const unicos = [...new Set([...(propio ? [propio] : []), ...permanentes])];
+  // El servicio puede dudar entre una pieza temporal y una permanente (p. ej. 51 o 11): eso también es ambigüedad.
+  const todos = new Set([...(typeof fdi === "string" && FDI.test(fdi) ? [fdi] : []), ...(candidatos ?? []).filter(c => FDI.test(c))]);
   // Ambigüedad: más de un candidato, o el servicio no asignó. Nunca se elige uno automáticamente.
-  if (unicos.length === 1 && propio) return { fdiPropuesto: propio, candidatosFdi: unicos, ambiguo: false };
-  return { fdiPropuesto: null, candidatosFdi: unicos, ambiguo: unicos.length > 1 };
+  if (unicos.length === 1 && propio && todos.size === 1) return { fdiPropuesto: propio, candidatosFdi: unicos, ambiguo: false };
+  return { fdiPropuesto: null, candidatosFdi: unicos, ambiguo: unicos.length > 1 || todos.size > 1 };
 }
 
 const SIN_FDI = { fdiPropuesto: null, candidatosFdi: [] as string[], ambiguo: false };
@@ -361,6 +381,9 @@ export function proyectarAnalisis(
     const fdi = modelos.fdi === "ok" ? fdiDiente(d.fdi, d.fdi_candidates) : SIN_FDI;
     return [{ id: d.instance_id, caja: c, confianza: d.score, mascara: mascaraSegura(d.mask_thumbnail_b64), ...fdi, arcada: arcada(d.arch) }];
   });
+  if (modelos.fdi === "ok" && r.dental_instances.some(d => typeof d.fdi === "string" && FDI.test(d.fdi) && !FDI_PERMANENTE.test(d.fdi))) {
+    limitaciones.push("El motor de numeración propuso piezas temporales; DentaIA solo muestra números permanentes como candidatos sin confirmar.");
+  }
   if (modelos.toothseg === "ok" && r.dental_instances.length > MAX_INSTANCIAS) limitaciones.push(`Solo se muestran ${MAX_INSTANCIAS} dientes segmentados.`);
 
   // Relaciones diente-hallazgo: solo si la asociación espacial funcionó y ambos modelos están bien.
@@ -369,7 +392,7 @@ export function proyectarAnalisis(
   if (ambosOk && !conError("spatial_association")) {
     const ids = new Set(dientes.map(d => d.id));
     for (const a of r.spatial_associations) {
-      if (a.source === "dentadetect" && a.tooth_instance_id !== null && ids.has(a.tooth_instance_id)) relacion.set(a.finding_id, a.tooth_instance_id);
+      if (ORIGENES_DETECT.has(a.source) && a.tooth_instance_id !== null && ids.has(a.tooth_instance_id)) relacion.set(a.finding_id, a.tooth_instance_id);
     }
   } else if (ambosOk) limitaciones.push("No se pudo relacionar cada hallazgo con un diente.");
 

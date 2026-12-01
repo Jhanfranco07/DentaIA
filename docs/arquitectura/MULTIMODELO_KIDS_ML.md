@@ -1,6 +1,6 @@
 # Integración multimodelo DentaIA Kids ML
 
-Estado: **integrado detrás de interruptores apagados por defecto**. Sin despliegue en producción.
+Estado: **integrado detrás de interruptores apagados por defecto y validado con inferencia real** (2026-12-01, con LesionSeg apagado en Railway). Sin despliegue en producción.
 Rama: `feat/integracion-multimodelo-dentaia`. Auditoría: 2026-12-01.
 
 ## 1. Inventario de modelos (servicio desplegado, `GET /v1/models`)
@@ -13,13 +13,13 @@ Rama: `feat/integracion-multimodelo-dentaia`. Auditoría: 2026-12-01.
 | dentafdi (reglas) | Candidatos FDI, nunca asignación confirmada | sí | rules-fdi-v1 | — | propio |
 | dentadepth | **No usado** (forzado a apagado; profundidad relativa, no 3D) | sí | depth-anything-v2-small | — | Apache 2.0 |
 | dentagrowth | Futuro, no usado | sí | rules-growth-v1 | — | propio |
-| dentalesionseg | **Bloqueado** | **sí (activo)** | lesion-v1-imagenet · epoch-0050.pt | c14f5a14 | sin verificar |
+| dentalesionseg | **No se ejecuta** | **no** (`enabled: false` desde el redeploy del 2026-12-01) | — | — | sin verificar |
 
 Dataset de entrenamiento declarado: IOP-Compass (dentición adulta). Sin validación clínica ni pediátrica.
 
 ### Hallazgos de auditoría
 
-1. **LesionSeg está habilitado y se ejecuta en el servicio remoto** (≈530 ms por petición), en contra del handoff (`DENTAIA_ENABLE_LESIONSEG=0`). **La API no permite elegir modelos por solicitud**: las claves desconocidas de `request_data` se ignoran en silencio (verificado con `modules`, `enabled_modules`, `disable_modules`, `include_lesionseg` y un `analysis_mode` inválido). Por eso DentaIA no envía fotos a ese servicio hasta que exista una de las dos salidas descritas en [la propuesta de selección de modelos](../propuestas/kids-ml-seleccion-modulos/README.md): el campo `modules` o un despliegue con LesionSeg apagado.
+1. **Resuelto el 2026-12-01** con `DENTAIA_ENABLE_LESIONSEG=false` y redeploy. Hasta entonces, LesionSeg estaba habilitado y se ejecutaba en el servicio remoto (≈530 ms por petición), en contra del handoff. **La API no permite elegir modelos por solicitud**: las claves desconocidas de `request_data` se ignoran en silencio (verificado con `modules`, `enabled_modules`, `disable_modules`, `include_lesionseg` y un `analysis_mode` inválido). Por eso DentaIA no envía fotos a ese servicio hasta que exista una de las dos salidas descritas en [la propuesta de selección de modelos](../propuestas/kids-ml-seleccion-modulos/README.md): el campo `modules` o un despliegue con LesionSeg apagado.
 2. El servicio ejecuta todos los modelos incluso cuando la calidad es rechazada. DentaIA descarta esas salidas.
 3. La documentación Markdown del handoff no coincide con el OpenAPI real; se usó el OpenAPI desplegado (idéntico al del ZIP, v1.0.0) y respuestas reales.
 4. `/health/ready` responde sin autenticación (el handoff indica lo contrario). No expone datos sensibles.
@@ -98,7 +98,7 @@ Reglas de la proyección (`src/features/multimodelo/contrato.ts`):
 - `src/app/api/premium/multimodelo/route.ts`: ruta.
 - `src/features/planes/catalogo.ts`: función `premium_multimodel_analysis`.
 - `src/features/analisis/AnalisisDental.tsx`: punto de montaje.
-- Pruebas y fixtures (sintéticos y respuestas reales a imágenes sintéticas).
+- Pruebas y fixtures: sintéticos, respuestas reales a imágenes sintéticas y una respuesta real de Railway con LesionSeg apagado.
 
 ## 5. Variables (Vercel, solo servidor)
 
@@ -120,14 +120,82 @@ Nunca con prefijo `NEXT_PUBLIC_`.
 3. `/analisis` → subir foto (sintética o autorizada) → aceptar consentimiento Smile → Analizar.
 4. Debajo del resultado Smile aparece "Análisis por modelos especializados"; aceptar su consentimiento y analizar.
 5. Comprobar: control de calidad, recuadros por diente y por zona, FDI candidatos y ambiguos, limitaciones, versiones y "Pendiente de revisión profesional".
-6. Negativos: cuenta Basic (la tarjeta no aparece; la API responde 403), foto oscura (calidad rechazada sin recuadros), servicio actual de Railway sin selección de modelos (aviso "todavía no permite excluir DentaLesionSeg").
+6. Negativos: cuenta Basic (la tarjeta no aparece; la API responde 403), foto oscura (calidad rechazada sin recuadros), servicio con LesionSeg reactivado y sin selección de modelos (aparece el aviso "todavía no permite excluir DentaLesionSeg").
 7. Arranque en frío: el servicio puede tardar hasta 180 s; la ruta corta a 45 s con un mensaje para reintentar.
 
-## 7. Limitaciones
+## 7. Validación con inferencia real (2026-12-01)
+
+Estado del servicio Railway tras desactivar LesionSeg:
+
+- `/health/live` responde 200.
+- `/health/ready` responde 200 con `models_loaded: true`, tras unos 90 s de arranque en frío.
+- `/v1/models` informa `dentalesionseg enabled: false` y `capabilities: null`, así que la política aplicada es `sin_lesionseg`.
+
+Se usaron tres fotos con licencia documentada en [FOTOGRAFIAS_DEMO.md](../FOTOGRAFIAS_DEMO.md) y SHA-256 verificado:
+
+| Foto | Licencia | Calidad | Quality | ToothSeg | Detect | FDI | Resultado |
+|---|---|---|---|---|---|---|---|
+| `cuidado-encias.jpg` | dominio público | aceptada (100 %) | ok | ok: 7 dientes con máscara | ok: 8 zonas (6 de cálculo, 2 de caries) | ok: 7 candidatos sin confirmar | completo; cada zona queda relacionada con su diente |
+| `cuidado-habitual.jpg` | CC0 | aceptada (99,98 %) | ok | ok: 7 dientes | ok: 1 zona (caries) | ok: 7 candidatos sin confirmar | completo |
+| `atencion-preventiva.jpg` | CC BY-SA 4.0 | rechazada (foto desenfocada) | ok | omitido | omitido | omitido | calidad rechazada; no se dibujan recuadros |
+
+En las tres respuestas, `processing_time_ms` incluye `dentaquality_rules`, `dentaquality_nn`, `dentatoothseg`, `dentadetect`, `spatial_association` y `dentafdi`. **No aparecen `dentalesionseg` ni `dentadepth` en ninguna.** Además, `errors.dentalesionseg` informa "disabled in deployment profile (unverified license)". Con el servicio ya arrancado, cada análisis tarda entre 2,1 y 3,2 s.
+
+También se comprobó el flujo completo (navegador → manejador real → Railway → interfaz) en escritorio (1440 px) y en móvil (390 px). No hay desbordamiento horizontal y la cabecera de consentimiento se envía. Solo se sustituyeron la sesión Supabase, el plan y el limitador, que tienen sus propias pruebas.
+
+El contrato real obligó a tres ajustes:
+
+1. **`lesion_findings` no es exclusivo de LesionSeg.** Con LesionSeg apagado, el servicio copia ahí cada detección de RF-DETR (`source: "rfdetr"`, `finding_id: "det_<instance_id>"`).
+   - La verificación acepta solo copias exactas de una detección: misma clase, caja y puntuación, `area_px: null` y sin campos adicionales.
+   - Cualquier otra entrada, de LesionSeg o de origen desconocido, invalida la respuesta completa.
+   - Las asociaciones solo se aceptan con origen `rfdetr` o `dentadetect`.
+2. **Relaciones diente-hallazgo.** Las asociaciones reales llegan con `source: "rfdetr"`. Antes se descartaban y las zonas se mostraban sin diente.
+3. **Numeración temporal.** El motor FDI clasifica estas fotos de adultos como dentición mixta y propone piezas temporales (51, 53, 61…) con la permanente como alternativa. DentaIA no confirma ninguna pieza: marca el diente como ambiguo, muestra "Sin confirmar: posible 11" y añade una limitación visible.
+
+`fixtures/real-railway-sin-lesionseg.json` contiene la respuesta real de `cuidado-encias.jpg` como prueba de regresión. No incluye datos personales (`image_id: null`).
+
+**Historial Premium y odontograma.** El resultado real se convierte con `aResultadoPremium` y cumple `assertPremiumVisionResult` (`dentaia.premium-vision-result.v1`). A partir de él, `observacionesPremium` genera 8 observaciones del odontograma. La **escritura en el historial sigue denegada**, igual que en `main`, hasta que se apruebe la ingesta HMAC de DI-211 (`premium_visual_evaluation.implemented = false`). No se modificaron políticas RLS, migraciones ni el portal odontológico.
+
+## 8. Licencias y seguridad para el alcance académico
+
+| Componente | Licencia | Uso académico | Uso comercial |
+|---|---|---|---|
+| DentaQuality y DentaToothSeg (pesos y dataset IOP-Compass) | CC BY-NC-SA 4.0 | permitido con atribución | **no**, salvo licencia aparte |
+| DentaDetect (RF-DETR Small) | Apache 2.0 | permitido | permitido (falta revisar el dataset) |
+| DentaFDI y DentaGrowth (reglas propias) | propia | permitido | permitido |
+| DentaDepth (Depth Anything V2 Small) | Apache 2.0 | no se usa | — |
+| DentaLesionSeg | **sin verificar** | **no se ejecuta** | — |
+| Fotos de validación | CC0, dominio público y CC BY-SA 4.0 | permitido con atribución | — |
+
+Conclusión: **la integración es apta para la demostración académica**, siempre con atribución y con el aviso de que no es un diagnóstico. Antes de cualquier uso comercial hacen falta licencias para DentaToothSeg y DentaQuality.
+
+Seguridad del servicio remoto, verificada el 2026-12-01:
+
+- Solo acepta HTTPS; las peticiones HTTP se redirigen con 301.
+- `/v1/models` y `/v1/analyze` responden 401 sin clave o con una clave errónea.
+- No tiene CORS abierto.
+
+Controles del lado de DentaIA:
+
+- La clave solo existe en el servidor, nunca con prefijo `NEXT_PUBLIC_`.
+- La URL se valida como origen HTTPS y las peticiones usan `redirect: "error"`.
+- Cada petición tiene un límite de 45 s y de 6 MB de respuesta.
+- La respuesta se valida de forma estricta y nunca llega cruda al navegador.
+- Antes de enviar la foto se exigen el consentimiento propio, el plan Premium y el limitador compartido.
+- La foto se envía sin EXIF ni datos personales.
+
+Recomendaciones para el equipo ML, que no bloquean la demo:
+
+- Ocultar `/docs` y `/openapi.json` en producción.
+- Añadir HSTS.
+- Comparar el SHA-256 completo de DentaDetect con el de DI-211.
+
+## 9. Limitaciones
 
 - Sin validación clínica ni pediátrica; modelos entrenados con adultos.
 - Hash completo de DentaDetect y la imagen Docker remota no verificados.
-- LesionSeg activo en remoto y sin selección de modelos: DentaIA no puede usar el servicio actual hasta aplicar la opción A o B de la propuesta.
+- LesionSeg queda excluido porque está apagado en el servidor. Si alguien lo reactiva sin que exista selección de modelos, DentaIA deja de enviar fotos automáticamente (política `bloqueado`).
+- El motor FDI propone numeración temporal en fotos de adultos; DentaIA no confirma ningún número de pieza.
 - Licencias no comerciales en ToothSeg y Quality.
 - El arranque en frío de Railway supera el límite de una función de Vercel.
 - Persistencia en historial pendiente de la aprobación de DI-211 (ingesta HMAC).

@@ -11,7 +11,7 @@ Contrato actual: OpenAPI 1.0.0, verificado contra el servicio desplegado el 2026
 - Las claves desconocidas en `request_data` se ignoran en silencio. Probamos `modules`, `enabled_modules`, `disable_modules`, `include_lesionseg` y un `analysis_mode` inválido: en todos los casos `processing_time_ms` incluyó `dentalesionseg`.
 - `GET /v1/models` informa `dentalesionseg: enabled: true`.
 
-Con esa API, la única forma de que LesionSeg no procese una foto de DentaIA es no enviarla. Por eso DentaIA bloquea hoy el análisis multimodelo.
+Con esa API, la única forma de que LesionSeg no procese una foto de DentaIA es no enviarla. **Actualización del 2026-12-01:** el despliegue actual aplicó la opción B (`DENTAIA_ENABLE_LESIONSEG=false`), así que DentaIA ya puede usarlo. La opción A sigue siendo la recomendada, porque permite que Kids y DentaIA compartan servicio sin depender de un interruptor global.
 
 ## Opción A (recomendada): campo opcional `modules`
 
@@ -92,6 +92,6 @@ Está implementado en `src/features/multimodelo/contrato.ts` (`politicaEjecucion
 |---|---|---|
 | `capabilities.module_selection: true` | Envía `modules: [dentaquality, dentatoothseg, dentadetect, dentafdi]` | Exige `executed_modules` sin módulos no pedidos, sin `dentalesionseg` en `processing_time_ms` y sin lesiones |
 | LesionSeg deshabilitado | Envía la solicitud sin selección | Comprueba que LesionSeg no aparece habilitado ni en tiempos ni en hallazgos |
-| LesionSeg habilitado y sin selección (situación actual) | **No envía la foto** | — |
+| LesionSeg habilitado y sin selección | **No envía la foto** | — |
 
 Si una respuesta incumple, DentaIA descarta todo el resultado y bloquea. No basta con ocultar la salida de LesionSeg.
