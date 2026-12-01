@@ -115,6 +115,8 @@ do $$ declare r jsonb := public.gestionar_cita_profesional(public.qa_cita_id(50)
 begin
   if r->'expediente'->>'linked' is distinct from 'true' then raise exception 'QA_CITA: no se vinculó el expediente %', r; end if;
 end $$;
+-- Equivale al COMMIT de PostgREST: los triggers diferidos se ejecutan con el rol del cliente.
+set constraints all immediate;
 reset role;
 do $$ declare record_id uuid;
 begin

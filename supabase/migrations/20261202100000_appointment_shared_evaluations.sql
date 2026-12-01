@@ -239,6 +239,9 @@ begin
   if record_id is null then return jsonb_build_object('linked', false, 'reason', 'record_inactive'); end if;
   expires := least(now() + interval '30 days',
     now() + make_interval(secs => coalesce(nullif(cfg->>'maxGrantSeconds', '')::integer, 2592000)));
+  -- encounter_no_cycles es DEFERRABLE INITIALLY DEFERRED: al COMMIT correría con el rol del cliente
+  -- (sin acceso al esquema clinical). Se evalúa aquí, con los privilegios de esta función.
+  set constraints clinical.encounter_no_cycles immediate;
   insert into clinical.clinical_encounters (id, patient_id, membership_id, attended_at) values (encounter, record_id, membership, attended);
   insert into clinical.clinical_access_grants (id, patient_id, membership_id, purpose, policy_version, expires_at)
     values (grant_id, record_id, membership, cfg->>'purpose', cfg->>'policyVersion', expires);
