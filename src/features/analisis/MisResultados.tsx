@@ -2,6 +2,7 @@ import Link from "next/link";
 import EncabezadoPortal, { accionesEncabezado } from "@/components/EncabezadoPortal";
 import { Icono, type NombreIcono } from "@/components/Identidad";
 import PremiumHistory from "@/features/premium-vision/PremiumHistory";
+import HistorialSmile from "./HistorialSmile";
 import styles from "./mis-resultados.module.css";
 
 /** Tarjeta de ejemplo (no son datos del paciente) que muestra cómo se ve una evaluación. */
@@ -47,7 +48,7 @@ export default function MisResultados() {
     </ol>
 
     <div className={styles.distribucion}>
-      <div className={styles.historial}><PremiumHistory /></div>
+      <div className={styles.historial}><HistorialSmile /><PremiumHistory /></div>
       <aside className={styles.lateral} aria-label="Próximos pasos">
         <h2>Próximos pasos</h2>
         <Link href="/analisis" className={styles.accion}><span><Icono nombre="camara" size={20} /></span><span><strong>Nueva evaluación</strong><small>Sigue la guía de fotografía.</small></span><Icono nombre="flecha" size={17} /></Link>

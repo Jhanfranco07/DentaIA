@@ -15,11 +15,11 @@ export type SmileConsentContract = [
 export type SmileAnalysisContract = [
   Assert<Equal<keyof Tables<"smile_analyses">,
     "analyzed_at" | "consent_id" | "deleted_at" | "deletion_reason" | "educational_explanation"
-    | "engine" | "engine_version" | "explanation_source" | "id" | "original_mime_type"
+    | "engine" | "engine_version" | "explanation_source" | "id" | "operation_id" | "original_mime_type"
     | "original_object_path" | "original_size_bytes" | "overlay_object_path" | "patient_id" | "status" | "technical_result">>,
   Assert<Equal<OptionalKeys<TablesInsert<"smile_analyses">>,
     "analyzed_at" | "deleted_at" | "deletion_reason" | "educational_explanation" | "engine"
-    | "explanation_source" | "id" | "original_mime_type" | "original_object_path"
+    | "explanation_source" | "id" | "operation_id" | "original_mime_type" | "original_object_path"
     | "original_size_bytes" | "overlay_object_path">>,
   Assert<Equal<OptionalKeys<TablesInsert<"smile_analysis_access_grants">>,
     "granted_at" | "id" | "revoked_at">>,
@@ -43,4 +43,5 @@ export type PremiumContract = [
   Assert<Equal<Database["public"]["Functions"]["grant_smile_analysis_access"]["Returns"], string>>,
   Assert<Equal<Database["public"]["Functions"]["revoke_smile_analysis_access"]["Returns"], undefined>>,
   Assert<Equal<Database["public"]["Functions"]["revoke_smile_analysis_consent"]["Returns"], undefined>>,
+  Assert<Equal<Database["public"]["Functions"]["share_smile_analysis_with_clinical_grant"]["Returns"], string>>,
 ];

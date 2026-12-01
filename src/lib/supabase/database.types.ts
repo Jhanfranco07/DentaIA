@@ -532,8 +532,8 @@ export type Database = {
         Relationships: []
       }
       smile_analyses: {
-        Row: { analyzed_at: string; consent_id: string; deleted_at: string | null; deletion_reason: string | null; educational_explanation: Json | null; engine: string; engine_version: string; explanation_source: string | null; id: string; original_mime_type: string | null; original_object_path: string | null; original_size_bytes: number | null; overlay_object_path: string | null; patient_id: string; status: string; technical_result: NonNullable<Json> }
-        Insert: { analyzed_at?: string; consent_id: string; deleted_at?: string | null; deletion_reason?: string | null; educational_explanation?: Json | null; engine?: string; engine_version: string; explanation_source?: string | null; id?: string; original_mime_type?: string | null; original_object_path?: string | null; original_size_bytes?: number | null; overlay_object_path?: string | null; patient_id: string; status: string; technical_result: NonNullable<Json> }
+        Row: { analyzed_at: string; consent_id: string; deleted_at: string | null; deletion_reason: string | null; educational_explanation: Json | null; engine: string; engine_version: string; explanation_source: string | null; id: string; original_mime_type: string | null; original_object_path: string | null; operation_id: string | null; original_size_bytes: number | null; overlay_object_path: string | null; patient_id: string; status: string; technical_result: NonNullable<Json> }
+        Insert: { analyzed_at?: string; consent_id: string; deleted_at?: string | null; deletion_reason?: string | null; educational_explanation?: Json | null; engine?: string; engine_version: string; explanation_source?: string | null; id?: string; original_mime_type?: string | null; original_object_path?: string | null; operation_id?: string | null; original_size_bytes?: number | null; overlay_object_path?: string | null; patient_id: string; status: string; technical_result: NonNullable<Json> }
         Update: Partial<Database["public"]["Tables"]["smile_analyses"]["Insert"]>
         Relationships: [{ foreignKeyName: "smile_analyses_consent_id_fkey"; columns: ["consent_id"]; isOneToOne: false; referencedRelation: "smile_analysis_consents"; referencedColumns: ["id"] }]
       }
@@ -628,6 +628,14 @@ export type Database = {
       grant_smile_analysis_access: {
         Args: { p_analysis_id: string; p_professional_id: string; p_expires_at: string }
         Returns: string
+      }
+      share_smile_analysis_with_clinical_grant: {
+        Args: { p_analysis_id: string; p_clinical_grant_id: string }
+        Returns: string
+      }
+      delete_smile_analysis: {
+        Args: { p_analysis_id: string }
+        Returns: { original?: string | null; overlay?: string | null }
       }
       revoke_smile_analysis_access: {
         Args: { p_grant_id: string }

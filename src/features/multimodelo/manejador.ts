@@ -1,7 +1,9 @@
 import type { VisionAccess } from "../autorizacion/vision-demo.ts";
 import { decidePremiumVisionAuthorization } from "../premium-vision/authorization.ts";
 import type { Plan } from "../planes/catalogo.ts";
-import { proyectarAnalisis, type AnalisisMultimodelo } from "./contrato.ts";
+import { aResultadoPremium, proyectarAnalisis, type AnalisisMultimodelo } from "./contrato.ts";
+import { leerSolicitudGuardado } from "../analisis/smile-persistence.ts";
+import type { PremiumVisionResult } from "../premium-vision/contract.ts";
 import type { ConfiguracionMultimodelo } from "./configuracion.ts";
 import { inspeccionarImagen, MAX_BYTES_MULTIMODELO } from "./imagen.ts";
 import type { ResultadoProveedor } from "./proveedor.ts";
@@ -20,7 +22,20 @@ export type DependenciasMultimodelo = {
   consumirLimite(userId: string): Promise<{ allowed: true } | { allowed: false; status: 429 | 503; retryAfter?: number }>;
   analizar(cfg: Extract<ConfiguracionMultimodelo, { habilitado: true }>, imagen: Parameters<typeof proyectarAnalisis>[1] & { bytes: Uint8Array; mime: "image/jpeg" | "image/png" | "image/webp" }): Promise<ResultadoProveedor>;
   estadoServicio(cfg: Extract<ConfiguracionMultimodelo, { habilitado: true }>): Promise<"listo" | "no_aprobado" | "no_disponible">;
+  /** Historial Premium DI-214: consentimiento longitudinal y guardado firmado del resultado. */
+  historial: {
+    consentimientoResultados(token: string): Promise<string | null>;
+    guardar(contexto: { accessToken: string; userId: string }, evaluacion: {
+      id: string; evaluatedAt: Date; resultConsentId: string; result: PremiumVisionResult; captureProtocol: null;
+    }): Promise<unknown>;
+  };
 };
+
+/** Versión del detector usada para la comparabilidad longitudinal (run + huella de pesos). */
+export function versionDetector(a: AnalisisMultimodelo) {
+  const detector = a.versiones.find(v => v.modulo === "dentadetect");
+  return detector?.ejecucion ? [detector.ejecucion, detector.sha256].filter(Boolean).join("+") : null;
+}
 
 const MENSAJES: Record<string, string> = {
   AUTH_REQUIRED: "Inicia sesión para usar el análisis Premium.",
@@ -30,6 +45,9 @@ const MENSAJES: Record<string, string> = {
   FEATURE_NOT_ENABLED: "El análisis multimodelo no está habilitado en este entorno.",
   PROCESSING_CONSENT_REQUIRED: "Acepta el procesamiento temporal de la fotografía para continuar.",
   CONSENT_UNAVAILABLE: "No pudimos registrar tu consentimiento. Inténtalo de nuevo.",
+  SAVE_REQUEST_INVALID: "La solicitud de guardado no es válida.",
+  HISTORY_CONSENT_REQUIRED: "Autoriza guardar resultados en tu Historial Premium para conservar esta evaluación.",
+  HISTORY_UNAVAILABLE: "No pudimos consultar tu Historial Premium. Inténtalo en unos minutos.",
   RATE_LIMITED: "Has alcanzado el límite temporal de análisis. Inténtalo más tarde.",
   RATE_UNAVAILABLE: "El análisis no está disponible temporalmente.",
   REQUEST_TOO_LARGE: "La fotografía supera 8 MB.",
@@ -100,6 +118,19 @@ export async function solicitarAnalisis(request: Request, deps: DependenciasMult
   const cfg = deps.configuracion();
   if (!cfg.habilitado) return fallo("FEATURE_NOT_ENABLED", 503);
 
+  // Guardado opcional en el historial DI-214; el consentimiento se comprueba antes de gastar el límite.
+  const guardado = leerSolicitudGuardado(request.headers);
+  if ("invalida" in guardado) return fallo("SAVE_REQUEST_INVALID", 400);
+  let contextoGuardado: { token: string; consentimiento: string; operacion: string } | null = null;
+  if (guardado.guardar) {
+    const token = deps.tokenDe(request);
+    if (!token) return fallo("AUTH_REQUIRED", 401);
+    let consentimiento: string | null;
+    try { consentimiento = await deps.historial.consentimientoResultados(token); } catch { return fallo("HISTORY_UNAVAILABLE", 503); }
+    if (!consentimiento) return fallo("HISTORY_CONSENT_REQUIRED", 409);
+    contextoGuardado = { token, consentimiento, operacion: guardado.operacion };
+  }
+
   const limite = await deps.consumirLimite(acceso.userId);
   if (!limite.allowed) {
     return limite.status === 429
@@ -132,5 +163,18 @@ export async function solicitarAnalisis(request: Request, deps: DependenciasMult
     ...proyectarAnalisis(resultado.respuesta, { ancho: info.ancho, alto: info.alto }, cfg.modulos),
     garantiaLesionSeg: resultado.politica,
   };
-  return json({ analisis });
+  if (!contextoGuardado) return json({ analisis });
+  // Solo resultados que DentaDetect produjo y que cumplen el contrato v1; nunca se fabrica una evaluación.
+  const premium = aResultadoPremium(analisis, versionDetector(analisis));
+  if (!premium) return json({ analisis, guardado: null, errorGuardado: "NOT_PERSISTABLE" });
+  try {
+    // La clave de operación es el id de la evaluación: un reintento idéntico no duplica el registro.
+    await deps.historial.guardar({ accessToken: contextoGuardado.token, userId: acceso.userId }, {
+      id: contextoGuardado.operacion, evaluatedAt: new Date(), resultConsentId: contextoGuardado.consentimiento,
+      result: premium, captureProtocol: null,
+    });
+    return json({ analisis, guardado: { id: contextoGuardado.operacion } });
+  } catch {
+    return json({ analisis, guardado: null, errorGuardado: "SAVE_FAILED" });
+  }
 }

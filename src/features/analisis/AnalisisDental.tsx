@@ -7,16 +7,18 @@ import PreparacionFotografia from "./PreparacionFotografia";
 import { useFotografiaPreparacion } from "./FotografiaPreparacionContexto";
 import { cambioCamaraConfirmado, mensajeErrorCamara, mensajeValidacionFotografia, restriccionesCamara, validarFotografia, type OrientacionCamara } from "./fotografia";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { countReviewRegions, isSmileAnalysisResponse, isSmileExplanation, type SmileExplanation, type SmileResult } from "./smile-contract";
+import { isSmileAnalysisResponse, isSmileExplanation, type SmileExplanation, type SmileResult } from "./smile-contract";
+import { fallbackExplanation } from "./explicacion-plantilla";
 import { usePlanPaciente } from "@/features/planes/usePlanPaciente";
-import { regionConAmarillo } from "./explicacion-color";
 import styles from "./analisis-dental.module.css";
 import ResultadosVisuales from "./ResultadosVisuales";
 import CamaraDental from "./guia/CamaraDental";
 import AnalisisMultimodelo from "@/features/multimodelo/AnalisisMultimodelo";
 import { categoriasCubiertasPorSmile } from "@/features/multimodelo/presentacion";
+import { CABECERA_GUARDAR, CABECERA_OPERACION, SMILE_STORAGE_CONSENT_VERSION } from "./smile-persistence";
 
 type Fase = "preparacion" | "carga" | "analizando" | "resultado" | "detalle";
+type Guardado = { kind: "no_solicitado" } | { kind: "guardado"; reutilizado: boolean } | { kind: "error" };
 type SesionCamara = { id: number; flujo: MediaStream; orientacion: OrientacionCamara; alternable: boolean };
 const PASOS = ["Preparación", "Carga", "Análisis", "Resultado"] as const;
 
@@ -35,27 +37,6 @@ function pasoActual(fase: Fase) {
   if (fase === "carga") return 1;
   if (fase === "analizando") return 2;
   return 3;
-}
-
-function fallbackExplanation(result: SmileResult): SmileExplanation {
-  const review = countReviewRegions(result);
-  const variations = result.regions.filter(regionConAmarillo).length;
-  const lighting = result.regions.filter(region => region.evaluable && region.illumination_warning).length;
-  return {
-    summary: result.status === "not_evaluable"
-      ? "No pude evaluar bien la tonalidad de tu sonrisa con esta foto. Prueba otra vez con luz natural, de frente y sin filtros."
-      : variations
-        ? `En esta foto, ${variations} ${variations === 1 ? "región dental muestra" : "regiones dentales muestran"} una tonalidad diferente al resto.`
-        : `Pude revisar ${result.evaluable_regions} regiones dentales y ninguna mostró una diferencia de tonalidad por encima del umbral orientativo.`,
-    observations: [
-      ...(variations ? ["La imagen sugiere una diferencia de color visible; por sí sola no permite saber la causa ni confirmar un problema dental."] : []),
-      ...(lighting ? [`La iluminación, las sombras o los reflejos podrían estar influyendo en ${lighting} ${lighting === 1 ? "región" : "regiones"}.`] : []),
-      ...(!review ? ["Aun así, una fotografía no permite confirmar que todos los dientes estén sanos."] : []),
-    ],
-    recommendation: "Si esa diferencia también se nota en persona, ha cambiado recientemente o te preocupa, conviene que la revise un odontólogo.",
-    disclaimer: "Orientación basada en una fotografía: no es un diagnóstico y las regiones detectadas no equivalen necesariamente a dientes afectados.",
-    source: "template",
-  };
 }
 
 function Stepper({ fase }: { fase: Fase }) {
@@ -79,6 +60,10 @@ export default function AnalisisDental() {
   const [archivo, setArchivo] = useState<File | null>(fotografia);
   const [vista, setVista] = useState("");
   const [consentimiento, setConsentimiento] = useState(false);
+  const [guardar, setGuardar] = useState(false);
+  const [guardado, setGuardado] = useState<Guardado>({ kind: "no_solicitado" });
+  // Clave de operación estable por fotografía: un reintento devuelve la evaluación ya guardada.
+  const operacion = useRef<string | null>(null);
   const [error, setError] = useState("");
   const [resultado, setResultado] = useState<SmileResult | null>(null);
   const [overlay, setOverlay] = useState("");
@@ -149,6 +134,7 @@ export default function AnalisisDental() {
       establecerFotografia(seleccion);
       setArchivo(seleccion);
       setConsentimiento(false);
+      operacion.current = null; setGuardado({ kind: "no_solicitado" });
       setResultado(null); setOverlay(""); setExplicacion(null);
     } catch {
       if (origenCamara === undefined || origenCamara === solicitudCamara.current) {
@@ -260,6 +246,7 @@ export default function AnalisisDental() {
 
   function nuevaFoto() {
     detenerCamara(); limpiarFotografia(); setArchivo(null); setConsentimiento(false); setError("");
+    operacion.current = null; setGuardado({ kind: "no_solicitado" });
     explicacionAbortada.current?.abort(); explicacionSolicitada.current = null; setResultado(null); setOverlay(""); setExplicacion(null); setFase("carga");
   }
 
@@ -272,10 +259,25 @@ export default function AnalisisDental() {
       body.set("file", archivo);
       const { data, error: sessionError } = await getSupabaseBrowserClient().auth.getSession();
       if (sessionError || !data.session?.access_token) throw new Error("Inicia sesión con una cuenta autorizada para usar esta demostración.");
-      const response = await fetch("/api/desarrollo/dentaia-smile", { method: "POST", headers: { Authorization: `Bearer ${data.session.access_token}` }, body, cache: "no-store" });
+      const autorizacion = { Authorization: `Bearer ${data.session.access_token}` };
+      const cabeceras: Record<string, string> = { ...autorizacion };
+      if (guardar) {
+        // Consentimiento explícito de almacenamiento (idempotente) antes de pedir el guardado.
+        const aceptado = await fetch("/api/patient/smile-history", {
+          method: "POST", cache: "no-store", headers: { ...autorizacion, "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "consent_accept", version: SMILE_STORAGE_CONSENT_VERSION, accepted: true }),
+        });
+        if (!aceptado.ok) throw new Error("No pudimos registrar tu autorización para guardar. Desmarca el guardado o inténtalo de nuevo.");
+        operacion.current ??= crypto.randomUUID();
+        cabeceras[CABECERA_GUARDAR] = "1";
+        cabeceras[CABECERA_OPERACION] = operacion.current;
+      }
+      const response = await fetch("/api/desarrollo/dentaia-smile", { method: "POST", headers: cabeceras, body, cache: "no-store" });
       const payload: unknown = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload && typeof payload === "object" && "detail" in payload ? String(payload.detail) : "El servicio de análisis no está disponible.");
       if (!isSmileAnalysisResponse(payload)) throw new Error("El servicio devolvió un resultado Smile inesperado.");
+      const saved = (payload as { saved?: { reused?: boolean } | null }).saved;
+      setGuardado(!guardar ? { kind: "no_solicitado" } : saved ? { kind: "guardado", reutilizado: saved.reused === true } : { kind: "error" });
       // El análisis de posición (oral_analysis) se ignora: se retiró de la interfaz.
       setResultado(payload.result); setOverlay(payload.overlay_url ?? ""); setFase("resultado"); void explicar(payload.result);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo analizar la fotografía."); }
@@ -325,7 +327,8 @@ export default function AnalisisDental() {
           <article className={styles.preview}><h2><Icono nombre="imagen" size={20} /> Vista previa</h2>{vista ? <><img src={vista} alt="Vista previa local de la sonrisa" /><button type="button" onClick={() => { setArchivo(null); limpiarFotografia(); setConsentimiento(false); }} aria-label="Eliminar fotografía"><Icono nombre="cerrar" size={19} /></button></> : <p>Aún no has seleccionado una fotografía.</p>}</article>
         </div>
       </div>
-      <label className={styles.consentimiento}><input type="checkbox" checked={consentimiento} onChange={event => setConsentimiento(event.target.checked)} /><span><strong>Consentimiento de procesamiento</strong> Autorizo el envío temporal de esta fotografía al servicio de análisis. El resultado es temporal y todavía no se guarda en Mis resultados.</span></label>
+      <label className={styles.consentimiento}><input type="checkbox" checked={consentimiento} onChange={event => setConsentimiento(event.target.checked)} /><span><strong>Consentimiento de procesamiento</strong> Autorizo el envío temporal de esta fotografía al servicio de análisis. Si no marco la opción de guardado, el resultado es temporal.</span></label>
+      <label className={styles.consentimiento}><input type="checkbox" checked={guardar} onChange={event => setGuardar(event.target.checked)} /><span><strong>Guardar en Mis resultados (opcional)</strong> Autorizo conservar de forma privada esta fotografía y su resultado orientativo para consultarlos después sin repetir el análisis. Puedo eliminarlos o retirar esta autorización desde Mis resultados.</span></label>
       <div className={styles.acciones}><button type="button" className={styles.secundario} onClick={() => { detenerCamara(); setFase("preparacion"); }}>← Volver</button><button type="button" className={styles.primario} disabled={!archivo || !consentimiento} onClick={() => void analizar()}>Analizar fotografía <Icono nombre="flecha" size={20} /></button></div>
     </div>}
 
@@ -341,6 +344,8 @@ export default function AnalisisDental() {
     </div>}
 
     {fase === "resultado" && resultado && <div className={styles.vistaFlujo} aria-live="polite">
+      {guardado.kind === "guardado" && <aside className={styles.nota} role="status"><Icono nombre="check" size={22} /><p>{guardado.reutilizado ? "Esta evaluación ya estaba guardada." : "Evaluación guardada."} Puedes consultarla cuando quieras en <Link href="/resultados">Mis resultados</Link> sin volver a analizar la fotografía.</p></aside>}
+      {guardado.kind === "error" && <aside className={styles.nota} role="alert"><Icono nombre="alerta" size={22} /><p>El análisis terminó, pero no se pudo guardar en Mis resultados. El resultado sigue disponible en esta pantalla.</p></aside>}
       <ResultadosVisuales result={resultado} image={vista} smileOverlay={overlay} explanation={explicacion} explaining={explicando} plan={plan} onNewPhoto={nuevaFoto} />
       <AnalisisMultimodelo archivo={archivo} vista={vista}
         cubiertasPorSmile={categoriasCubiertasPorSmile({ tonoEvaluado: resultado.status !== "not_evaluable", ausenciasEvaluadas: false })} />

@@ -70,7 +70,8 @@ export function crearApiClinica(deps: DependenciasClinicas) {
       }, trace);
       if (result.denied) return result.denied;
       if (query.action === "list") return response({
-        ok: true, ...historyDto(result.raw.data), inferenceEnabled: PLAN_FEATURES.premium_visual_evaluation.implemented,
+        ok: true, ...historyDto(result.raw.data), // DentaDetect (multimodelo) es el proveedor que hoy alimenta este historial.
+        inferenceEnabled: PLAN_FEATURES.premium_visual_evaluation.implemented || PLAN_FEATURES.premium_multimodel_analysis.implemented,
       }, 200, trace);
       const photo = historyPhoto(result.raw.data);
       const blob = await deps.downloadPremiumPhoto?.(request.headers.get("authorization")!.slice(7), photo);
