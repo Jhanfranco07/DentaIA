@@ -19,6 +19,8 @@ const repoSql = [
   "supabase/migrations/20261117150501_smile_analysis_history_20261117042645.sql",
   "supabase/migrations/20261125061658_di213_odontograma.sql",
   "supabase/tests/di213_odontograma.sql",
+  "supabase/migrations/20261201150000_smile_history_persistence.sql",
+  "supabase/tests/smile_history_persistence.sql",
 ];
 sql.push(...await Promise.all(repoSql.map(read)));
 

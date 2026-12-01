@@ -118,19 +118,20 @@ function dependencias(cambios: Partial<DependenciasMultimodelo> = {}): Dependenc
     configuracion: () => CFG,
     consumirLimite: limite,
     estadoServicio: vi.fn().mockResolvedValue("listo"),
+    historial: { consentimientoResultados: vi.fn().mockResolvedValue("22222222-2222-4222-8222-222222222222"), guardar: vi.fn().mockResolvedValue({ allowed: true }) },
     ...cambios,
     analizar: (cambios.analizar as never) ?? analizar,
     limite: (cambios.consumirLimite as never) ?? limite,
   } as never;
 }
 
-function peticion({ consentimiento = true, cuerpo = JPG as Uint8Array | string, extra = false, url = "https://dentaia.test/api/premium/multimodelo" } = {}) {
+function peticion({ consentimiento = true, cuerpo = JPG as Uint8Array | string, extra = false, url = "https://dentaia.test/api/premium/multimodelo", cabeceras = {} as Record<string, string> } = {}) {
   const form = new FormData();
   form.set("image", new Blob([cuerpo as BlobPart], { type: "image/jpeg" }), "foto.jpg");
   if (extra) form.set("email", "persona@example.test");
   return new Request(url, {
     method: "POST", body: form,
-    headers: { Authorization: "Bearer token", ...(consentimiento ? { [CABECERA_CONSENTIMIENTO]: CONSENTIMIENTO_MULTIMODELO } : {}) },
+    headers: { Authorization: "Bearer token", ...(consentimiento ? { [CABECERA_CONSENTIMIENTO]: CONSENTIMIENTO_MULTIMODELO } : {}), ...cabeceras },
   });
 }
 
@@ -232,5 +233,72 @@ describe("ruta /api/premium/multimodelo", () => {
     expect(await (await get(dependencias({ estadoServicio: vi.fn().mockResolvedValue("no_aprobado") }))).json()).toMatchObject({ disponible: false, motivo: "SERVICE_NOT_APPROVED" });
     const anonimo = dependencias({ autenticar: vi.fn().mockResolvedValue({ allowed: false, status: 401, code: "AUTH_REQUIRED" }) });
     expect((await get(anonimo)).status).toBe(401);
+  });
+});
+
+describe("guardado en el Historial Premium (DI-214) desde DentaDetect", () => {
+  const OPERACION = "33333333-3333-4333-8333-333333333333";
+  const guardar = { "x-dentaia-guardar": "1", "x-dentaia-operacion": OPERACION };
+
+  it("sin solicitud de guardado no consulta ni escribe el historial", async () => {
+    const deps = dependencias();
+    const r = await solicitarAnalisis(peticion(), deps);
+    expect(await r.json()).not.toHaveProperty("guardado");
+    expect(deps.historial.consentimientoResultados).not.toHaveBeenCalled();
+    expect(deps.historial.guardar).not.toHaveBeenCalled();
+  });
+
+  it("guarda el resultado del proveedor con la clave de operación como id y el consentimiento vigente", async () => {
+    const deps = dependencias();
+    const r = await solicitarAnalisis(peticion({ cabeceras: guardar }), deps);
+    expect(r.status).toBe(200);
+    const cuerpo = await r.json();
+    expect(cuerpo.guardado).toEqual({ id: OPERACION });
+    expect(deps.historial.guardar).toHaveBeenCalledTimes(1);
+    const [contexto, evaluacion] = vi.mocked(deps.historial.guardar).mock.calls[0];
+    expect(contexto).toEqual({ accessToken: "token", userId: "11111111-1111-4111-8111-111111111111" });
+    expect(evaluacion).toMatchObject({ id: OPERACION, resultConsentId: "22222222-2222-4222-8222-222222222222", captureProtocol: null });
+    expect(evaluacion.result.schema_version).toBe("dentaia.premium-vision-result.v1");
+    expect(evaluacion.result.provider.id).toBe("rf-detr-premium");
+    expect(evaluacion.result.model.identifier).toBe("dentaia-kids-ml/dentadetect");
+  });
+
+  it("sin consentimiento de resultados responde 409 antes de gastar el límite o llamar al modelo", async () => {
+    const deps = dependencias({ historial: { consentimientoResultados: vi.fn().mockResolvedValue(null), guardar: vi.fn() } });
+    const r = await solicitarAnalisis(peticion({ cabeceras: guardar }), deps);
+    expect(r.status).toBe(409);
+    expect((await r.json()).code).toBe("HISTORY_CONSENT_REQUIRED");
+    expect(deps.limite).not.toHaveBeenCalled();
+    expect(deps.analizar).not.toHaveBeenCalled();
+  });
+
+  it("si el historial no responde falla cerrado con 503 sin analizar", async () => {
+    const deps = dependencias({ historial: { consentimientoResultados: vi.fn().mockRejectedValue(new Error("x")), guardar: vi.fn() } });
+    const r = await solicitarAnalisis(peticion({ cabeceras: guardar }), deps);
+    expect(r.status).toBe(503);
+    expect(deps.analizar).not.toHaveBeenCalled();
+  });
+
+  it("rechaza una clave de operación inválida", async () => {
+    const deps = dependencias();
+    const r = await solicitarAnalisis(peticion({ cabeceras: { "x-dentaia-guardar": "1", "x-dentaia-operacion": "no-es-uuid" } }), deps);
+    expect(r.status).toBe(400);
+    expect(deps.limite).not.toHaveBeenCalled();
+  });
+
+  it("si la escritura firmada falla conserva el análisis y lo indica", async () => {
+    const deps = dependencias({ historial: { consentimientoResultados: vi.fn().mockResolvedValue("22222222-2222-4222-8222-222222222222"), guardar: vi.fn().mockRejectedValue(new Error("PREMIUM_INGEST_REJECTED")) } });
+    const r = await solicitarAnalisis(peticion({ cabeceras: guardar }), deps);
+    const cuerpo = await r.json();
+    expect(r.status).toBe(200);
+    expect(cuerpo.analisis).toBeTruthy();
+    expect(cuerpo).toMatchObject({ guardado: null, errorGuardado: "SAVE_FAILED" });
+  });
+
+  it("no fabrica una evaluación si DentaDetect no produjo resultado", async () => {
+    const deps = dependencias({ configuracion: () => ({ ...CFG, modulos: { ...CFG.modulos, detect: false } }) });
+    const r = await solicitarAnalisis(peticion({ cabeceras: guardar }), deps);
+    expect(await r.json()).toMatchObject({ guardado: null, errorGuardado: "NOT_PERSISTABLE" });
+    expect(deps.historial.guardar).not.toHaveBeenCalled();
   });
 });

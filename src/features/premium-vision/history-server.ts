@@ -19,8 +19,8 @@ type PersistEvaluation = {
 };
 
 /**
- * Integration point for DI-211 after provider validation. There is no HTTP
- * ingestion route and the current inference capability denies this operation.
+ * Integration point for a provider authorized through the premium_visual_evaluation capability.
+ * DentaDetect (multimodelo) authorizes its own capability and calls signAndSavePremiumEvaluation.
  */
 export async function persistPremiumVisionResult(
   request: Request,
@@ -30,8 +30,35 @@ export async function persistPremiumVisionResult(
   const authorization = await authorizePremiumVisionRequest(request, verifyTemporaryConsent);
   if (!authorization.allowed) return authorization;
   const token = getAccessTokenFromRequest(request);
+  if (!token) throw new Error("PREMIUM_INGEST_UNAVAILABLE");
+  return signAndSavePremiumEvaluation({ accessToken: token, userId: authorization.userId }, evaluation);
+}
+
+/** Consentimiento longitudinal vigente para guardar resultados (DI-214), leído con el JWT del paciente. */
+export async function activePremiumResultConsent(accessToken: string): Promise<string | null> {
+  const listed = await createUserScopedSupabaseClient(accessToken).rpc("access_premium_history", { p_action: "list", p_args: {} });
+  const data = listed.data;
+  if (listed.error || !data || Array.isArray(data) || typeof data !== "object" || data.ok !== true) {
+    throw new Error("PREMIUM_HISTORY_UNAVAILABLE");
+  }
+  const page = data.data as { consents?: Record<string, unknown> } | undefined;
+  const id = page?.consents?.premium_history_results;
+  return typeof id === "string" && esUuid(id) ? id : null;
+}
+
+/**
+ * Firma y guarda una evaluación cuyo acceso ya fue autorizado por la ruta que ejecutó el proveedor
+ * (identidad, plan efectivo, capacidad y consentimiento temporal). PostgreSQL vuelve a comprobar la
+ * firma HMAC (Vault), su vigencia, el plan, el titular y los consentimientos; el cliente nunca la recibe.
+ */
+export async function signAndSavePremiumEvaluation(
+  context: { accessToken: string; userId: string },
+  evaluation: PersistEvaluation,
+) {
+  const token = context.accessToken;
+  const authorization = { userId: context.userId };
   const secret = process.env.DENTAIA_PREMIUM_INGEST_HMAC_HEX;
-  if (!token || !secret || !/^[a-f0-9]{64}$/.test(secret)) throw new Error("PREMIUM_INGEST_UNAVAILABLE");
+  if (!token || !esUuid(authorization.userId) || !secret || !/^[a-f0-9]{64}$/.test(secret)) throw new Error("PREMIUM_INGEST_UNAVAILABLE");
   const { id, resultConsentId, result, photo, evaluatedAt, captureProtocol } = evaluation;
   if (!esUuid(id) || !esUuid(resultConsentId)
     || (captureProtocol !== null && captureProtocol !== "frontal_intraoral_v1")) throw new Error("INVALID_PREMIUM_EVALUATION");

@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { MULTIMODELO_SCHEMA, type AnalisisMultimodelo as Analisis, type Caja } from "./contrato";
 import { CABECERA_CONSENTIMIENTO, CONSENTIMIENTO_MULTIMODELO } from "./constantes";
 import { dienteDe, modelosSinResultado, NOMBRE_MODELO, porcentaje, separarHallazgos, TEXTO_ESTADO_MODELO, textoFdi, TITULO_CALIDAD, TITULO_ESTADO } from "./presentacion";
 import type { PremiumVisionCategory } from "../premium-vision/contract";
+import { HISTORY_CONSENT_VERSION } from "../premium-vision/history";
+import { CABECERA_GUARDAR, CABECERA_OPERACION } from "../analisis/smile-persistence";
 import styles from "./multimodelo.module.css";
 
 type Disponibilidad = { kind: "cargando" } | { kind: "oculto" } | { kind: "aviso"; texto: string } | { kind: "listo" };
-type Fase = { kind: "inicio" } | { kind: "enviando" } | { kind: "error"; texto: string } | { kind: "resultado"; analisis: Analisis };
+type Fase = { kind: "inicio" } | { kind: "enviando" } | { kind: "error"; texto: string } | { kind: "resultado"; analisis: Analisis; guardado: "no_solicitado" | "guardado" | "error" | "no_guardable" };
 
 const LADO_MAXIMO = 2048;
 
@@ -35,7 +38,7 @@ async function token() {
   return data.session?.access_token ?? null;
 }
 
-function esAnalisis(v: unknown): v is { analisis: Analisis } {
+function esAnalisis(v: unknown): v is { analisis: Analisis; guardado?: { id: string } | null; errorGuardado?: string } {
   if (!v || typeof v !== "object" || !("analisis" in v)) return false;
   const a = (v as { analisis: Partial<Analisis> }).analisis;
   return !!a && a.schema_version === MULTIMODELO_SCHEMA && Array.isArray(a.dientes) && Array.isArray(a.hallazgos)
@@ -50,6 +53,10 @@ export default function AnalisisMultimodelo({ archivo, vista, cubiertasPorSmile 
   const [disp, setDisp] = useState<Disponibilidad>({ kind: "cargando" });
   const [fase, setFase] = useState<Fase>({ kind: "inicio" });
   const [acepta, setAcepta] = useState(false);
+  const [guardar, setGuardar] = useState(false);
+  // Clave estable por fotografía: es el id de la evaluación DI-214 y hace idempotentes los reintentos.
+  const operacion = useRef<{ archivo: File; id: string } | null>(null);
+  const idGuardar = useId();
   const [capas, setCapas] = useState({ dientes: true, hallazgos: true });
   const [activo, setActivo] = useState<string | null>(null);
   const idConsentimiento = useId();
@@ -83,17 +90,28 @@ export default function AnalisisMultimodelo({ archivo, vista, cubiertasPorSmile 
     try {
       const t = await token();
       if (!t) throw new Error("Inicia sesión para usar el análisis Premium.");
+      const cabeceras: Record<string, string> = { Authorization: `Bearer ${t}`, [CABECERA_CONSENTIMIENTO]: CONSENTIMIENTO_MULTIMODELO };
+      if (guardar) {
+        // Consentimiento longitudinal DI-214 explícito (idempotente) antes de pedir el guardado.
+        const aceptado = await fetch("/api/patient/premium-history", {
+          method: "POST", cache: "no-store", credentials: "same-origin",
+          headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "consent_accept", purpose: "premium_history_results", version: HISTORY_CONSENT_VERSION, accepted: true }),
+        });
+        if (!aceptado.ok) throw new Error("No pudimos registrar tu autorización para guardar en el Historial Premium. Desmarca el guardado o inténtalo de nuevo.");
+        if (operacion.current?.archivo !== archivo) operacion.current = { archivo, id: crypto.randomUUID() };
+        cabeceras[CABECERA_GUARDAR] = "1";
+        cabeceras[CABECERA_OPERACION] = operacion.current.id;
+      }
       const imagen = await prepararImagen(archivo);
       const form = new FormData();
       form.set("image", imagen, "captura.jpg");
-      const r = await fetch("/api/premium/multimodelo", {
-        method: "POST", body: form, cache: "no-store",
-        headers: { Authorization: `Bearer ${t}`, [CABECERA_CONSENTIMIENTO]: CONSENTIMIENTO_MULTIMODELO },
-      });
+      const r = await fetch("/api/premium/multimodelo", { method: "POST", body: form, cache: "no-store", headers: cabeceras });
       const cuerpo: unknown = await r.json().catch(() => null);
       if (!r.ok) throw new Error(cuerpo && typeof cuerpo === "object" && "detail" in cuerpo ? String(cuerpo.detail) : "No se pudo completar el análisis.");
       if (!esAnalisis(cuerpo)) throw new Error("El resultado recibido no es válido y se descartó.");
-      setFase({ kind: "resultado", analisis: cuerpo.analisis });
+      setFase({ kind: "resultado", analisis: cuerpo.analisis,
+        guardado: !guardar ? "no_solicitado" : cuerpo.guardado ? "guardado" : cuerpo.errorGuardado === "NOT_PERSISTABLE" ? "no_guardable" : "error" });
     } catch (causa) {
       setFase({ kind: "error", texto: causa instanceof Error ? causa.message : "No se pudo completar el análisis." });
     }
@@ -119,7 +137,11 @@ export default function AnalisisMultimodelo({ archivo, vista, cubiertasPorSmile 
       {!a && <div className={styles.inicio}>
         <label className={styles.consentimiento} htmlFor={idConsentimiento}>
           <input id={idConsentimiento} type="checkbox" checked={acepta} onChange={e => setAcepta(e.target.checked)} disabled={fase.kind === "enviando"} />
-          <span>Autorizo el envío temporal de esta fotografía, sin mis datos personales, al servicio de modelos de DentaIA. La foto no se guarda y el resultado no se añade a mi historial.</span>
+          <span>Autorizo el envío temporal de esta fotografía, sin mis datos personales, al servicio de modelos de DentaIA. La foto no se guarda.</span>
+        </label>
+        <label className={styles.consentimiento} htmlFor={idGuardar}>
+          <input id={idGuardar} type="checkbox" checked={guardar} onChange={e => setGuardar(e.target.checked)} disabled={fase.kind === "enviando"} />
+          <span>Guardar el resultado en mi Historial Premium (opcional) para compararlo con evaluaciones futuras. Puedo eliminarlo o retirar esta autorización desde Mis resultados.</span>
         </label>
         <button type="button" className={styles.primario} onClick={() => void analizar()} disabled={!archivo || !acepta || fase.kind === "enviando"} aria-busy={fase.kind === "enviando"}>
           {fase.kind === "enviando" ? "Analizando con los modelos…" : "Analizar con modelos Premium"}
@@ -129,6 +151,9 @@ export default function AnalisisMultimodelo({ archivo, vista, cubiertasPorSmile 
       </div>}
 
       {a && <div className={styles.cuerpo} aria-live="polite">
+        {fase.kind === "resultado" && fase.guardado === "guardado" && <p className={styles.nota} role="status">Resultado guardado en tu Historial Premium. Consúltalo y compáralo en <Link href="/resultados">Mis resultados</Link>.</p>}
+        {fase.kind === "resultado" && fase.guardado === "no_guardable" && <p className={styles.nota} role="status">Este resultado no se guardó: el detector no produjo una evaluación utilizable para el historial.</p>}
+        {fase.kind === "resultado" && fase.guardado === "error" && <p className={styles.error} role="alert">El análisis terminó, pero no se pudo guardar en tu Historial Premium.</p>}
         <div className={styles.resumen}>
           <div data-estado={a.calidad.estado}>
             <span>Control de calidad</span>
