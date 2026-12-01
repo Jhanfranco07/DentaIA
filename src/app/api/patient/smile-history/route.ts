@@ -17,13 +17,13 @@ const MAX_BODY = 4096;
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store, private" } });
 const fail = (status: number, code: string) => json({ code }, status);
 
-async function identify(request: Request) {
-  if (new URL(request.url).search) return { error: fail(400, "INVALID_REQUEST") } as const;
+async function identify(request: Request): Promise<{ ok: false; error: Response } | { ok: true; token: string; userId: string }> {
+  if (new URL(request.url).search) return { ok: false, error: fail(400, "INVALID_REQUEST") };
   const access = await authorizeVisionDemoRequest(request.headers);
-  if (!access.allowed) return { error: fail(access.status, access.code) } as const;
+  if (!access.allowed) return { ok: false, error: fail(access.status, access.code) };
   const token = getAccessTokenFromRequest(request);
-  if (!token) return { error: fail(401, "AUTH_REQUIRED") } as const;
-  return { token, userId: access.userId } as const;
+  if (!token) return { ok: false, error: fail(401, "AUTH_REQUIRED") };
+  return { ok: true, token, userId: access.userId };
 }
 
 const exact = (body: Record<string, unknown>, keys: string[]) =>
@@ -31,9 +31,9 @@ const exact = (body: Record<string, unknown>, keys: string[]) =>
 const uuid = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
 
 /** Lectura de Mis resultados: datos ya guardados, sin volver a ejecutar modelos ni APIs externas. */
-export async function GET(request: Request) {
+export async function GET(request: Request): Promise<Response> {
   const who = await identify(request);
-  if ("error" in who) return who.error;
+  if (!who.ok) return who.error;
   try {
     return json(await readMySmileHistory(who.token, who.userId));
   } catch {
@@ -41,9 +41,9 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: Request): Promise<Response> {
   const who = await identify(request);
-  if ("error" in who) return who.error;
+  if (!who.ok) return who.error;
   let body: Record<string, unknown>;
   try {
     const text = await request.text();
