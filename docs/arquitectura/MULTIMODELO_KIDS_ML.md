@@ -198,4 +198,4 @@ Recomendaciones para el equipo ML, que no bloquean la demo:
 - El motor FDI propone numeración temporal en fotos de adultos; DentaIA no confirma ningún número de pieza.
 - Licencias no comerciales en ToothSeg y Quality.
 - El arranque en frío de Railway supera el límite de una función de Vercel.
-- Persistencia en historial pendiente de la aprobación de DI-211 (ingesta HMAC).
+- La persistencia opcional de DentaDetect usa el contrato Premium Vision de DI-214 con consentimiento para guardar resultados. El expediente profesional puede revisar observaciones de evaluaciones explícitamente compartidas con una autorización clínica vigente. El resto de la respuesta multimodelo sigue disponible para la evaluación en curso.

@@ -1,0 +1,52 @@
+.kids-dental { position: relative; min-width: 0; border-radius: 24px; overflow: hidden; background: radial-gradient(circle at 45% 35%, #f6fcfd, #dcecf3 75%); box-shadow: var(--kids-shadow-overlay); font: 600 13px/1.3 var(--kids-font-ui); color: var(--kids-text-primary); }
+.kids-dental-top, .kids-dental-bottom { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; left: 16px; right: 16px; }
+.kids-dental-top { top: 16px; }
+.kids-dental-bottom { bottom: 72px; }
+.kids-dental-notice { padding: 7px 10px; border-radius: 99px; background: #fff4d8; font-size: 11px; }
+.kids-dental-options, .kids-dental-controls { display: flex; gap: 2px; border-radius: 12px; padding: 4px; background: white; box-shadow: var(--kids-shadow-card); }
+.kids-dental button { border: 0; border-radius: 8px; color: var(--kids-text-primary); background: transparent; font-weight: 700; min-height: 32px; padding: 6px 9px; white-space: nowrap; }
+.kids-dental button:hover { background: var(--kids-bg-brand-soft); }
+.kids-dental-options button[aria-pressed="true"] { color: #fff; background: var(--kids-action-primary); }
+.kids-dental-canvas { width: 100%; height: 480px; touch-action: none; }
+.kids-dental-canvas canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.kids-dental-canvas canvas:active { cursor: grabbing; }
+.kids-dental-fallback { display: grid; place-content: center; text-align: center; min-height: 480px; padding: 80px 30px; }
+.kids-dental-fallback p { font-weight: 400; }
+.kids-dental-detail { min-height: 54px; display: flex; align-items: center; gap: 8px; padding: 9px 16px; background: #ffffffd9; }
+.kids-dental-detail select { min-height: 36px; border: 1px solid var(--kids-border-default); border-radius: 8px; background: #fff; color: inherit; padding-inline: 8px; }
+.kids-dental-detail span { font-weight: 500; }
+@media (max-width: 700px) { .kids-dental-top { align-items: flex-start; flex-direction: column; } .kids-dental-bottom { flex-direction: column; align-items: flex-start; bottom: 68px; } .kids-dental-canvas, .kids-dental-fallback { height: 420px; min-height: 420px; } .kids-dental-detail { flex-wrap: wrap; } }
+@media (max-width: 380px) { .kids-dental { font-size: 11px; } .kids-dental-top, .kids-dental-bottom { left: 10px; right: 10px; } .kids-dental button { font-size: 10px; padding-inline: 7px; } }
+.kids-dental-fallback img { display: block; width: min(100%, 400px); height: auto; border-radius: 12px; }
+
+.kids-dental-anatomy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: white;
+  border-bottom: 1px solid #dce8ed;
+}
+.kids-dental-anatomy > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.kids-dental-anatomy button {
+  background: #edf5f7;
+}
+.kids-dental-anatomy button[aria-pressed="true"] {
+  background: #087f8c;
+  color: white;
+}
+.kids-dental-anatomy label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kids-dental-anatomy input {
+  accent-color: #087f8c;
+  max-width: 130px;
+}

@@ -22,7 +22,7 @@ export function entradaOdontograma(body: Record<string, unknown>, id: unknown): 
   if (review !== null) {
     if (!esObjeto(review) || !clavesExactas(review, ["analysisId", "key", "decision"])) throw invalido();
     const { analysisId, key, decision } = review;
-    if (!esUuid(analysisId) || typeof key !== "string" || !/^region:[1-9][0-9]{0,8}$/.test(key)
+    if (!esUuid(analysisId) || typeof key !== "string" || !/^(?:region:[1-9][0-9]{0,8}|detection:(?:0|[1-9][0-9]{0,4}))$/.test(key)
       || (decision !== "accepted" && decision !== "corrected" && decision !== "dismissed")
       || (decision === "dismissed" ? registro !== null : !registro?.note)) throw invalido();
     revision = { analysisId: analysisId.toLowerCase(), key, decision };

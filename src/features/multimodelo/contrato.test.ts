@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assertPremiumVisionResult } from "../premium-vision/contract";
+import { expedienteDto } from "../odontograma/dto";
 import { observacionesPremium } from "../odontograma/observaciones";
 import {
   aResultadoPremium, esManifiestoModelos, esRespuestaKidsMl, lesionSegHabilitado, mascaraSegura, modulosSolicitados,
@@ -226,9 +227,16 @@ describe("reutilización DI-213 / DI-214", () => {
     expect(premium).not.toBeNull();
     expect(() => assertPremiumVisionResult(premium)).not.toThrow();
     expect(premium!.evaluation.detections.map(d => d.category.original_label)).toEqual(["caries", "tooth_discolation"]);
-    const observaciones = observacionesPremium({ id: "e1", date: "2026-12-01T00:00:00.000Z", version: "v1", result: premium });
-    expect(observaciones).toHaveLength(2);
-    expect(observaciones[0].source).toBe("premium-vision");
+    const patientId = "50000000-0000-4000-8000-000000000001";
+    const analysisId = "50000000-0000-4000-8000-000000000002";
+    const chart = expedienteDto({
+      patientId, patientName: null, encounters: [], records: [], reviews: [],
+      analyses: [{ id: analysisId, date: "2026-12-01T00:00:00.000Z", version: "v1", source: "premium-vision", result: premium }],
+    }, patientId);
+    expect(chart.observations).toHaveLength(2);
+    expect(chart.observations[0]).toMatchObject({ analysisId, key: "detection:0", source: "premium-vision" });
+    expect(chart.observations[0]).not.toHaveProperty("tooth");
+    expect(chart.availablePhotos).toEqual([]);
   });
 
   it("con otros modelos fallidos, la evaluación Premium sigue siendo válida y parcial", () => {

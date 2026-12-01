@@ -1,10 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MutableRefObject } from "react";
 import { Arcadas } from "./Arcadas";
 import { ErrorOdontograma, guardarOdontograma, leerOdontograma, verFotografia } from "./cliente";
-import { ARCADA_INFERIOR, ARCADA_SUPERIOR, CATALOGO, FASES, SUPERFICIES, esEstado, superficiesDe, type Estado, type ExpedienteOdontograma, type Fase, type Fdi, type GuardarOdontograma, type Observacion, type Registro, type Superficie } from "./modelo";
+import { ARCADA_INFERIOR, ARCADA_SUPERIOR, CATALOGO, FASES, SUPERFICIES, esEstado, esFdi, superficiesDe, type Estado, type ExpedienteOdontograma, type Fase, type Fdi, type GuardarOdontograma, type Observacion, type Registro, type Superficie } from "./modelo";
 import styles from "./odontograma.module.css";
+
+const DentalViewer = dynamic(() => import("./visor/DentalViewer"), {
+  ssr: false,
+  loading: () => <p role="status">Cargando visor dental…</p>,
+});
 
 const fecha = (value: string) => new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeZone: "America/Lima" }).format(new Date(value));
 const permitirDescartar = () => window.confirm("Hay cambios sin guardar. ¿Quieres descartarlos?");
@@ -22,6 +28,8 @@ export default function OdontogramaClinico({ patientId, membershipId, guard }: {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [tooth, setTooth] = useState<Fdi>(11);
+  const [showViewer, setShowViewer] = useState(false);
+  const [illustrativeTooth, setIllustrativeTooth] = useState<string | null>(null);
   const [encounter, setEncounter] = useState("");
   const [condition, setCondition] = useState<Estado>("caries");
   const [phase, setPhase] = useState<Fase>("hallazgo");
@@ -134,12 +142,14 @@ export default function OdontogramaClinico({ patientId, membershipId, guard }: {
     if (tooth === t || saving || (dirty && !permitirDescartar())) return;
     reset();
     setTooth(t);
+    setIllustrativeTooth(null);
   }
 
   function correct(item: Registro) {
     if (dirty && !permitirDescartar()) return;
     reset();
     setTooth(item.tooth);
+    setIllustrativeTooth(null);
     setEncounter(item.encounterId);
     setReplace(item);
     setCondition(item.condition);
@@ -218,7 +228,7 @@ export default function OdontogramaClinico({ patientId, membershipId, guard }: {
       <h3 id="titulo-odontograma">Odontograma clínico</h3>
       <button type="button" aria-expanded={open} onClick={() => {
         if (open && (saving || (dirty && !permitirDescartar()))) return;
-        if (open) { reset(); setData(null); clearPhoto(); }
+        if (open) { reset(); setData(null); clearPhoto(); setShowViewer(false); setIllustrativeTooth(null); }
         setOpen(!open);
       }}>{open ? "Cerrar odontograma" : "Abrir odontograma"}</button>
     </header>
@@ -229,6 +239,19 @@ export default function OdontogramaClinico({ patientId, membershipId, guard }: {
       {data && <>
         <p className={styles.patient}>Paciente <strong>{data.patientName ?? data.patientId}</strong></p>
         <Arcadas selected={tooth} records={data.records} select={choose} />
+        <button type="button" aria-expanded={showViewer} onClick={() => setShowViewer(value => !value)}>
+          {showViewer ? "Ocultar visor 3D" : "Abrir visor 3D"}
+        </button>
+        {showViewer && <div>
+          <p>El modelo es ilustrativo. Las piezas temporales se exploran únicamente en el visor.</p>
+          <DentalViewer selectedTooth={illustrativeTooth ?? String(tooth)} onToothChange={value => {
+            const fdi = Number(value);
+            if (esFdi(fdi)) {
+              if (fdi === tooth) setIllustrativeTooth(null);
+              else choose(fdi);
+            } else setIllustrativeTooth(value);
+          }} />
+        </div>}
         <div className={styles.columns}>
           <section aria-label="Detalle de pieza">
             <h4>Pieza {tooth}</h4>
@@ -258,7 +281,7 @@ export default function OdontogramaClinico({ patientId, membershipId, guard }: {
                 </label>
                 {replace && <label>Pieza corregida
                   <select value={tooth} onChange={e => {
-                    change(); setTooth(Number(e.target.value) as Fdi); setSurface(null);
+                    change(); setTooth(Number(e.target.value) as Fdi); setIllustrativeTooth(null); setSurface(null);
                   }}>{[...ARCADA_SUPERIOR, ...ARCADA_INFERIOR].map(fdi => <option key={fdi} value={fdi}>{fdi}</option>)}</select>
                 </label>}
                 <label>Estado
@@ -293,7 +316,7 @@ export default function OdontogramaClinico({ patientId, membershipId, guard }: {
           </form>
         </div>
         <section className={styles.observations} aria-label="Asistencia de visión">
-          <h4>Observaciones automatizadas · Smile V17</h4>
+          <h4>Observaciones automatizadas</h4>
           <p>Estas observaciones requieren revisión profesional antes de vincularlas a una pieza.</p>
           {data.observations.length === 0 && <p>No hay observaciones compartidas disponibles para revisión.</p>}
           {photoLoading && <p role="status">Cargando fotografía autorizada…</p>}

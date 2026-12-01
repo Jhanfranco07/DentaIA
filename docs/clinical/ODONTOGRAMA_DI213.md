@@ -1,13 +1,13 @@
 # DI-213 · Odontograma clínico 2D
 
-El portal profesional abre el odontograma en el contexto del paciente y de la membresía seleccionados. La vista muestra las 32 piezas permanentes en FDI, sus superficies, registros vigentes y versiones anteriores. Las formas SVG y los símbolos de la leyenda son convenciones de interfaz pendientes de revisión odontológica. El modelo de dominio se puede consumir desde otra representación, incluido un futuro renderizador 3D.
+El portal profesional abre el odontograma en el contexto del paciente y de la membresía seleccionados. La vista muestra las 32 piezas permanentes en FDI, sus superficies, registros vigentes y versiones anteriores. Las formas SVG y los símbolos de la leyenda son convenciones de interfaz pendientes de revisión odontológica. El modelo de dominio alimenta la selección clínica de la vista 2D y del visor 3D.
 
 ## Datos y acceso
 
 - El BFF reutiliza sesión, origen, allowlist y configuración clínica. El portal consulta el expediente aunque el profesional verificado carezca de una ficha de directorio. El RPC exige identidad activa, rol odontólogo, verificación, membresía vigente y una concesión de lectura válida para los encuentros devueltos. El paciente utiliza sus mecanismos existentes de historial y concesión. El nuevo endpoint es profesional.
 - Una escritura requiere además un encuentro vigente del propio profesional, dentro de la concesión. Las revisiones se agregan como eventos inmutables con una llave idempotente. Una corrección conserva el registro anterior y describe su motivo. Las operaciones sobre una versión reemplazada devuelven conflicto.
 - `clinical.odontogram_events` referencia encuentros existentes. Se usa una extensión tipada porque `clinical_entries` admite antecedentes, diagnósticos y tratamientos genéricos sin selección de superficies ni revisiones de IA. Esto conserva el DTO y el significado de la cronología general.
-- La asistencia muestra regiones de color evaluables procedentes del historial Smile. El profesional elige la pieza, documenta la evidencia y decide si confirma, corrige o descarta. Un identificador de región se conserva como referencia técnica. El adaptador Premium Vision proyecta detecciones del contrato versionado a observaciones y queda disponible para una integración posterior. La aplicación no invoca RF-DETR.
+- La asistencia muestra regiones de color evaluables procedentes del historial Smile. El profesional elige la pieza, documenta la evidencia y decide si confirma, corrige o descarta. Un identificador de región se conserva como referencia técnica. El adaptador Premium Vision proyecta detecciones persistidas y compartidas a observaciones que se pueden revisar en el expediente.
 - La lectura de observaciones exige además consentimiento de almacenamiento y una concesión Smile vigentes. Una corrección clínica ya confirmada permanece en el expediente según su propio control de acceso. La foto original se descarga mediante el BFF con el token del usuario y una política de Storage limitada a la operación de descarga autenticada. Las respuestas clínicas usan `no-store`. La auditoría usa la infraestructura de DI-36.
 
 ## Validación y despliegue
@@ -22,3 +22,8 @@ El portal profesional abre el odontograma en el contexto del paciente y de la me
 ## Evidencia en Supabase local
 
 El 25 de noviembre de 2026 se ejecutó el recorrido con un stack Docker aislado (PostgreSQL 17.12, Auth, PostgREST y Storage) y Playwright móvil. Se comprobó el acceso con una cuenta profesional verificada sin ficha de directorio. El navegador emitió tres escrituras HTTP 201 para el hallazgo, la corrección y la asociación manual. Una recarga recuperó el hallazgo y la API devolvió tres eventos clínicos, incluida una corrección, y el vínculo con Smile. El segundo paciente no mostró datos del primero. Un paciente y un profesional fuera del contexto recibieron 403. La descarga autenticada del original sintético coincidió con sus bytes, y su revocación devolvió 403. Revocar la concesión clínica también bloqueó la consulta del odontograma.
+### Evaluaciones compartidas y visor ilustrativo
+
+El odontograma ofrece revisión de observaciones DentaDetect guardadas en el Historial Premium y compartidas explícitamente con el profesional. La revisión requiere un expediente autorizado y la asignación de pieza y superficie se registra de forma manual. La revocación bloquea nuevas consultas y revisiones del resultado compartido.
+
+El visor 3D complementa la vista clínica 2D con dentición temporal, mixta y permanente. Las piezas compatibles con el esquema clínico se sincronizan con el odontograma. Las piezas temporales se pueden explorar como ilustración y el selector FDI sigue disponible sin WebGL.
