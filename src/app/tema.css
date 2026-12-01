@@ -2,19 +2,19 @@
 html[data-tema="claro"], html:has(.public-site) { color-scheme: light; }
 html[data-tema="oscuro"]:not(:has(.public-site)) {
   color-scheme: dark;
-  --ink:#f5efff;
-  --muted:#d7cde9;
-  --canvas:#19142e;
-  --line:#78649e;
-  --soft:#392e59;
-  --soft-blue:#352e60;
-  --teal:#7651c7;
-  --teal-dark:#d0bdff;
-  --blue:#c5afff;
+  --ink:var(--marca-light-text);
+  --muted:var(--marca-light-text);
+  --canvas:var(--marca-dark-canvas);
+  --line:var(--marca-dark-border);
+  --soft:var(--marca-dark-soft);
+  --soft-blue:var(--marca-dark-soft);
+  --teal:var(--marca-cobalt);
+  --teal-dark:var(--marca-mist);
+  --blue:var(--marca-sky);
   --success:#b9f2d8;
   --warning:#ffe2ad;
   --danger:#ffd6df;
-  --tema-superficie:#2c2448;
+  --tema-superficie:var(--marca-dark-surface);
   --shadow:0 12px 32px #09061c60;
   --shadow-card:0 6px 18px #09061c4d;
 }
@@ -26,21 +26,21 @@ html[data-tema="oscuro"]:not(:has(.public-site)) {
 }
 .tema-selector:hover { border-color:var(--blue); }
 html[data-tema="oscuro"]:not(:has(.public-site)) :is(.site-header,.site-footer,.site-nav.is-open,.panel,.surface,.dentist-card,.dentist-detail,.feature-card,.hero-photo-card,.result-card,.tip-panel,.filters,.empty,.sidebar,.personal-space,.privacy,.home-principles,.home-invitation) {
-  background:#2c2448;border-color:#78649e;color:#f5efff;
+  background:var(--marca-dark-surface);border-color:var(--marca-dark-border);color:var(--marca-light-text);
 }
 html[data-tema="oscuro"]:not(:has(.public-site)) :is(.action-secondary,.action-account,.pill,.fake-tag,.notice,.drop,.preview,.hero-floating-note) {
-  background:#392e59;border-color:#78649e;color:#f5efff;
+  background:var(--marca-dark-soft);border-color:var(--marca-dark-border);color:var(--marca-light-text);
 }
-html[data-tema="oscuro"]:not(:has(.public-site)) :is(.site-nav a,.site-footer p,.site-footer a,.muted,.heading-muted,.dentist-meta,.footer-note) { color:#d7cde9; }
-html[data-tema="oscuro"]:not(:has(.public-site)) :is(.text-link,.link-inline) { color:#d0bdff; }
-html[data-tema="oscuro"]:not(:has(.public-site)) :is(.action,.action:hover) { background:#6844b9;border-color:#ac8be8;color:#fff; }
-html[data-tema="oscuro"]:not(:has(.public-site)) :is(.action-secondary,.action-account) { background:#392e59;color:#f5efff; }
+html[data-tema="oscuro"]:not(:has(.public-site)) :is(.site-nav a,.site-footer p,.site-footer a,.muted,.heading-muted,.dentist-meta,.footer-note) { color:var(--marca-light-text); }
+html[data-tema="oscuro"]:not(:has(.public-site)) :is(.text-link,.link-inline) { color:var(--marca-mist); }
+html[data-tema="oscuro"]:not(:has(.public-site)) :is(.action,.action:hover) { background:var(--marca-cobalt);border-color:var(--marca-mist);color:#fff; }
+html[data-tema="oscuro"]:not(:has(.public-site)) :is(.action-secondary,.action-account) { background:var(--marca-dark-soft);color:var(--marca-light-text); }
 html[data-tema="oscuro"]:not(:has(.public-site)) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea) {
-  background-color:#231b3e;color:#f5efff;border-color:#78649e;
+  background-color:var(--marca-dark-surface);color:var(--marca-light-text);border-color:var(--marca-dark-border);
 }
-html[data-tema="oscuro"]:not(:has(.public-site)) ::placeholder { color:#d7cde9;opacity:1; }
-html[data-tema="oscuro"]:not(:has(.public-site)) .skip-link { background:#362d54;color:#fff; }
-html[data-tema="oscuro"]:not(:has(.public-site)) ::selection { background:#6844b9;color:#fff; }
+html[data-tema="oscuro"]:not(:has(.public-site)) ::placeholder { color:var(--marca-light-text);opacity:1; }
+html[data-tema="oscuro"]:not(:has(.public-site)) .skip-link { background:var(--marca-dark-soft);color:#fff; }
+html[data-tema="oscuro"]:not(:has(.public-site)) ::selection { background:var(--marca-cobalt);color:#fff; }
 html[data-tema="oscuro"]:not(:has(.public-site)) .notice-error { background:#462838;color:#ffd6df;border-color:#bd7a92; }
 @media(max-width:760px) {
   .site-header-inner { gap:10px;flex-wrap:wrap; }

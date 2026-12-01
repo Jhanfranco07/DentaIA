@@ -2,7 +2,7 @@
 
 
 /* Tema global: superficies y textos de este módulo. */
-:global(html[data-tema="oscuro"]) .tarjeta{background:#2c2448;border-color:#78649e;color:#f5efff}
-:global(html[data-tema="oscuro"]) .copia h3{color:#f5efff}
-:global(html[data-tema="oscuro"]) .copia p{color:#d7cde9}
-:global(html[data-tema="oscuro"]) .enlace{color:#d0bdff}
+:global(html[data-tema="oscuro"]) .tarjeta{background:var(--marca-dark-surface);border-color:var(--marca-dark-border);color:var(--marca-light-text)}
+:global(html[data-tema="oscuro"]) .copia h3{color:var(--marca-light-text)}
+:global(html[data-tema="oscuro"]) .copia p{color:var(--marca-light-text)}
+:global(html[data-tema="oscuro"]) .enlace{color:var(--marca-mist)}

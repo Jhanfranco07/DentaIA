@@ -78,16 +78,16 @@
 :global([data-area="Paciente"][data-tema="oscuro"]) .hero h1 span{color:#fff}
 :global([data-area="Paciente"][data-tema="oscuro"]) .heroCopy p{color:#e8ddfc}
 :global([data-area="Paciente"][data-tema="oscuro"]) :is(.tarjeta,.tarjetaProgreso,.detalle,.reto,.tarjetaTiempo,.sabias,.busqueda,.controlCarrusel){
-  background:#2c2448;border-color:#665285;color:#f3edff;box-shadow:0 8px 22px #10082145;
+  background:var(--marca-dark-surface);border-color:#665285;color:#f3edff;box-shadow:0 8px 22px #10082145;
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) :is(.tituloFila h2,.tarjetaInfo strong,.detalleContenido h3,.detalleContenido h4,.retoInterior h3,.extraTitulo h3,.tiempoContenido strong){
-  color:#f5efff;
+  color:var(--marca-light-text);
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) :is(.tarjetaDescripcion,.detalleContenido>p,.detalleContenido p,.retoInterior p,.sabias p,.notaFinal p,.tarjetaPie>span){
-  color:#d7cde9;
+  color:var(--marca-light-text);
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) :is(.filtro,.busqueda input,.cerrarDetalle,.botonDuracion,.controlCarrusel button,.detalleAcciones button){
-  background:#392e59;border-color:#78649e;color:#f1eaff;
+  background:var(--marca-dark-soft);border-color:var(--marca-dark-border);color:#f1eaff;
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) :is(.pasos li,.consejo,.tipPie,.notaFinal,.extraTitulo){
   background:#362d53;border-color:#6b578e;color:#e8dcfa;
@@ -101,29 +101,29 @@
 
 /* Contraste de textos y controles sobre las superficies del tema oscuro. */
 :global([data-area="Paciente"][data-tema="oscuro"]) :is(.extraTitulo h2,.retoInterior strong,.sabias>p strong){
-  color:#f5efff;
+  color:var(--marca-light-text);
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) :is(.extraTitulo p,.progresoLinea p,.retoCantidad){
-  color:#d7cde9;
+  color:var(--marca-light-text);
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) :is(.heroEtiqueta,.heroEtiqueta svg,.seccionEtiqueta){
   color:#d8c6ff;
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) :is(.detalleAcciones a,.tipPie a,.notaFinal a){
-  color:#d0bdff;
+  color:var(--marca-mist);
   text-decoration:underline;
   text-underline-offset:3px;
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) .retoInterior{
-  background:#392e59;
+  background:var(--marca-dark-soft);
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) :is(.dias button,.reset,.tipPie button){
   background:#44365f;
   border-color:#a18ac3;
-  color:#f5efff;
+  color:var(--marca-light-text);
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) .dias button[aria-pressed="true"]{
-  background:#6844b9;
+  background:var(--marca-cobalt);
   border-color:#c5aaff;
   color:#fff;
 }
@@ -132,17 +132,17 @@
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) :is(.cuentaAtras,.progresoAnillo>div){
   background:#211a37;
-  color:#f5efff;
+  color:var(--marca-light-text);
 }
 :global([data-area="Paciente"][data-tema="oscuro"]) .finalizado{color:#9ee6c2}
 :global([data-area="Paciente"][data-tema="oscuro"]) .sinResultados{
-  background:#2c2448;
+  background:var(--marca-dark-surface);
   border-color:#665285;
-  color:#f5efff;
+  color:var(--marca-light-text);
 }
-:global([data-area="Paciente"][data-tema="oscuro"]) .busqueda input::placeholder{color:#d7cde9;opacity:1}
+:global([data-area="Paciente"][data-tema="oscuro"]) .busqueda input::placeholder{color:var(--marca-light-text);opacity:1}
 :global([data-area="Paciente"][data-tema="oscuro"]) .pagina :is(button,a,input):focus-visible{
-  outline-color:#d0bdff;
+  outline-color:var(--marca-mist);
 }
 
 /* El hero es oscuro: la etiqueta necesita un tono claro para mantener el contraste. */
@@ -154,7 +154,7 @@
 :global([data-area="Paciente"][data-tema="oscuro"]) .controlCarrusel>span{color:#cdc3e3}
 
 /* ── Rediseño "Porcelana menta": acentos y héroe claro para el portal paciente ── */
-:global([data-area="Paciente"][data-tema="claro"]) .pagina{--violeta:#0f8f7f;--tinta:#12302c}
+:global([data-area="Paciente"][data-tema="claro"]) .pagina{--violeta:var(--marca-cobalt);--tinta:var(--marca-navy)}
 :global([data-area="Paciente"]) .pagina{max-width:none}
 :global([data-area="Paciente"]) .hero{border:1px solid var(--h-borde);border-radius:28px;color:var(--h-texto);background:var(--h-fondo);box-shadow:var(--h-sombra)}
 :global([data-area="Paciente"][data-tema="claro"]) .heroBrillo{opacity:.5}
@@ -165,12 +165,12 @@
 :global([data-area="Paciente"]) .botonPrincipal{background:var(--h-boton);color:var(--h-boton-texto);box-shadow:0 12px 24px -12px color-mix(in srgb,var(--h-boton) 70%,transparent);transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s,background .2s}
 :global([data-area="Paciente"]) .botonPrincipal:hover{transform:translateY(-2px);background:var(--h-boton-hover)}
 :global([data-area="Paciente"]) .botonDuracion{border:1px solid var(--h-vidrio-borde);background:var(--h-vidrio);color:var(--h-texto)}
-:global([data-area="Paciente"]) .tarjetaProgreso{--anillo:var(--h-trazo);--anillo-fondo:color-mix(in srgb,var(--h-trazo) 16%,transparent);border:1px solid var(--h-vidrio-borde);background:var(--h-vidrio);color:var(--h-texto);backdrop-filter:blur(8px);box-shadow:0 14px 30px -20px #12302c40}
+:global([data-area="Paciente"]) .tarjetaProgreso{--anillo:var(--h-trazo);--anillo-fondo:color-mix(in srgb,var(--h-trazo) 16%,transparent);border:1px solid var(--h-vidrio-borde);background:var(--h-vidrio);color:var(--h-texto);backdrop-filter:blur(8px);box-shadow:0 14px 30px -20px color-mix(in srgb, var(--marca-navy) 25.10%, transparent)}
 :global([data-area="Paciente"]) .tarjetaProgreso :is(strong,b){color:var(--h-texto)}
 :global([data-area="Paciente"]) .tarjetaProgreso span{color:var(--h-suave)}
 :global([data-area="Paciente"]) .progresoAnillo>div{background:#fff;color:var(--h-acento);font-family:var(--fuente-titular),sans-serif}
-:global([data-area="Paciente"][data-tema="oscuro"]) .progresoAnillo>div{background:#2b2448}
-:global([data-area="Paciente"][data-tema="claro"]) .raya{background:linear-gradient(90deg,#0f8f7f,#7be3cd)}
-:global([data-area="Paciente"][data-tema="claro"]) .filtroActivo{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 8px 18px -10px #0f766eaa}
-:global([data-area="Paciente"][data-tema="claro"]) .play{background:#0f766e;box-shadow:0 8px 18px -8px #0f766eaa}
+:global([data-area="Paciente"][data-tema="oscuro"]) .progresoAnillo>div{background:var(--marca-dark-surface)}
+:global([data-area="Paciente"][data-tema="claro"]) .raya{background:linear-gradient(90deg,var(--marca-cobalt),var(--marca-mist))}
+:global([data-area="Paciente"][data-tema="claro"]) .filtroActivo{background:var(--marca-cobalt);border-color:var(--marca-cobalt);color:#fff;box-shadow:0 8px 18px -10px color-mix(in srgb, var(--marca-cobalt) 66.67%, transparent)}
+:global([data-area="Paciente"][data-tema="claro"]) .play{background:var(--marca-cobalt);box-shadow:0 8px 18px -8px color-mix(in srgb, var(--marca-cobalt) 66.67%, transparent)}
 @media(prefers-reduced-motion:reduce){:global([data-area="Paciente"]) .botonPrincipal{transition:none}}

@@ -1,21 +1,21 @@
 /* Carnet del paciente · "Porcelana menta" (claro) / lila (oscuro). */
-.carnet{display:grid;grid-template-rows:auto 1fr auto;padding:18px 20px;color:#12302c;background:radial-gradient(120% 120% at 100% 0%,#c9f0e4,transparent 55%),linear-gradient(150deg,#ffffff,#eef8f5)}
+.carnet{display:grid;grid-template-rows:auto 1fr auto;padding:18px 20px;color:var(--marca-navy);background:radial-gradient(120% 120% at 100% 0%,#c9f0e4,transparent 55%),linear-gradient(150deg,#ffffff,#eef8f5)}
 :global(html[data-tema="oscuro"]) .carnet{color:#f4eeff;background:radial-gradient(120% 120% at 100% 0%,#6b55c4,transparent 55%),linear-gradient(150deg,#3a3060,#2a2246)}
-.carnet:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#0f8f7f22 1px,transparent 1px);background-size:14px 14px;mask-image:linear-gradient(120deg,transparent 40%,#000);pointer-events:none}
+.carnet:before{content:"";position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb, var(--marca-cobalt) 13.33%, transparent) 1px,transparent 1px);background-size:14px 14px;mask-image:linear-gradient(120deg,transparent 40%,#000);pointer-events:none}
 .cabecera{position:relative;display:flex;align-items:center;gap:8px;font-family:var(--fuente-titular),sans-serif;font-size:17px;font-weight:700}
-.cabecera em{margin-left:auto;padding:4px 10px;border-radius:999px;background:#0f766e;color:#fff;font-family:var(--fuente-texto),sans-serif;font-size:12px;font-style:normal;font-weight:650}
-:global(html[data-tema="oscuro"]) .cabecera em{background:#c9b6ff;color:#241c40}
-.logo{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#0f766e;color:#fff}
-:global(html[data-tema="oscuro"]) .logo{background:#c9b6ff;color:#241c40}
+.cabecera em{margin-left:auto;padding:4px 10px;border-radius:999px;background:var(--marca-cobalt);color:#fff;font-family:var(--fuente-texto),sans-serif;font-size:12px;font-style:normal;font-weight:650}
+:global(html[data-tema="oscuro"]) .cabecera em{background:var(--marca-mist);color:#241c40}
+.logo{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--marca-cobalt);color:#fff}
+:global(html[data-tema="oscuro"]) .logo{background:var(--marca-mist);color:#241c40}
 .cuerpo{position:relative;display:flex;align-items:center;gap:14px;min-width:0;transform:translateZ(40px)}
-.avatar{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:linear-gradient(140deg,#14a38f,#0f766e);color:#fff;font-family:var(--fuente-titular),sans-serif;font-size:26px;font-weight:700;box-shadow:0 12px 20px -10px #0f766e}
-:global(html[data-tema="oscuro"]) .avatar{background:linear-gradient(140deg,#c9b6ff,#8d73e6);color:#241c40}
+.avatar{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:linear-gradient(140deg,var(--marca-sky),var(--marca-cobalt));color:#fff;font-family:var(--fuente-titular),sans-serif;font-size:26px;font-weight:700;box-shadow:0 12px 20px -10px var(--marca-cobalt)}
+:global(html[data-tema="oscuro"]) .avatar{background:linear-gradient(140deg,var(--marca-mist),var(--marca-cobalt));color:#241c40}
 .datos{display:grid;gap:2px;min-width:0}
 .datos strong{overflow:hidden;font-family:var(--fuente-titular),sans-serif;font-size:19px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
-.datos small{overflow:hidden;color:#526a66;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.datos small{overflow:hidden;color:var(--marca-muted);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
 :global(html[data-tema="oscuro"]) .datos small{color:#d6cce8}
-.pie{position:relative;display:flex;align-items:center;gap:5px;color:#526a66;font-size:12px;font-weight:600}
+.pie{position:relative;display:flex;align-items:center;gap:5px;color:var(--marca-muted);font-size:12px;font-weight:600}
 :global(html[data-tema="oscuro"]) .pie{color:#d6cce8}
 .pie span{margin-right:auto;text-transform:none}
-.pie i{width:18px;height:6px;border-radius:6px;background:#14a38f55}
-.pie i:last-child{background:#14a38f}
+.pie i{width:18px;height:6px;border-radius:6px;background:color-mix(in srgb, var(--marca-sky) 33.33%, transparent)}
+.pie i:last-child{background:var(--marca-sky)}

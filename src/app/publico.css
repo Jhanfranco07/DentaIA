@@ -15,17 +15,17 @@
 }
 
 .public-site {
-  --public-navy: #0a2358;
-  --public-deep: #061b45;
-  --public-cobalt: #2759a5;
-  --public-sky: #54a2d9;
-  --public-mist: #a3c8da;
-  --public-pale: #e4eff6;
-  --public-fog: #cddfeb;
-  --public-paper: #fbfdfe;
+  --public-navy: var(--marca-navy);
+  --public-deep: var(--marca-deep);
+  --public-cobalt: var(--marca-cobalt);
+  --public-sky: var(--marca-sky);
+  --public-mist: var(--marca-mist);
+  --public-pale: var(--marca-pale);
+  --public-fog: var(--marca-fog);
+  --public-paper: var(--marca-paper);
   --public-clay: #a86f57;
-  --public-muted: #40587a;
-  --public-light-text: #dcecf8;
+  --public-muted: var(--marca-muted);
+  --public-light-text: var(--marca-light-text);
   --public-rule: #0a235833;
   --public-light-rule: #dcecf84d;
   --public-display: Newsreader, Georgia, serif;

@@ -38,9 +38,9 @@
 .avisoDemostracion {
   margin-bottom: 24px;
   padding: 18px 20px;
-  border: 1px solid #c7e5e5;
+  border: 1px solid var(--marca-fog);
   border-radius: 14px;
-  background: #e8f6f7;
+  background: var(--marca-pale);
 }
 
 .avisoDemostracion strong {
@@ -57,9 +57,9 @@
 .avisoClinico {
   margin-bottom: 24px;
   padding: 18px 20px;
-  border: 1px solid #c7e5e5;
+  border: 1px solid var(--marca-fog);
   border-radius: 14px;
-  background: #e8f6f7;
+  background: var(--marca-pale);
 }
 
 .avisoClinico strong {
@@ -127,7 +127,7 @@
   padding: 20px;
   border: 1px solid #d6e8e8;
   border-radius: 14px;
-  background: #f8fbfb;
+  background: var(--marca-paper);
 }
 
 .campo {
@@ -208,7 +208,7 @@
 .estadoCarga,
 .estadoVacio {
   border: 1px solid #d8e6e5;
-  background: #f6faf9;
+  background: var(--marca-paper);
   color: var(--muted);
 }
 
@@ -437,7 +437,7 @@
   flex-shrink: 0;
   padding: 4px 8px;
   border-radius: 6px;
-  background: #e8f6f7;
+  background: var(--marca-pale);
   color: var(--teal-dark);
   font-size: 10px;
   font-weight: 800;
@@ -945,7 +945,7 @@
   height: 46px;
   border-radius: 15px;
   background: #ffffffb3;
-  color: #7044c4;
+  color: var(--marca-cobalt);
 }
 
 .privacidadPortada strong {
@@ -1020,7 +1020,7 @@
   height: 44px;
   border-radius: 14px;
   background: #e9dfff;
-  color: #7044c4;
+  color: var(--marca-cobalt);
 }
 
 @media (max-width: 1100px) {
@@ -1073,12 +1073,12 @@
 :global(html[data-tema="oscuro"]) .estadoCarga,
 :global(html[data-tema="oscuro"]) .estadoVacio,
 :global(html[data-tema="oscuro"]) .solicitudProfesional,
-:global(html[data-tema="oscuro"]) .referenciaExamen{background:#2c2448;border-color:#78649e;color:#f5efff}
+:global(html[data-tema="oscuro"]) .referenciaExamen{background:var(--marca-dark-surface);border-color:var(--marca-dark-border);color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .campo select,
 :global(html[data-tema="oscuro"]) .formularioServicio input:not([type="checkbox"]),
 :global(html[data-tema="oscuro"]) .formularioServicio textarea,
 :global(html[data-tema="oscuro"]) .botonSecundario,
-:global(html[data-tema="oscuro"]) .accesos a{background:#392e59;border-color:#78649e;color:#f5efff}
+:global(html[data-tema="oscuro"]) .accesos a{background:var(--marca-dark-soft);border-color:var(--marca-dark-border);color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .avisoDemostracion,
 :global(html[data-tema="oscuro"]) .avisoClinico,
 :global(html[data-tema="oscuro"]) .avisoEducativo,
@@ -1089,10 +1089,10 @@
 :global(html[data-tema="oscuro"]) .estadoDenegado,
 :global(html[data-tema="oscuro"]) .estadoError{background:#462838;border-color:#bd7a92;color:#ffd6df}
 :global(html[data-tema="oscuro"]) .cabeceraSeccion h2,
-:global(html[data-tema="oscuro"]) .privacidadPortada strong{color:#f5efff}
+:global(html[data-tema="oscuro"]) .privacidadPortada strong{color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .accesos small,
 :global(html[data-tema="oscuro"]) .privacidadPortada p,
-:global(html[data-tema="oscuro"]) .examenNoDisponible{color:#d7cde9}
+:global(html[data-tema="oscuro"]) .examenNoDisponible{color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .encabezado{background:linear-gradient(125deg,#302453,#55337c);color:#fff;border-color:#8162bb}
-:global(html[data-tema="oscuro"]) .privacidadPortada{background:#392e59;border-color:#78649e;color:#f5efff}
-:global(html[data-tema="oscuro"]) .presentacion .etiquetaSuperior{color:#d0bdff}
+:global(html[data-tema="oscuro"]) .privacidadPortada{background:var(--marca-dark-soft);border-color:var(--marca-dark-border);color:var(--marca-light-text)}
+:global(html[data-tema="oscuro"]) .presentacion .etiquetaSuperior{color:var(--marca-mist)}
