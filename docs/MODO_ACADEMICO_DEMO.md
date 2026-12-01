@@ -72,6 +72,24 @@ Las mutaciones (entorno abierto, aislamiento al solicitar y propiedad del perfil
 
 Playwright: `e2e/public/modo-academico-admin.spec.ts` recorre la activación y desactivación con HTTP y Auth sintéticos. Como el resto de la suite, debe ejecutarse en una copia sin `.env`.
 
+## Fotografías en Storage (`20261203100000_storage_photo_read_only.sql`)
+
+La validación en Production mostró que, después de atender una cita, el odontólogo ya no podía abrir la fotografía compartida («Object not found»). Storage evalúa las políticas de `storage.objects` en una transacción de solo lectura. La política del odontograma (DI-213) llamaba a funciones con `SELECT … FOR SHARE`, y en cuanto existía un permiso clínico lanzaba un error que ocultaba también la foto autorizada por la cita. El fallo afectaba igual a las citas reales.
+
+La migración reescribe `clinical_service.odontogram_photo_allowed` con las mismas comprobaciones (sesión vigente, rol, verificación aprobada, clínica y membresía activas, permiso clínico, consentimiento y permiso de fotografía), pero sin bloqueos ni escrituras. La prueba `academic_demo_mode.sql` lo comprueba en modo solo lectura: falla sin la migración y pasa con ella.
+
+### Operación de lectura de Storage (`20261203110000_storage_photo_info_operation.sql`)
+
+Tras aplicar la migración anterior la foto seguía sin abrirse. Los registros de Storage (versión 1.100.1) muestran que `GET /storage/v1/object/authenticated/...` se atiende como `object.get_authenticated_info`. Las políticas de lectura para profesionales solo admitían `object.get_authenticated`, así que devolvían `false`. Al paciente dueño no le afectaba porque su política no filtra por operación.
+
+La migración añade esa operación equivalente a `appointment_smile_photo`, `odontogram_smile_photo` y `di214_shared_photo_download`. Conservan el mismo bucket, el mismo predicado y los mismos roles, y no se admite ninguna otra operación. La prueba comprueba tres cosas:
+
+- la foto se abre con `get_authenticated_info`;
+- sigue oculta para otro odontólogo;
+- otra operación (`object.list`) no la abre.
+
+Sin la migración, la prueba falla.
+
 ## Compatibilidad y reversión
 
 - La migración es aditiva: no borra filas ni columnas y no modifica migraciones anteriores. Los datos existentes cumplen la nueva restricción de estados (las citas demo están en `requested`/`cancelled`).

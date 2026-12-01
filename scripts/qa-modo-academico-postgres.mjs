@@ -29,6 +29,8 @@ sql.push(...await Promise.all([
   "supabase/tests/fixtures/admin-workflows-stub.sql",
   "supabase/migrations/20261202120000_dentist_real_profiles.sql",
   "supabase/migrations/20261203090000_academic_demo_mode.sql",
+  "supabase/migrations/20261203100000_storage_photo_read_only.sql",
+  "supabase/migrations/20261203110000_storage_photo_info_operation.sql",
   // Regresión: las pruebas de citas reales y perfiles reales siguen pasando tras la migración.
   "supabase/tests/appointment_shared_evaluations.sql",
   "supabase/tests/dentist_real_profiles.sql",
