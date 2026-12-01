@@ -247,3 +247,9 @@
 :global(html[data-tema="oscuro"]) .navegacion button:hover{background:#392e59;border-color:#78649e;color:#f5efff}
 :global(html[data-tema="oscuro"]) .limiteClinico{background:#443624;border-color:#b2996c;color:#ffe2ad}
 :global(html[data-tema="oscuro"]) .saltarContenido{background:#362d54;color:#fff}
+
+/* Modalidad académica: perfiles ficticios habilitados para la demostración. */
+.academico { display: grid; gap: 10px; max-width: 640px; margin-top: 20px; padding: 16px; border: 1px dashed var(--teal-dark); border-radius: 8px; background: var(--soft); }
+.academico h4 { margin: 0; }
+.academico p { margin: 0; }
+.academico button { justify-self: start; }

@@ -7,7 +7,8 @@ import { flujosAdministrativosHabilitados } from "./ambiente-flujos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const JSON_HEADERS = { "Cache-Control": "private, no-store, max-age=0", "CDN-Cache-Control": "no-store", Pragma: "no-cache", Vary: "Authorization" };
-type Tipo = "membresias" | "resenas" | "profesionales";
+type Tipo = "membresias" | "resenas" | "profesionales" | "academico";
+type Rpc = "dentaia_manage_clinic_membership_v1" | "dentaia_moderate_reviews_v1" | "dentaia_manage_professionals_v1" | "dentaia_manage_academic_demo_v1";
 
 function habilitada() { return flujosAdministrativosHabilitados(process.env); }
 function json(body: unknown, status = 200) { return Response.json(body, { status, headers: JSON_HEADERS }); }
@@ -18,7 +19,7 @@ function sameOrigin(request: Request) {
 }
 function takeToken(request: Request) { return /^Bearer ([A-Za-z0-9._~+/-]+=*)$/i.exec(request.headers.get("authorization") ?? "")?.[1] ?? null; }
 
-async function llamar(request: Request, rpcName: "dentaia_manage_clinic_membership_v1" | "dentaia_moderate_reviews_v1" | "dentaia_manage_professionals_v1", args: Record<string, unknown>) {
+async function llamar(request: Request, rpcName: Rpc, args: Record<string, unknown>) {
   const token = takeToken(request);
   if (!token) return json({ ok: false, codigo: "SESION_INVALIDA" }, 401);
   const verified = await crearClienteIdentidadServidor().auth.getClaims(token);
@@ -51,12 +52,14 @@ async function llamar(request: Request, rpcName: "dentaia_manage_clinic_membersh
 }
 
 function crearEndpoint(tipo: Tipo) {
-  const accion = tipo === "profesionales" ? "profesionales.gestionar" : tipo === "membresias" ? "membresias.gestionar" : "resenas.moderar";
-  const rpc = tipo === "profesionales" ? "dentaia_manage_professionals_v1" : tipo === "membresias" ? "dentaia_manage_clinic_membership_v1" : "dentaia_moderate_reviews_v1";
+  // La modalidad académica forma parte de la gestión profesional: mismo permiso, MFA y auditoría.
+  const accion = tipo === "profesionales" || tipo === "academico" ? "profesionales.gestionar" : tipo === "membresias" ? "membresias.gestionar" : "resenas.moderar";
+  const rpc: Rpc = tipo === "profesionales" ? "dentaia_manage_professionals_v1" : tipo === "academico" ? "dentaia_manage_academic_demo_v1"
+    : tipo === "membresias" ? "dentaia_manage_clinic_membership_v1" : "dentaia_moderate_reviews_v1";
   const opListar = tipo === "membresias" ? "listar" : "listar";
   const get = (request: Request) => conAccesoAdministrativo(request, accion, async () => {
     if (request.method !== "GET" || !sameOrigin(request)) return json({ ok: false, codigo: "SOLICITUD_INVALIDA" }, 400);
-    const args = tipo === "profesionales" ? { p_request_id: null, p_operation: "listar", p_args: {} } : tipo === "membresias"
+    const args = tipo === "profesionales" || tipo === "academico" ? { p_request_id: null, p_operation: "listar", p_args: {} } : tipo === "membresias"
       ? { p_request_id: null, p_operation: opListar, p_professional_id: null, p_clinic_id: null, p_membership_id: null }
       : { p_request_id: null, p_operation: opListar, p_review_id: null, p_report_id: null, p_status: null };
     return llamar(request, rpc, args);
@@ -83,6 +86,13 @@ function crearEndpoint(tipo: Tipo) {
         || !UUID.test(String(entrada[operacion === "registrar" ? "userId" : "professionalId"] ?? ""))
         || (entrada.clinicId !== undefined && !UUID.test(String(entrada.clinicId)))) return json({ ok: false, codigo: "ENTRADA_INVALIDA" }, 400);
       args = { p_request_id: requestId.toLowerCase(), p_operation: operacion, p_args: entrada };
+    } else if (tipo === "academico") {
+      // Solo habilitar o desactivar un perfil ficticio existente; nunca lo convierte en real.
+      if (Object.keys(body).some(key => !["operacion", "professionalId"].includes(key))
+        || !["habilitar", "desactivar"].includes(String(body.operacion)) || !UUID.test(String(body.professionalId ?? ""))) {
+        return json({ ok: false, codigo: "ENTRADA_INVALIDA" }, 400);
+      }
+      args = { p_request_id: requestId.toLowerCase(), p_operation: body.operacion, p_args: { professionalId: body.professionalId } };
     } else if (tipo === "membresias") {
       if (Object.keys(body).some(key => !["operacion","professionalId","clinicId","membershipId"].includes(key))
         || !["vincular","revocar"].includes(String(body.operacion))
@@ -108,3 +118,4 @@ function crearEndpoint(tipo: Tipo) {
 export const gestionarVinculaciones = crearEndpoint("membresias");
 export const gestionarModeracionResenas = crearEndpoint("resenas");
 export const gestionarProfesionales = crearEndpoint("profesionales");
+export const gestionarModoAcademico = crearEndpoint("academico");

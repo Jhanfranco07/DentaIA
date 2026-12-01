@@ -16,6 +16,7 @@ import styles from "./solicitudes.module.css";
 import Link from "next/link";
 import { Icono } from "@/components/Identidad";
 import MisCitasRealesPaciente from "./MisCitasRealesPaciente";
+import { cargarOdontologosAcademicos } from "@/features/directorio/academico";
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
@@ -36,6 +37,8 @@ export default function MisSolicitudes({ compacto = false }: { compacto?: boolea
   const resultado = carga?.usuarioId === usuarioId ? carga?.resultado : undefined;
   const [pagina, setPagina] = useState(1);
   const [revision, setRevision] = useState(0);
+  const [academicos, setAcademicos] = useState<Set<string>>(() => new Set());
+  useEffect(() => { let vivo = true; void cargarOdontologosAcademicos().then(ids => { if (vivo) setAcademicos(ids); }); return () => { vivo = false; }; }, [revision]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
@@ -103,7 +106,8 @@ export default function MisSolicitudes({ compacto = false }: { compacto?: boolea
     }
   }
 
-  const solicitudes = resultado?.items ?? [];
+  // Las citas de práctica con perfiles académicos se gestionan en «Mis citas odontológicas».
+  const solicitudes = (resultado?.items ?? []).filter(s => !academicos.has(s.dentist_id));
   const total = resultado?.totalSolicitudes ?? 0;
   const paginas = resultado ? Math.max(1, Math.ceil(resultado.total / resultado.tamano)) : 1;
 

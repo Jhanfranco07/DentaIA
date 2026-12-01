@@ -43,8 +43,10 @@ export default function MisCitasProfesional({ dentistId }: { dentistId: string }
         const cliente = getSupabaseBrowserClient();
         const [lista, recuento] = await Promise.all([
           cliente.from("appointment_requests")
-            .select("id,contact_name,contact_email,preferred_date,preferred_time,status,message")
-            .eq("dentist_id",dentistId).eq("is_demo",false)
+            // Citas reales y, si el perfil está habilitado para la demostración académica, citas de práctica.
+            // La RLS solo devuelve las filas que este profesional puede gestionar.
+            .select("id,contact_name,contact_email,preferred_date,preferred_time,status,message,is_demo")
+            .eq("dentist_id",dentistId)
             .order("preferred_date",{ascending:false}).limit(100),
           cliente.rpc("appointment_share_counts_for_professional", { p_dentist_id: dentistId }),
         ]);
@@ -108,6 +110,7 @@ export default function MisCitasProfesional({ dentistId }: { dentistId: string }
           <div className={styles.info}>
             <div className={styles.etiquetas}>
               <span className={styles.estado} data-estado={cita.status}>{etiquetas[cita.status]??cita.status}</span>
+              {cita.is_demo && <span className={styles.insignia}>Demostración académica · paciente ficticio</span>}
               {total > 0 && <span className={styles.insignia}>{total} {total === 1 ? "evaluación adjunta" : "evaluaciones adjuntas"}{cita.status === "requested" ? " · visibles al confirmar" : ""}</span>}
             </div>
             <h3>{cita.contact_name}</h3>
