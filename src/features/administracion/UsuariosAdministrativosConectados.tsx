@@ -27,8 +27,15 @@ export default function UsuariosAdministrativosConectados({ children }: { childr
 
   useEffect(() => {
     try {
-      const { data: { subscription } } = getSupabaseBrowserClient().auth.onAuthStateChange(evento => {
-        if (evento === "INITIAL_SESSION") return;
+      let identidad: string | null | undefined;
+      const { data: { subscription } } = getSupabaseBrowserClient().auth.onAuthStateChange((evento, sesion) => {
+        const siguiente = sesion?.user.id ?? null;
+        if (evento === "INITIAL_SESSION") { identidad = siguiente; return; }
+        // Al volver a la pestaña (p. ej. tras abrir el autenticador en el móvil) Supabase refresca la sesión
+        // y emite TOKEN_REFRESHED/SIGNED_IN de la misma identidad: no se desmonta el desafío MFA en curso.
+        // Cada API vuelve a comprobar rol y AAL en el servidor.
+        if (evento !== "SIGNED_OUT" && identidad !== undefined && siguiente === identidad) return;
+        identidad = siguiente;
         // Limpiar la vista de la identidad anterior antes de cualquier nueva comprobación.
         setAcceso("comprobando"); setRevision(v => v + 1);
       });
