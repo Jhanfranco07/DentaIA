@@ -204,7 +204,7 @@
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fbfdfc;
+  background: var(--marca-paper);
 }
 
 .solicitudCabecera {
@@ -360,7 +360,7 @@
 .tarjeta:not(.compacto) .detallesExpandibles summary{color:#5f46c7}
 :global([data-area="Paciente"][data-tema="oscuro"]) .resumenTarjeta{background:#35294f;border-color:#655183}
 :global([data-area="Paciente"][data-tema="oscuro"]) .resumenTarjeta span,:global([data-area="Paciente"][data-tema="oscuro"]) .resumenTarjeta strong,:global([data-area="Paciente"][data-tema="oscuro"]) .resumenTarjeta small{color:#f4edff}
-:global([data-area="Paciente"][data-tema="oscuro"]) .pestana,:global([data-area="Paciente"][data-tema="oscuro"]) .buscarSolicitud input{background:#2b2446;border-color:#69558a;color:#f5efff}
+:global([data-area="Paciente"][data-tema="oscuro"]) .pestana,:global([data-area="Paciente"][data-tema="oscuro"]) .buscarSolicitud input{background:#2b2446;border-color:#69558a;color:var(--marca-light-text)}
 :global([data-area="Paciente"][data-tema="oscuro"]) .pestanaActiva{background:#7955e4;color:#fff}
 :global([data-area="Paciente"][data-tema="oscuro"]) .buscarSolicitud,:global([data-area="Paciente"][data-tema="oscuro"]) .contadorResultados{color:#ded1f5}
 @media(max-width:780px){.resumenSolicitudes{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.resumenTarjeta{padding:15px}.resumenTarjeta strong{font-size:28px}}
@@ -386,7 +386,7 @@
 .tarjeta.compacto .detallesExpandibles summary{min-height:35px;color:#0b7286;font-size:12px}
 .tarjeta.compacto .botonCancelar{grid-column:2;align-self:center;min-height:36px;padding:7px 12px;font-size:12px}
 .tarjeta.compacto .confirmacion{grid-column:1/-1}
-:global([data-area="Paciente"][data-tema="oscuro"]) .tarjeta.compacto{background:#2b2448;border-color:#625381;box-shadow:0 8px 23px #100a2133}
+:global([data-area="Paciente"][data-tema="oscuro"]) .tarjeta.compacto{background:var(--marca-dark-surface);border-color:#625381;box-shadow:0 8px 23px #100a2133}
 :global([data-area="Paciente"][data-tema="oscuro"]) .tarjeta.compacto .solicitud{background:#342b52;border-color:#625381}
 :global([data-area="Paciente"][data-tema="oscuro"]) .tarjeta.compacto .solicitudTitulo,:global([data-area="Paciente"][data-tema="oscuro"]) .tarjeta.compacto .tituloSeccion{color:#f5edff}
 :global([data-area="Paciente"][data-tema="oscuro"]) .tarjeta.compacto .subtitulo,:global([data-area="Paciente"][data-tema="oscuro"]) .tarjeta.compacto .solicitudResumen p{color:#cabfe2}
@@ -401,7 +401,7 @@
 :global(html[data-tema="oscuro"]) .tarjeta.compacto .solicitud,
 :global(html[data-tema="oscuro"]) .resumenTarjeta,
 :global(html[data-tema="oscuro"]) .resumenTarjeta:nth-child(2),
-:global(html[data-tema="oscuro"]) .resumenTarjeta:nth-child(3){background:#2c2448;border-color:#78649e;color:#f5efff}
+:global(html[data-tema="oscuro"]) .resumenTarjeta:nth-child(3){background:var(--marca-dark-surface);border-color:var(--marca-dark-border);color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .input,
 :global(html[data-tema="oscuro"]) .select,
 :global(html[data-tema="oscuro"]) .textarea,
@@ -409,11 +409,11 @@
 :global(html[data-tema="oscuro"]) .filtroSolicitudes select,
 :global(html[data-tema="oscuro"]) .botonNeutral,
 :global(html[data-tema="oscuro"]) .pestana,
-:global(html[data-tema="oscuro"]) .confirmacion{background:#392e59;border-color:#78649e;color:#f5efff}
+:global(html[data-tema="oscuro"]) .confirmacion{background:var(--marca-dark-soft);border-color:var(--marca-dark-border);color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .solicitudTitulo,
 :global(html[data-tema="oscuro"]) .tarjeta.compacto .tituloSeccion,
 :global(html[data-tema="oscuro"]) .resumenTarjeta strong,
-:global(html[data-tema="oscuro"]) .detalle dd{color:#f5efff}
+:global(html[data-tema="oscuro"]) .detalle dd{color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .aviso,
 :global(html[data-tema="oscuro"]) .solicitudResumen p,
 :global(html[data-tema="oscuro"]) .detalle dt,
@@ -423,15 +423,15 @@
 :global(html[data-tema="oscuro"]) .resumenTarjeta small,
 :global(html[data-tema="oscuro"]) .buscarSolicitud,
 :global(html[data-tema="oscuro"]) .contadorResultados,
-:global(html[data-tema="oscuro"]) .tarjeta.compacto .subtitulo{color:#d7cde9}
+:global(html[data-tema="oscuro"]) .tarjeta.compacto .subtitulo{color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .verTodas,
 :global(html[data-tema="oscuro"]) .detallesExpandibles summary,
 :global(html[data-tema="oscuro"]) .tarjeta:not(.compacto) .detallesExpandibles summary,
-:global(html[data-tema="oscuro"]) .mensajeCompacto a{color:#d0bdff}
+:global(html[data-tema="oscuro"]) .mensajeCompacto a{color:var(--marca-mist)}
 :global(html[data-tema="oscuro"]) .pestanaActiva,
-:global(html[data-tema="oscuro"]) .enlaceNuevaSolicitud{background:#6844b9;border-color:#ac8be8;color:#fff}
+:global(html[data-tema="oscuro"]) .enlaceNuevaSolicitud{background:var(--marca-cobalt);border-color:#ac8be8;color:#fff}
 :global(html[data-tema="oscuro"]) .estadoSolicitada,
-:global(html[data-tema="oscuro"]) .tarjeta:not(.compacto) .estadoSolicitada{background:#392e59;border-color:#78649e;color:#f5efff}
+:global(html[data-tema="oscuro"]) .tarjeta:not(.compacto) .estadoSolicitada{background:var(--marca-dark-soft);border-color:var(--marca-dark-border);color:var(--marca-light-text)}
 :global(html[data-tema="oscuro"]) .botonCancelar,
 :global(html[data-tema="oscuro"]) .botonCancelar:hover:not(:disabled),
 :global(html[data-tema="oscuro"]) .estadoCancelado,
@@ -440,24 +440,24 @@
 :global(html[data-tema="oscuro"]) .exito{background:#173e37;border-color:#609d88;color:#b9f2d8}
 
 /* Portal paciente · colores de acción unificados con el resto del portal. */
-:global([data-area="Paciente"][data-tema="claro"]) .pestanaActiva{background:#087e8b;border-color:#087e8b;color:#fff;box-shadow:0 6px 14px rgba(8,126,139,.22)}
-:global([data-area="Paciente"][data-tema="claro"]) .boton{border-color:transparent;border-radius:12px;background:linear-gradient(120deg,#0a8f9b,#066470);color:#fff;box-shadow:0 10px 22px rgba(8,126,139,.22)}
-:global([data-area="Paciente"][data-tema="claro"]) .boton:hover:not(:disabled){background:#066470}
+:global([data-area="Paciente"][data-tema="claro"]) .pestanaActiva{background:var(--marca-cobalt);border-color:var(--marca-cobalt);color:#fff;box-shadow:0 6px 14px rgba(8,126,139,.22)}
+:global([data-area="Paciente"][data-tema="claro"]) .boton{border-color:transparent;border-radius:12px;background:linear-gradient(120deg,#0a8f9b,var(--marca-navy));color:#fff;box-shadow:0 10px 22px rgba(8,126,139,.22)}
+:global([data-area="Paciente"][data-tema="claro"]) .boton:hover:not(:disabled){background:var(--marca-navy)}
 :global([data-area="Paciente"]) .contenedor{display:grid;gap:20px;max-width:1280px;margin:0 auto}
 :global([data-area="Paciente"]) .contenedor>header{margin-bottom:0}
 :global([data-area="Paciente"]) .tarjeta{border-radius:22px}
 
 /* ═══ Rediseño "Porcelana menta" (portal paciente): columnas con formulario fijo, fichas de fecha y resumen proporcional ═══ */
-:global([data-area="Paciente"]) :is(.contenedor,.tarjeta){--sm-acento:#0f8f7f;--sm-acento-texto:#0b7466;--sm-boton:#0f766e;--sm-tinta:#12302c;--sm-suave:#526a66;--sm-superficie:#fff;--sm-fondo:#f3faf7;--sm-borde:#12302c14;--sm-alerta:#b4533c;--sm-curva:cubic-bezier(.2,.7,.2,1)}
+:global([data-area="Paciente"]) :is(.contenedor,.tarjeta){--sm-acento:var(--marca-cobalt);--sm-acento-texto:var(--marca-navy);--sm-boton:var(--marca-cobalt);--sm-tinta:var(--marca-navy);--sm-suave:var(--marca-muted);--sm-superficie:#fff;--sm-fondo:var(--marca-paper);--sm-borde:color-mix(in srgb, var(--marca-navy) 7.84%, transparent);--sm-alerta:#b4533c;--sm-curva:cubic-bezier(.2,.7,.2,1)}
 :global([data-area="Paciente"]) .contenedor{max-width:none}
-:global([data-area="Paciente"][data-tema="oscuro"]) :is(.contenedor,.tarjeta){--sm-acento:#c9b6ff;--sm-acento-texto:#d8caff;--sm-boton:#c9b6ff;--sm-tinta:#f4eeff;--sm-suave:#d6cce8;--sm-superficie:#2c2448;--sm-fondo:#352c55;--sm-borde:#ffffff1a;--sm-alerta:#ffb4a3}
+:global([data-area="Paciente"][data-tema="oscuro"]) :is(.contenedor,.tarjeta){--sm-acento:var(--marca-mist);--sm-acento-texto:var(--marca-mist);--sm-boton:var(--marca-mist);--sm-tinta:#f4eeff;--sm-suave:#d6cce8;--sm-superficie:var(--marca-dark-surface);--sm-fondo:#352c55;--sm-borde:#ffffff1a;--sm-alerta:#ffb4a3}
 .distribucionSolicitudes{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);gap:22px;align-items:start}
 .columnaSolicitudes{display:grid;gap:20px;min-width:0}
 .columnaFormulario{position:sticky;top:96px;scroll-margin-top:96px;min-width:0}
 @media(max-width:1180px){.distribucionSolicitudes{grid-template-columns:1fr}.columnaFormulario{position:static}}
 
 /* Superficies */
-:global([data-area="Paciente"]) .contenedor .tarjeta{border:1px solid var(--sm-borde);border-radius:26px;background:var(--sm-superficie);box-shadow:0 22px 44px -32px #12302c55;color:var(--sm-tinta)}
+:global([data-area="Paciente"]) .contenedor .tarjeta{border:1px solid var(--sm-borde);border-radius:26px;background:var(--sm-superficie);box-shadow:0 22px 44px -32px color-mix(in srgb, var(--marca-navy) 33.33%, transparent);color:var(--sm-tinta)}
 :global([data-area="Paciente"]) .contenedor .tituloSeccion{font-family:var(--fuente-titular),sans-serif;font-size:24px;color:var(--sm-tinta);letter-spacing:-.02em}
 :global([data-area="Paciente"]) .contenedor .subtitulo{color:var(--sm-suave);font-size:15px;line-height:1.6}
 
@@ -469,9 +469,9 @@
 :global([data-area="Paciente"]) .resumenTarjeta[data-tono=cancelada] span svg{color:var(--sm-alerta)}
 :global([data-area="Paciente"]) .resumenTarjeta strong{font-family:var(--fuente-titular),sans-serif;color:var(--sm-tinta);font-weight:750}
 :global([data-area="Paciente"]) .resumenTarjeta small{color:var(--sm-suave);font-size:13px}
-.resumenBarra{position:absolute;left:0;bottom:0;height:5px;width:calc(var(--parte) * 100%);background:linear-gradient(90deg,#0f8f7f,#2fc4ab);border-radius:0 5px 5px 0;transform-origin:left;animation:barraSolicitud 1s cubic-bezier(.2,.7,.2,1) .4s backwards}
+.resumenBarra{position:absolute;left:0;bottom:0;height:5px;width:calc(var(--parte) * 100%);background:linear-gradient(90deg,var(--marca-cobalt),#2fc4ab);border-radius:0 5px 5px 0;transform-origin:left;animation:barraSolicitud 1s cubic-bezier(.2,.7,.2,1) .4s backwards}
 .resumenTarjeta[data-tono=cancelada] .resumenBarra{background:linear-gradient(90deg,#b4533c,#e3957f)}
-:global([data-tema="oscuro"]) .resumenBarra{background:linear-gradient(90deg,#9d85ee,#c9b6ff)}
+:global([data-tema="oscuro"]) .resumenBarra{background:linear-gradient(90deg,#9d85ee,var(--marca-mist))}
 @keyframes barraSolicitud{from{transform:scaleX(0)}}
 
 /* Filtros y búsqueda */
@@ -479,20 +479,20 @@
 :global([data-area="Paciente"]) .pestana,:global([data-area="Paciente"]) .pestanaActiva{border:0;border-radius:12px;font-size:14px;transition:background .25s,color .25s,box-shadow .25s}
 :global([data-area="Paciente"]) .pestana{background:transparent;color:var(--sm-suave)}
 :global([data-area="Paciente"]) .pestana:hover{color:var(--sm-tinta);background:var(--sm-superficie)}
-:global([data-area="Paciente"]) .contenedor .pestanaActiva{background:var(--sm-superficie);color:var(--sm-acento-texto);box-shadow:0 6px 14px -8px #12302c55}
+:global([data-area="Paciente"]) .contenedor .pestanaActiva{background:var(--sm-superficie);color:var(--sm-acento-texto);box-shadow:0 6px 14px -8px color-mix(in srgb, var(--marca-navy) 33.33%, transparent)}
 :global([data-area="Paciente"]) .buscarSolicitud span{color:var(--sm-suave);font-size:13px}
 :global([data-area="Paciente"]) .buscarSolicitud input{border:1px solid var(--sm-borde);border-radius:14px;background:var(--sm-fondo);color:var(--sm-tinta);font-size:15px;transition:border-color .25s,box-shadow .25s}
 :global([data-area="Paciente"]) .buscarSolicitud input:focus{border-color:var(--sm-acento);box-shadow:0 0 0 4px color-mix(in srgb,var(--sm-acento) 18%,transparent);outline:0}
 
 /* Tarjetas de solicitud con ficha de fecha */
 :global([data-area="Paciente"]) .tarjeta:not(.compacto) .solicitud,:global([data-area="Paciente"]) .tarjeta.compacto .solicitud{border:1px solid var(--sm-borde);border-radius:20px;background:var(--sm-superficie);box-shadow:none;transition:transform .3s var(--sm-curva),border-color .3s,box-shadow .3s}
-:global([data-area="Paciente"]) .solicitud:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--sm-acento) 35%,transparent)!important;box-shadow:0 18px 30px -24px #12302c77!important}
+:global([data-area="Paciente"]) .solicitud:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--sm-acento) 35%,transparent)!important;box-shadow:0 18px 30px -24px color-mix(in srgb, var(--marca-navy) 46.67%, transparent)!important}
 :global([data-area="Paciente"]) .solicitudResumen{gap:14px}
 :global([data-area="Paciente"]) .solicitudTitulo{font-size:16px;color:var(--sm-tinta)}
 :global([data-area="Paciente"]) .solicitudResumen p{color:var(--sm-suave)}
-.fichaFecha{flex:none;display:grid;grid-template-rows:auto 1fr;width:54px;overflow:hidden;border:1px solid #12302c14;border-radius:14px;background:#fff;text-align:center;box-shadow:0 8px 14px -10px #12302c66}
-.fichaFecha small{padding:3px 0;background:#0f766e;color:#fff;font-size:11px;font-weight:700;text-transform:capitalize}
-.fichaFecha strong{display:grid;place-items:center;padding:4px 0 6px;font-family:var(--fuente-titular),sans-serif;font-size:21px;line-height:1.1;color:#12302c}
+.fichaFecha{flex:none;display:grid;grid-template-rows:auto 1fr;width:54px;overflow:hidden;border:1px solid color-mix(in srgb, var(--marca-navy) 7.84%, transparent);border-radius:14px;background:#fff;text-align:center;box-shadow:0 8px 14px -10px color-mix(in srgb, var(--marca-navy) 40.00%, transparent)}
+.fichaFecha small{padding:3px 0;background:var(--marca-cobalt);color:#fff;font-size:11px;font-weight:700;text-transform:capitalize}
+.fichaFecha strong{display:grid;place-items:center;padding:4px 0 6px;font-family:var(--fuente-titular),sans-serif;font-size:21px;line-height:1.1;color:var(--marca-navy)}
 .fichaFecha[data-estado=cancelled] small{background:#a8b5b2}
 .fichaFecha[data-estado=cancelled] strong{color:#7b8a87}
 :global([data-tema="oscuro"]) .fichaFecha{background:#352c55;border-color:#ffffff1a}
@@ -515,13 +515,13 @@
 /* Formulario lateral */
 :global([data-area="Paciente"]) .tarjetaFormulario{position:relative;overflow:hidden;padding:26px}
 :global([data-area="Paciente"]) .tarjetaFormulario:before{content:"";position:absolute;inset:0 0 auto;height:120px;background:linear-gradient(160deg,color-mix(in srgb,var(--sm-acento) 12%,transparent),transparent);pointer-events:none}
-.formularioIcono{position:relative;display:grid;place-items:center;width:52px;height:52px;margin-bottom:14px;border-radius:16px;background:var(--sm-boton,#0f766e);color:#fff;box-shadow:0 14px 24px -12px #0f766e}
+.formularioIcono{position:relative;display:grid;place-items:center;width:52px;height:52px;margin-bottom:14px;border-radius:16px;background:var(--sm-boton,var(--marca-cobalt));color:#fff;box-shadow:0 14px 24px -12px var(--marca-cobalt)}
 :global([data-tema="oscuro"]) .formularioIcono{color:#241c40}
 .tarjetaFormulario>*{position:relative}
 .pasosSolicitud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px;padding:0;list-style:none;counter-reset:paso}
-.pasosSolicitud li{position:relative;display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:16px;background:var(--sm-fondo,#f3faf7);color:var(--sm-tinta,#12302c);font-size:13px;font-weight:600;line-height:1.3;text-align:center}
-.pasosSolicitud li:not(:last-child):after{content:"";position:absolute;right:-8px;top:24px;width:8px;height:2px;background:var(--sm-acento,#0f8f7f);opacity:.4}
-.pasosSolicitud span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sm-superficie,#fff);color:var(--sm-acento-texto,#0b7466);font-family:var(--fuente-titular),sans-serif;font-size:14px;font-weight:750;box-shadow:0 4px 10px -6px #12302c66}
+.pasosSolicitud li{position:relative;display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:16px;background:var(--sm-fondo,var(--marca-paper));color:var(--sm-tinta,var(--marca-navy));font-size:13px;font-weight:600;line-height:1.3;text-align:center}
+.pasosSolicitud li:not(:last-child):after{content:"";position:absolute;right:-8px;top:24px;width:8px;height:2px;background:var(--sm-acento,var(--marca-cobalt));opacity:.4}
+.pasosSolicitud span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sm-superficie,#fff);color:var(--sm-acento-texto,var(--marca-navy));font-family:var(--fuente-titular),sans-serif;font-size:14px;font-weight:750;box-shadow:0 4px 10px -6px color-mix(in srgb, var(--marca-navy) 40.00%, transparent)}
 .columnaFormulario .grid{grid-template-columns:1fr 1fr}
 .columnaFormulario .campoCompleto{grid-column:1/-1}
 :global([data-area="Paciente"]) .contenedor .etiqueta{color:var(--sm-tinta);font-size:14px;font-weight:650}
@@ -529,7 +529,7 @@
 :global([data-area="Paciente"]) .contenedor :is(.input,.select,.textarea):focus{border-color:var(--sm-acento);background:var(--sm-superficie);box-shadow:0 0 0 4px color-mix(in srgb,var(--sm-acento) 18%,transparent);outline:0}
 :global([data-area="Paciente"]) .contenedor .aviso{border:0;border-radius:16px;background:#fff4dc;color:#6b4a0e;font-size:14px}
 :global([data-area="Paciente"][data-tema="oscuro"]) .contenedor .aviso{background:#3a3060;color:#ffd98a}
-:global([data-area="Paciente"]) .contenedor .boton{width:100%;min-height:52px;border:0;border-radius:16px;background:var(--sm-boton);color:#fff;font-size:16px;font-weight:650;box-shadow:0 16px 28px -16px #0f766e;transition:transform .25s var(--sm-curva),box-shadow .25s}
+:global([data-area="Paciente"]) .contenedor .boton{width:100%;min-height:52px;border:0;border-radius:16px;background:var(--sm-boton);color:#fff;font-size:16px;font-weight:650;box-shadow:0 16px 28px -16px var(--marca-cobalt);transition:transform .25s var(--sm-curva),box-shadow .25s}
 :global([data-area="Paciente"][data-tema="oscuro"]) .contenedor .boton{color:#241c40}
 :global([data-area="Paciente"]) .contenedor .boton:hover:not(:disabled){transform:translateY(-2px);background:var(--sm-boton)}
 :global([data-area="Paciente"]) .contenedor .boton:disabled{opacity:.55}

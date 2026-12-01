@@ -10,5 +10,5 @@
 .links a { text-decoration: underline; color: #08695f; }
 .status { overflow-wrap: anywhere; border-left: 3px solid #08695f; padding: .75rem; }
 
-:global(html[data-tema="oscuro"]) .page{color:#f5efff}
-:global(html[data-tema="oscuro"]) .links a{color:#d0bdff}
+:global(html[data-tema="oscuro"]) .page{color:var(--marca-light-text)}
+:global(html[data-tema="oscuro"]) .links a{color:var(--marca-mist)}

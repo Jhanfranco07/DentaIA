@@ -1,21 +1,21 @@
 /* Mis fotografías · "Porcelana menta": flujo guiado a la izquierda y galería 3D a la derecha. */
 .page{
-  --fo-texto:var(--ink,#12302c);--fo-suave:var(--muted,#526a66);--fo-acento:#0f8f7f;--fo-acento-texto:#0b7466;--fo-boton:#0f766e;--fo-boton-hover:#0b625b;
-  --fo-superficie:#fff;--fo-suave-fondo:#f3faf7;--fo-borde:#12302c12;--fo-peligro:#b2443d;--fo-peligro-fondo:#fdf1ef;--fo-curva:cubic-bezier(.2,.7,.2,1);
+  --fo-texto:var(--ink,var(--marca-navy));--fo-suave:var(--muted,var(--marca-muted));--fo-acento:var(--marca-cobalt);--fo-acento-texto:var(--marca-navy);--fo-boton:var(--marca-cobalt);--fo-boton-hover:var(--marca-navy);
+  --fo-superficie:#fff;--fo-suave-fondo:var(--marca-paper);--fo-borde:color-mix(in srgb, var(--marca-navy) 7.06%, transparent);--fo-peligro:#b2443d;--fo-peligro-fondo:#fdf1ef;--fo-curva:cubic-bezier(.2,.7,.2,1);
   display:grid;gap:22px;width:100%;color:var(--fo-texto);
 }
-:global([data-tema="oscuro"]) .page{--fo-acento:#c9b6ff;--fo-acento-texto:#d8caff;--fo-boton:#c9b6ff;--fo-boton-hover:#d8caff;--fo-superficie:#2b2448;--fo-suave-fondo:#332a55;--fo-borde:#ffffff1a;--fo-peligro:#ffb3ad;--fo-peligro-fondo:#47283a}
+:global([data-tema="oscuro"]) .page{--fo-acento:var(--marca-mist);--fo-acento-texto:var(--marca-mist);--fo-boton:var(--marca-mist);--fo-boton-hover:var(--marca-mist);--fo-superficie:var(--marca-dark-surface);--fo-suave-fondo:#332a55;--fo-borde:#ffffff1a;--fo-peligro:#ffb3ad;--fo-peligro-fondo:#47283a}
 
 /* ── Pila de fotos 3D del encabezado ───────────────────────────────────── */
 .pila{position:relative;width:min(280px,100%);aspect-ratio:1.15;perspective:900px}
-.polaroid{--i:0;position:absolute;top:12%;left:22%;width:56%;padding:8px 8px 26px;border-radius:10px;background:#fff;box-shadow:0 22px 34px -18px #12302c70,0 0 0 1px #12302c0d;
+.polaroid{--i:0;position:absolute;top:12%;left:22%;width:56%;padding:8px 8px 26px;border-radius:10px;background:#fff;box-shadow:0 22px 34px -18px color-mix(in srgb, var(--marca-navy) 43.92%, transparent),0 0 0 1px color-mix(in srgb, var(--marca-navy) 5.10%, transparent);
   transform-origin:50% 120%;transform:rotate(calc((var(--i) - 1) * 13deg)) translateX(calc((var(--i) - 1) * 26%)) translateZ(calc(var(--i) * 10px));
   animation:abanico .9s var(--fo-curva) calc(.15s + var(--i) * .12s) both}
 .polaroid:nth-child(2){z-index:2}
 .polaroidImagen{display:grid;place-items:center;aspect-ratio:1;border-radius:6px;background:radial-gradient(120% 90% at 50% 30%,#fff7f0,#f4d9c9 75%)}
 .polaroidImagen svg{width:76%}
-.candadoPila{position:absolute;z-index:4;right:10%;bottom:16%;display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--h-boton,#0f766e);color:var(--h-boton-texto,#fff);box-shadow:0 0 0 6px var(--h-vidrio,#ffffffc7),0 14px 26px -12px #12302c80;animation:aparecer .5s var(--fo-curva) 1s both}
-.contadorPila{position:absolute;z-index:4;left:4%;top:6%;padding:6px 12px;border:1px solid var(--h-vidrio-borde,#12302c14);border-radius:999px;background:var(--h-vidrio,#ffffffe0);color:var(--h-texto,#12302c);font-size:13px;font-weight:650;animation:aparecer .5s var(--fo-curva) 1.2s both}
+.candadoPila{position:absolute;z-index:4;right:10%;bottom:16%;display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--h-boton,var(--marca-cobalt));color:var(--h-boton-texto,#fff);box-shadow:0 0 0 6px var(--h-vidrio,#ffffffc7),0 14px 26px -12px color-mix(in srgb, var(--marca-navy) 50.20%, transparent);animation:aparecer .5s var(--fo-curva) 1s both}
+.contadorPila{position:absolute;z-index:4;left:4%;top:6%;padding:6px 12px;border:1px solid var(--h-vidrio-borde,color-mix(in srgb, var(--marca-navy) 7.84%, transparent));border-radius:999px;background:var(--h-vidrio,#ffffffe0);color:var(--h-texto,var(--marca-navy));font-size:13px;font-weight:650;animation:aparecer .5s var(--fo-curva) 1.2s both}
 @keyframes abanico{from{opacity:0;transform:rotate(0) translateY(30px)}}
 @keyframes aparecer{from{opacity:0;transform:translateY(8px) scale(.92)}}
 
@@ -36,7 +36,7 @@
 .progress ol{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;padding:0;list-style:none}
 .progress ol::before,.progress ol::after{content:"";position:absolute;top:19px;left:10%;height:3px;border-radius:3px}
 .progress ol::before{right:10%;background:color-mix(in srgb,var(--fo-texto) 10%,transparent)}
-.progress ol::after{width:calc(80% * var(--avance) / 100%);background:linear-gradient(90deg,#14b39b,#7be3cd);transition:width .6s var(--fo-curva)}
+.progress ol::after{width:calc(80% * var(--avance) / 100%);background:linear-gradient(90deg,var(--marca-sky),var(--marca-mist));transition:width .6s var(--fo-curva)}
 .progress li{position:relative;z-index:1;display:grid;justify-items:center;gap:8px;color:var(--fo-suave);font-size:13px;font-weight:600;text-align:center}
 .progress li>span{display:grid;place-items:center;width:40px;height:40px;border:2px solid color-mix(in srgb,var(--fo-texto) 14%,transparent);border-radius:50%;background:var(--fo-superficie);color:var(--fo-suave);transition:all .35s var(--fo-curva)}
 .progress li.completed>span{border-color:var(--fo-acento);background:var(--fo-acento);color:#fff}
@@ -53,13 +53,13 @@
 /* ── Paso 1: permiso ───────────────────────────────────────────────────── */
 .politica{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0;padding:0;list-style:none}
 .politica li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:14px;border:1px solid var(--fo-borde);border-radius:16px;background:var(--fo-suave-fondo);font-size:14px!important;line-height:1.45!important}
-.politica li>span{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--fo-superficie);color:var(--fo-acento);box-shadow:0 6px 14px -10px #12302c66}
+.politica li>span{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--fo-superficie);color:var(--fo-acento);box-shadow:0 6px 14px -10px color-mix(in srgb, var(--marca-navy) 40.00%, transparent)}
 .politica strong{color:var(--fo-texto);font-size:15px}
 .checkbox{position:relative;display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--fo-borde);border-radius:18px;background:var(--fo-suave-fondo);color:var(--fo-texto);font-size:15px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s}
 .checkbox input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .checkbox input:disabled{cursor:default}
 .interruptor{position:relative;flex:none;width:48px;height:28px;border-radius:28px;background:color-mix(in srgb,var(--fo-texto) 18%,transparent);transition:background .25s}
-.interruptor i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #12302c40;transition:transform .3s var(--fo-curva)}
+.interruptor i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px color-mix(in srgb, var(--marca-navy) 25.10%, transparent);transition:transform .3s var(--fo-curva)}
 .checkbox:has(input:checked){border-color:var(--fo-acento);background:color-mix(in srgb,var(--fo-acento) 8%,var(--fo-superficie))}
 .checkbox:has(input:checked) .interruptor{background:var(--fo-acento)}
 .checkbox:has(input:checked) .interruptor i{transform:translateX(20px)}
@@ -88,7 +88,7 @@
 .guidance>div:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--fo-acento) 40%,transparent)}
 .guidance h3{margin:12px 0 6px;font-size:16px}
 .guidance p{margin:0;font-size:14px}
-.guiaDibujo{display:grid;place-items:center;width:60px;height:60px;border-radius:18px;background:var(--fo-superficie);color:var(--fo-acento);box-shadow:0 8px 18px -12px #12302c66}
+.guiaDibujo{display:grid;place-items:center;width:60px;height:60px;border-radius:18px;background:var(--fo-superficie);color:var(--fo-acento);box-shadow:0 8px 18px -12px color-mix(in srgb, var(--marca-navy) 40.00%, transparent)}
 .guiaDibujo svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .privacyNote{display:flex;gap:8px;padding:12px 14px;border-radius:14px;background:var(--fo-suave-fondo);font-size:14px!important}
 .privacyNote svg{flex:none;margin-top:3px;color:var(--fo-acento)}
@@ -97,13 +97,13 @@
 .zonaCarga{display:grid;justify-items:center;gap:6px;margin:16px 0 12px;padding:28px 20px;border:2px dashed color-mix(in srgb,var(--fo-acento) 40%,transparent);border-radius:22px;background:color-mix(in srgb,var(--fo-acento) 5%,var(--fo-superficie));text-align:center}
 .zonaCarga>strong{font-size:16px}
 .zonaCarga>span:not(.zonaIcono){color:var(--fo-suave);font-size:14px}
-.zonaIcono{display:grid;place-items:center;width:64px;height:64px;margin-bottom:6px;border-radius:20px;background:var(--fo-superficie);color:var(--fo-acento);box-shadow:0 12px 24px -14px #12302c66;animation:subirIcono 2.4s ease-in-out infinite}
+.zonaIcono{display:grid;place-items:center;width:64px;height:64px;margin-bottom:6px;border-radius:20px;background:var(--fo-superficie);color:var(--fo-acento);box-shadow:0 12px 24px -14px color-mix(in srgb, var(--marca-navy) 40.00%, transparent);animation:subirIcono 2.4s ease-in-out infinite}
 @keyframes subirIcono{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .zonaCarga input[type=file]{max-width:100%;margin-top:10px;color:var(--fo-suave);font:inherit;font-size:14px}
 .zonaCarga input[type=file]::file-selector-button{margin-right:12px;padding:10px 16px;border:1px solid var(--fo-borde);border-radius:12px;background:var(--fo-superficie);color:var(--fo-texto);font:inherit;font-weight:650;cursor:pointer}
 .zonaCarga .actions{margin-top:8px;justify-content:center}
 .previewBox{display:grid;grid-template-columns:minmax(0,240px) 1fr;gap:20px;align-items:center;margin:14px 0;padding:14px;border:1px solid var(--fo-borde);border-radius:20px;background:var(--fo-suave-fondo)}
-.preview{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:14px;box-shadow:0 18px 30px -18px #12302c80;transform:rotate(-2deg);animation:entrarPaso .5s var(--fo-curva) both}
+.preview{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:14px;box-shadow:0 18px 30px -18px color-mix(in srgb, var(--marca-navy) 50.20%, transparent);transform:rotate(-2deg);animation:entrarPaso .5s var(--fo-curva) both}
 .previewBox p{margin:0 0 6px;overflow-wrap:anywhere}
 
 /* ── Paso 5: éxito ─────────────────────────────────────────────────────── */
@@ -129,9 +129,9 @@
 .vacioMarcos i:nth-child(2){transform:rotate(12deg) translateX(26px);animation-delay:.1s}
 .vacioMarcos i:nth-child(3){border-style:solid;background:color-mix(in srgb,var(--fo-acento) 7%,var(--fo-superficie));animation-delay:.2s}
 .photoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-top:16px;perspective:1000px}
-.photoCard{--giro:0deg;display:grid;gap:10px;padding:10px 10px 14px;border-radius:14px;background:var(--fo-superficie);box-shadow:0 18px 30px -20px #12302c70,0 0 0 1px var(--fo-borde);
+.photoCard{--giro:0deg;display:grid;gap:10px;padding:10px 10px 14px;border-radius:14px;background:var(--fo-superficie);box-shadow:0 18px 30px -20px color-mix(in srgb, var(--marca-navy) 43.92%, transparent),0 0 0 1px var(--fo-borde);
   transform:rotate(var(--giro));transition:transform .35s var(--fo-curva),box-shadow .35s}
-.photoCard:hover,.photoCard:focus-within{transform:rotate(0) translateY(-6px) rotateX(6deg);box-shadow:0 30px 40px -24px #12302c80,0 0 0 1px color-mix(in srgb,var(--fo-acento) 40%,transparent)}
+.photoCard:hover,.photoCard:focus-within{transform:rotate(0) translateY(-6px) rotateX(6deg);box-shadow:0 30px 40px -24px color-mix(in srgb, var(--marca-navy) 50.20%, transparent),0 0 0 1px color-mix(in srgb,var(--fo-acento) 40%,transparent)}
 .marcoFoto{overflow:hidden;aspect-ratio:4/3;border-radius:8px;background:var(--fo-suave-fondo)}
 .photo{display:block;width:100%;height:100%;object-fit:cover}
 .placeholder{display:grid;place-items:center;align-content:center;gap:6px;height:100%;color:var(--fo-suave);font-size:13px;font-weight:600;background:repeating-linear-gradient(135deg,var(--fo-suave-fondo) 0 10px,color-mix(in srgb,var(--fo-acento) 6%,var(--fo-superficie)) 10px 20px)}
