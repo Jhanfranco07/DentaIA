@@ -25,7 +25,7 @@ export default function Pie() {
       </nav>
     </div>
     <div className="footer-note">
-      <p>El análisis con IA está en desarrollo. DentaIA no ofrece diagnósticos ni reemplaza una evaluación odontológica.</p>
+      <p>El análisis con IA es orientativo. DentaIA no ofrece diagnósticos ni reemplaza una evaluación odontológica.</p>
     </div>
   </footer>;
 }

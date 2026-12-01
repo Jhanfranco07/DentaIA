@@ -6,11 +6,13 @@ import styles from "./planes-dentaia.module.css";
 
 const precio = (PLAN_PREMIUM_MENSUAL.amount / 100).toFixed(2);
 const comparacion = [
-  ["Análisis dental básico", "En desarrollo", "En desarrollo"],
-  ["Evaluación de coloración y alineación", "Alcance previsto", "Alcance previsto"],
-  ["Solicitudes de análisis", "Límite previsto", "Ampliación prevista"],
-  ["Más tipos de evaluaciones", "—", "En desarrollo"],
-  ["Historial y seguimiento ampliado", "—", "En desarrollo"],
+  ["Análisis de tonalidad por regiones (Smile V17)", "Incluido", "Incluido"],
+  ["Mis resultados: guardar y comparar evaluaciones", "Incluido", "Incluido"],
+  ["Rutinas y acompañamiento por voz de Denti", "Incluido", "Incluido"],
+  ["Directorio y citas con adjunto de evaluaciones", "Incluido", "Incluido"],
+  ["Análisis multimodelo: piezas y posibles hallazgos", "—", "Incluido"],
+  ["Historial Premium y seguimiento longitudinal", "—", "Incluido"],
+  ["Compartir resultados Premium con tu odontólogo", "—", "Incluido"],
 ];
 
 export default function PlanesDentaIA() {
@@ -19,7 +21,7 @@ export default function PlanesDentaIA() {
     <div className={styles.intro} data-reveal>
       <p className="public-label">Planes DentaIA</p>
       <h2 className="public-title" id="planes-titulo">Empieza gratis, explora Premium</h2>
-      <p>Elige según lo que necesitas hoy y consulta qué funciones están previstas para cada plan.</p>
+      <p>Elige según lo que necesitas hoy y compara qué incluye cada plan.</p>
     </div>
     <AperturaPlanes className={styles.grid}>
       <div className={styles.cardSlot}>
@@ -30,8 +32,10 @@ export default function PlanesDentaIA() {
         <p>Accede a las herramientas esenciales de DentaIA.</p>
         <ul>
           <li><Icono nombre="check" size={18} /> Cuenta y espacio personal del paciente</li>
-          <li><Icono nombre="check" size={18} /> Directorio odontológico y preparación local de fotografías</li>
-          <li><Icono nombre="reloj" size={18} /> Evaluación básica y solicitudes de análisis limitadas, en desarrollo</li>
+          <li><Icono nombre="check" size={18} /> Análisis de tonalidad de tu sonrisa por regiones con IA</li>
+          <li><Icono nombre="check" size={18} /> Mis resultados para guardar y comparar tus evaluaciones</li>
+          <li><Icono nombre="check" size={18} /> Rutinas y acompañamiento por voz con Denti</li>
+          <li><Icono nombre="check" size={18} /> Directorio odontológico y citas con tus evaluaciones adjuntas</li>
         </ul>
         <Link className="action action-secondary" href="/cuenta?modo=registro">Comenzar gratis <Icono nombre="flecha" size={16} /></Link>
       </article>
@@ -45,8 +49,9 @@ export default function PlanesDentaIA() {
         <p>Suscripción de demostración con Stripe Sandbox.</p>
         <ul>
           <li><Icono nombre="check" size={18} /> Todo lo incluido en Gratis</li>
-          <li><Icono nombre="reloj" size={18} /> Más tipos de evaluaciones y mayor capacidad de solicitudes, en desarrollo</li>
-          <li><Icono nombre="reloj" size={18} /> Historial y seguimiento ampliados, en desarrollo</li>
+          <li><Icono nombre="check" size={18} /> Análisis multimodelo: segmentación de piezas y posibles signos de caries, cálculo, gingivitis y más</li>
+          <li><Icono nombre="check" size={18} /> Historial Premium con seguimiento de tus evaluaciones en el tiempo</li>
+          <li><Icono nombre="check" size={18} /> Comparte tus resultados Premium con tu odontólogo, con tu consentimiento</li>
         </ul>
         <Link className="action" href="/premium?iniciar=1">Elegir Premium <Icono nombre="flecha" size={16} /></Link>
         <small className={styles.nota}>Pago de prueba. Stripe Sandbox no realiza cobros reales.</small>
@@ -68,7 +73,7 @@ export default function PlanesDentaIA() {
         <li>Si te registras, confirma tu correo y continúa al pago de prueba.</li>
         <li>Vuelve a DentaIA. El plan se activa tras la confirmación del pago de prueba.</li>
       </ol>
-      <p className={styles.nota}>Las evaluaciones automatizadas están en desarrollo y no sustituyen la atención odontológica.</p>
+      <p className={styles.nota}>Las evaluaciones automatizadas son orientativas y no sustituyen la atención odontológica.</p>
     </div>
     </div>
   </section>;

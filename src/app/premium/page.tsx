@@ -145,7 +145,7 @@ export default function PremiumPage() {
         <div className={styles.heroTexto}>
           <span className={styles.eyebrow}><Icono nombre="destello" size={15} /> DentaIA Premium · experiencia de prueba</span>
           <h1 id="premium-titulo">Más posibilidades para tu sonrisa.</h1>
-          <p>Conoce tu plan, consulta el estado de tu cuenta y continúa de forma segura a Stripe Sandbox. Las funcionalidades avanzadas siguen en desarrollo.</p>
+          <p>Conoce tu plan, consulta el estado de tu cuenta y continúa de forma segura a Stripe Sandbox para activar el análisis multimodelo y tu Historial Premium.</p>
           <div className={styles.precio}>
             <strong>S/ {precio}</strong>
             <span><b>por mes · importe simulado</b>Sin cargos reales en Stripe Sandbox</span>
@@ -213,7 +213,7 @@ export default function PremiumPage() {
 
         <aside className={styles.lateral} aria-labelledby="beneficios-titulo">
           <h2 id="beneficios-titulo">¿Qué incluye?</h2>
-          <p>Información clara sobre las capacidades actuales y previstas.</p>
+          <p>Todo lo que obtienes con cada plan.</p>
           <div className={styles.planes}>
             <div className={styles.plan} data-actual={!vigente || undefined}>
               <span className={styles.planNombre}>Basic {!vigente && correo && <small>Tu plan</small>}</span>
@@ -226,12 +226,13 @@ export default function PremiumPage() {
               <ul>
                 <li><Icono nombre="check" size={14} />Funciones de la experiencia Gratis.</li>
                 <li><Icono nombre="check" size={14} />Plan y suscripción consultables desde tu cuenta.</li>
-                <li data-pronto><Icono nombre="reloj" size={14} />Evaluaciones adicionales <em>En desarrollo</em></li>
-                <li data-pronto><Icono nombre="reloj" size={14} />Seguimiento ampliado <em>En desarrollo</em></li>
+                <li><Icono nombre="check" size={14} />Análisis multimodelo de piezas y posibles hallazgos.</li>
+                <li><Icono nombre="check" size={14} />Historial Premium con seguimiento en el tiempo.</li>
+                <li><Icono nombre="check" size={14} />Resultados compartibles con tu odontólogo.</li>
               </ul>
             </div>
           </div>
-          <div className={styles.ayuda}>El pago de demostración no equivale a una atención clínica ni habilita funciones todavía no implementadas. <Link href="/panel">Volver al panel</Link></div>
+          <div className={styles.ayuda}>El pago de demostración no equivale a una atención clínica. <Link href="/panel">Volver al panel</Link></div>
         </aside>
       </div>
     </div>

@@ -78,7 +78,7 @@ export default function PanelPaciente() {
           </div>
           <section className={styles.premiumUpsell} aria-label="Descubre DentaIA Premium">
             <span className={styles.premiumIcono} aria-hidden="true"><Icono nombre="destello" size={22} /></span>
-            <div><span className={styles.premiumLabel}>DentaIA Premium</span><h2>Más seguimiento para tu sonrisa</h2><p>Evaluaciones adicionales y seguimiento ampliado. Suscripción de prueba desde S/ 14.90 al mes; las funciones avanzadas siguen en desarrollo.</p></div>
+            <div><span className={styles.premiumLabel}>DentaIA Premium</span><h2>Más seguimiento para tu sonrisa</h2><p>Análisis multimodelo, Historial Premium y resultados compartibles con tu odontólogo. Suscripción de prueba desde S/ 14.90 al mes.</p></div>
             <Link href="/premium" className={styles.premiumLink}>Descubrir Premium <Icono nombre="flecha" size={17} /></Link>
           </section>
           <details className={styles.detalleClinico}><summary><Icono nombre="llave" size={17} /> Autorizaciones e historial clínico</summary><ClinicaPanel /></details>
